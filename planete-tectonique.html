@@ -1,0 +1,2185 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#050814">
+<title>Planète tectonique — simulateur de plaques</title>
+<meta name="description" content="Simulateur de tectonique des plaques : formation et rupture de continents, chaînes de montagnes, subduction, supercontinents. De 1 an à 10 millions d'années par seconde.">
+<style>
+  :root {
+    --bg: rgba(10, 14, 30, 0.78); --bd: rgba(140, 170, 255, 0.18); --tx: #e8ecf8; --mu: #9aa6c6; --ac: #ffb347; --ac2: #5fb0ff;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #050814; color: var(--tx);
+    font: 13px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; -webkit-user-select: none; user-select: none; }
+  #cv { position: fixed; inset: 0; display: block; touch-action: none; cursor: crosshair; }
+  .glass { background: var(--bg); border: 1px solid var(--bd); border-radius: 12px; backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); box-shadow: 0 6px 24px rgba(0,0,0,.35); }
+  #hud { position: fixed; left: 12px; top: 12px; padding: 10px 14px; min-width: 210px; pointer-events: none; }
+  #hud .ttl { font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--mu); }
+  #tMain { font-size: 26px; font-weight: 700; font-variant-numeric: tabular-nums; letter-spacing: .01em; }
+  #tYears { font-size: 12px; color: var(--mu); font-variant-numeric: tabular-nums; }
+  #tRate { font-size: 12px; color: var(--ac); margin-top: 2px; }
+  #speeds { position: fixed; left: 50%; transform: translateX(-50%); bottom: 12px; display: flex; gap: 4px; padding: 6px; flex-wrap: nowrap; max-width: calc(100vw - 24px); overflow-x: auto; scrollbar-width: none; }
+  #speeds::-webkit-scrollbar { display: none; }
+  #speeds button, .btn { background: rgba(255,255,255,.06); color: var(--tx); border: 1px solid transparent; border-radius: 8px; padding: 7px 10px; font: inherit; font-size: 12px; white-space: nowrap; cursor: pointer; transition: background .15s; }
+  #speeds button:hover, .btn:hover { background: rgba(255,255,255,.13); }
+  #speeds button.on { background: var(--ac); color: #1b1200; font-weight: 700; }
+  #speeds button.turbo { color: #ffd27a; }
+  #speeds button.turbo.on { color: #1b1200; }
+  #panelToggle { position: fixed; right: 12px; top: 12px; z-index: 5; width: 42px; height: 42px; font-size: 20px; padding: 0; }
+  #panel { position: fixed; right: 12px; top: 62px; bottom: 70px; width: 320px; overflow-y: auto; padding: 4px 14px 14px; transform: translateX(calc(100% + 20px)); transition: transform .25s ease; z-index: 4; scrollbar-width: thin; }
+  body.panel-open #panel { transform: none; }
+  #panel h3 { font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--mu); margin: 14px 0 6px; font-weight: 600; }
+  .row { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+  .seg .btn { flex: 1; }
+  .btn.on { background: var(--ac2); color: #04121f; font-weight: 700; }
+  select, input[type=number] { background: rgba(255,255,255,.07); color: var(--tx); border: 1px solid var(--bd); border-radius: 8px; padding: 6px 8px; font: inherit; }
+  select option { background: #10162c; }
+  label.chk { display: flex; align-items: center; gap: 8px; padding: 3px 0; cursor: pointer; }
+  .stats { display: grid; grid-template-columns: 1fr auto; gap: 2px 10px; font-variant-numeric: tabular-nums; }
+  .stats span:nth-child(odd) { color: var(--mu); }
+  #toolHint { color: var(--mu); font-size: 12px; margin-top: 6px; }
+  #plateList .pl { display: grid; grid-template-columns: 14px 28px 48px 1fr auto; gap: 6px; align-items: center; font-size: 12px; padding: 1px 0; font-variant-numeric: tabular-nums; }
+  #plateList .dot { width: 10px; height: 10px; border-radius: 50%; }
+  #plateList span:nth-child(4) { color: var(--mu); }
+  #log { max-height: 260px; overflow-y: auto; font-size: 12px; }
+  .ev { padding: 4px 0; border-bottom: 1px solid rgba(255,255,255,.06); }
+  .ev-t { color: var(--ac); font-variant-numeric: tabular-nums; margin-right: 4px; }
+  .note { color: var(--mu); font-size: 11.5px; }
+  #legend { position: fixed; left: 12px; bottom: 70px; width: 300px; padding: 8px 12px 10px; pointer-events: none; }
+  .lg-t { font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--mu); margin-bottom: 5px; }
+  .lg-bar { height: 12px; border-radius: 6px; border: 1px solid rgba(255,255,255,.15); }
+  .lg-l { position: relative; height: 16px; font-size: 10.5px; color: var(--mu); margin-top: 2px; }
+  .lg-l span { position: absolute; transform: translateX(-50%); white-space: nowrap; }
+  .lg-l span:first-child { transform: none; }
+  .lg-l span:last-child { transform: translateX(-100%); }
+  .lg-s { font-size: 11px; color: var(--mu); }
+  .lg-b { display: flex; gap: 10px; margin-top: 6px; font-size: 10.5px; color: var(--mu); }
+  .lg-b i { display: inline-block; width: 10px; height: 3px; margin-right: 4px; vertical-align: middle; border-radius: 2px; }
+  #tooltip { position: fixed; display: none; padding: 8px 10px; font-size: 12px; pointer-events: none; z-index: 6; min-width: 210px; }
+  .tt-h { font-size: 13px; margin-bottom: 2px; }
+  .tt-s { color: var(--mu); font-size: 11px; margin-top: 2px; }
+  #toasts { position: fixed; left: 50%; transform: translateX(-50%); bottom: 66px; display: flex; flex-direction: column; gap: 6px; align-items: center; pointer-events: none; z-index: 3; width: min(620px, calc(100vw - 24px)); }
+  .toast { background: rgba(10,14,30,.86); border: 1px solid var(--bd); border-radius: 10px; padding: 7px 12px; font-size: 12.5px; text-align: center; animation: tin .3s ease; transition: opacity .7s; }
+  .toast.out { opacity: 0; }
+  .toast-split { border-color: rgba(255,120,80,.6); } .toast-collision { border-color: rgba(255,200,90,.6); }
+  .toast-merge { border-color: rgba(150,200,255,.6); } .toast-super { border-color: rgba(120,255,160,.8); font-weight: 600; }
+  .toast-plume { border-color: rgba(255,140,40,.7); } .toast-subduct { border-color: rgba(190,140,255,.6); }
+  @keyframes tin { from { transform: translateY(8px); opacity: 0; } to { transform: none; opacity: 1; } }
+  #busy { position: fixed; inset: 0; display: none; align-items: center; justify-content: center; background: rgba(5,8,20,.55); z-index: 10; font-size: 15px; }
+  @media (max-width: 700px) {
+    #hud { padding: 7px 10px; min-width: 0; } #tMain { font-size: 20px; }
+    #legend { display: none; }
+    #panel { left: 8px; right: 8px; width: auto; top: 60px; bottom: 64px; }
+    #speeds { bottom: 8px; } #speeds button { padding: 7px 8px; font-size: 11px; }
+    #toasts { bottom: 60px; }
+  }
+</style>
+</head>
+<body>
+<canvas id="cv"></canvas>
+
+<div id="hud" class="glass">
+  <div class="ttl">Âge de la simulation</div>
+  <div id="tMain">0,000 Ma</div>
+  <div id="tYears">0 ans</div>
+  <div id="tRate"></div>
+</div>
+
+<div id="speeds" class="glass"></div>
+<button id="panelToggle" class="btn glass" title="Panneau de contrôle">☰</button>
+
+<aside id="panel" class="glass">
+  <h3>Vue</h3>
+  <div class="row seg"><button class="btn on" data-view="map">🗺 Carte</button><button class="btn" data-view="globe">🌍 Globe</button></div>
+  <div class="row" style="margin-top:8px">
+    <select id="modeSel" style="flex:1">
+      <option value="relief">Altitude (carte hypsométrique)</option>
+      <option value="plates">Plaques tectoniques</option>
+      <option value="age">Âge du plancher océanique</option>
+      <option value="heat">Chaleur du manteau</option>
+      <option value="thick">Épaisseur de la croûte</option>
+    </select>
+  </div>
+  <label class="chk"><input type="checkbox" id="chkShade"> Relief ombré</label>
+  <label class="chk"><input type="checkbox" id="chkBounds"> Frontières de plaques (B)</label>
+  <label class="chk"><input type="checkbox" id="chkVec"> Vecteurs de vitesse (V)</label>
+  <label class="chk"><input type="checkbox" id="chkHot"> Points chauds / panaches</label>
+
+  <h3>Outils</h3>
+  <div class="row seg">
+    <button class="btn on" data-tool="inspect">🔍 Inspecter</button>
+    <button class="btn" data-tool="plume">🔥 Panache</button>
+    <button class="btn" data-tool="split">✂ Fracturer</button>
+  </div>
+  <div id="toolHint">Survolez la planète pour lire l’altitude, la croûte, la plaque et sa vitesse. Glissez pour déplacer, molette pour zoomer.</div>
+
+  <h3>Planète</h3>
+  <div class="stats">
+    <span>Plaques</span><b id="sPlates">–</b>
+    <span>Continents</span><b id="sCont">–</b>
+    <span>Terres émergées</span><b id="sLand">–</b>
+    <span>Plus grand bloc continental</span><b id="sSuper">–</b>
+    <span>Vitesse moyenne des plaques</span><b id="sSpeed">–</b>
+    <span>Niveau marin (relatif au départ)</span><b id="sSea">–</b>
+    <span>Point culminant</span><b id="sHigh">–</b>
+    <span>Fosse la plus profonde</span><b id="sLow">–</b>
+    <span>Panaches actifs</span><b id="sPlumes">–</b>
+  </div>
+  <div id="plateList" style="margin-top:8px"></div>
+  <div class="note">* vitesse angulaire exprimée à l’équateur de rotation de la plaque</div>
+
+  <h3>Journal géologique</h3>
+  <div id="log"></div>
+
+  <h3>Nouvelle planète</h3>
+  <div class="row"><select id="presetSel" style="flex:1">
+    <option value="random">Continents dispersés</option>
+    <option value="pangea">Pangée (supercontinent)</option>
+    <option value="ocean">Monde océanique (jeune planète)</option>
+  </select></div>
+  <div class="row" style="margin-top:6px"><select id="resSel" style="flex:1">
+    <option value="64">Résolution rapide (~160 km)</option>
+    <option value="96" selected>Résolution normale (~105 km)</option>
+    <option value="128">Haute résolution (~80 km, lent)</option>
+  </select></div>
+  <div class="row" style="margin-top:6px"><span class="note">Graine</span><input type="number" id="seed" style="flex:1;min-width:0"><button class="btn" id="btnDice" title="Graine au hasard">🎲</button></div>
+  <div class="row" style="margin-top:8px"><button class="btn" id="btnNew" style="flex:1;background:var(--ac);color:#1b1200;font-weight:700">Générer la planète</button></div>
+
+  <h3>Comment ça marche</h3>
+  <div class="note">
+    Rien n’est scripté : chaque plaque est un bloc rigide qui tourne autour de son pôle d’Euler. Sa vitesse résulte des forces qui s’exercent sur elle —
+    <b>traction des panneaux plongeants</b> aux fosses de subduction, <b>poussée des dorsales</b>, <b>entraînement par la convection du manteau</b> — équilibrées par la friction à sa base.
+    Là où deux plaques se chevauchent, la plus dense plonge (subduction, arc volcanique) ; deux continents ne plongent pas : la croûte s’épaissit et une chaîne de montagnes naît, puis les plaques se soudent.
+    Là où elles s’écartent, du magma crée une croûte océanique neuve. Les continents isolent le manteau qui s’échauffe sous eux : un supercontinent finit par se déchirer.
+    L’altitude découle de l’isostasie (épaisseur de croûte, refroidissement du plancher océanique) ; l’érosion use les reliefs et le niveau marin s’ajuste au volume d’eau, constant.
+    <br><br>Raccourcis : <b>Espace</b> pause, <b>1–8</b> vitesses, <b>G</b> carte/globe, <b>B</b> frontières, <b>V</b> vecteurs.
+  </div>
+</aside>
+
+<div id="legend" class="glass"></div>
+<div id="tooltip" class="glass"></div>
+<div id="toasts"></div>
+<div id="busy">Formation de la planète…</div>
+
+<script>
+/* ==========================================================================
+   PlanetSim — moteur de tectonique des plaques sur une sphère
+   --------------------------------------------------------------------------
+   - Grille sphérique "cube-sphere" équiangulaire (cellules ~uniformes).
+   - Chaque plaque est un corps rigide : elle garde sa croûte dans son propre
+     repère et tourne autour d'un pôle d'Euler (vecteur vitesse angulaire).
+   - La vitesse de chaque plaque n'est PAS aléatoire : elle résulte de
+     l'équilibre des forces (traction des panneaux plongeants, poussée des
+     dorsales, entraînement par la convection du manteau) contre la friction
+     basale (régime de Stokes, pas d'inertie).
+   - Convergence : la croûte la plus dense plonge (subduction) -> arc
+     volcanique sur la plaque chevauchante. Deux croûtes continentales ne
+     plongent pas -> raccourcissement, épaississement, chaînes de montagnes,
+     puis soudure (fusion) des plaques.
+   - Divergence : création de croûte océanique neuve (dorsale).
+   - Rupture : une plaque se fend quand les forces sur ses deux moitiés
+     tendent à les écarter plus vite que sa résistance (affaiblie par la
+     chaleur accumulée sous les continents).
+   - Manteau : champ de chaleur (isolation thermique sous les continents,
+     refroidissement par les panneaux plongeants, diffusion, panaches).
+   - Isostasie : altitude = f(épaisseur de croûte, âge de la croûte océanique).
+   - Érosion / fluage de la croûte épaisse, niveau marin à volume d'eau constant.
+   ========================================================================== */
+(function (root) {
+'use strict';
+
+const PI = Math.PI;
+const R_KM = 6371;
+const CM_PER_RAD = R_KM * 1e5;     // cm par radian à la surface
+const MYR = 1e6;
+const CONT_T = 20;                  // km : au-delà, croûte non subductable
+const OCEAN_T = 7;                  // km : croûte océanique neuve
+const MAX_T = 90;
+const MAXP = 48;                    // identifiants de plaques possibles
+const MAX_ALIVE = 22;
+
+// ---------------------------------------------------------------- RNG/bruit
+function rng32(seed) {
+  let a = seed >>> 0;
+  return function () {
+    a = (a + 0x6D2B79F5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+function Noise(rand) {
+  const p = new Uint8Array(256);
+  for (let i = 0; i < 256; i++) p[i] = i;
+  for (let i = 255; i > 0; i--) { const j = (rand() * (i + 1)) | 0; const t = p[i]; p[i] = p[j]; p[j] = t; }
+  const perm = new Uint8Array(512);
+  for (let i = 0; i < 512; i++) perm[i] = p[i & 255];
+  const G = [1,1,0, -1,1,0, 1,-1,0, -1,-1,0, 1,0,1, -1,0,1, 1,0,-1, -1,0,-1, 0,1,1, 0,-1,1, 0,1,-1, 0,-1,-1];
+  const fade = t => t * t * t * (t * (t * 6 - 15) + 10);
+  const lerp = (t, a, b) => a + t * (b - a);
+  function gr(h, x, y, z) { const k = (h % 12) * 3; return G[k] * x + G[k + 1] * y + G[k + 2] * z; }
+  function noise(x, y, z) {
+    let X = Math.floor(x), Y = Math.floor(y), Z = Math.floor(z);
+    x -= X; y -= Y; z -= Z; X &= 255; Y &= 255; Z &= 255;
+    const u = fade(x), v = fade(y), w = fade(z);
+    const A = perm[X] + Y, AA = perm[A] + Z, AB = perm[A + 1] + Z;
+    const B = perm[X + 1] + Y, BA = perm[B] + Z, BB = perm[B + 1] + Z;
+    return lerp(w,
+      lerp(v, lerp(u, gr(perm[AA], x, y, z), gr(perm[BA], x - 1, y, z)),
+              lerp(u, gr(perm[AB], x, y - 1, z), gr(perm[BB], x - 1, y - 1, z))),
+      lerp(v, lerp(u, gr(perm[AA + 1], x, y, z - 1), gr(perm[BA + 1], x - 1, y, z - 1)),
+              lerp(u, gr(perm[AB + 1], x, y - 1, z - 1), gr(perm[BB + 1], x - 1, y - 1, z - 1))));
+  }
+  function fbm(x, y, z, oct) {
+    let s = 0, a = 1, f = 1, n = 0;
+    for (let i = 0; i < oct; i++) { s += a * noise(x * f, y * f, z * f); n += a; a *= 0.5; f *= 2.03; }
+    return s / n;
+  }
+  return { noise, fbm };
+}
+
+// ---------------------------------------------------------- grille sphère
+const FACE = [
+  [ 1, 0, 0,  0, 1, 0,  0, 0, 1],
+  [-1, 0, 0,  0, 1, 0,  0, 0, 1],
+  [ 0, 1, 0,  0, 0, 1,  1, 0, 0],
+  [ 0,-1, 0,  0, 0, 1,  1, 0, 0],
+  [ 0, 0, 1,  1, 0, 0,  0, 1, 0],
+  [ 0, 0,-1,  1, 0, 0,  0, 1, 0]];
+
+function Grid(M) {
+  const MM = M * M, N = 6 * MM;
+  const K = 4 / PI, halfM = 0.5 * M;
+  const pos = new Float64Array(N * 3);
+  const nbr = new Int32Array(N * 4);
+  function facePoint(f, ai, bj, out, o) {
+    const A = FACE[f];
+    const a = Math.tan((ai / M - 0.5) * PI / 2), b = Math.tan((bj / M - 0.5) * PI / 2);
+    const x = A[0] + a * A[3] + b * A[6], y = A[1] + a * A[4] + b * A[7], z = A[2] + a * A[5] + b * A[8];
+    const l = 1 / Math.sqrt(x * x + y * y + z * z);
+    out[o] = x * l; out[o + 1] = y * l; out[o + 2] = z * l;
+  }
+  // arctangente rapide sur [-1,1] (erreur < 1e-5 rad)
+  function fatan(x) {
+    const x2 = x * x;
+    return x * (0.9998660 + x2 * (-0.3302995 + x2 * (0.1801410 + x2 * (-0.0851330 + x2 * 0.0208351))));
+  }
+  // indice de la cellule contenant la direction (x,y,z) (pas besoin de normaliser)
+  function cellOf(x, y, z) {
+    const ax = x < 0 ? -x : x, ay = y < 0 ? -y : y, az = z < 0 ? -z : z;
+    let f, a, b;
+    if (ax >= ay && ax >= az) { f = x > 0 ? 0 : 1; a = y / ax; b = z / ax; }
+    else if (ay >= az) { f = y > 0 ? 2 : 3; a = z / ay; b = x / ay; }
+    else { f = z > 0 ? 4 : 5; a = x / az; b = y / az; }
+    let i = ((fatan(a) * K + 1) * halfM) | 0, j = ((fatan(b) * K + 1) * halfM) | 0;
+    if (i >= M) i = M - 1; else if (i < 0) i = 0;
+    if (j >= M) j = M - 1; else if (j < 0) j = 0;
+    return f * MM + j * M + i;
+  }
+  // coordonnées continues (pour l'interpolation bilinéaire) -> out[0]=face, [1]=s, [2]=t
+  function faceCoords(x, y, z, out) {
+    const ax = x < 0 ? -x : x, ay = y < 0 ? -y : y, az = z < 0 ? -z : z;
+    let f, a, b;
+    if (ax >= ay && ax >= az) { f = x > 0 ? 0 : 1; a = y / ax; b = z / ax; }
+    else if (ay >= az) { f = y > 0 ? 2 : 3; a = z / ay; b = x / ay; }
+    else { f = z > 0 ? 4 : 5; a = x / az; b = y / az; }
+    out[0] = f;
+    out[1] = (Math.atan(a) * K + 1) * halfM - 0.5;
+    out[2] = (Math.atan(b) * K + 1) * halfM - 0.5;
+  }
+  const tmp = new Float64Array(3);
+  for (let f = 0; f < 6; f++) for (let j = 0; j < M; j++) for (let i = 0; i < M; i++) {
+    const idx = f * MM + j * M + i;
+    facePoint(f, i + 0.5, j + 0.5, pos, idx * 3);
+    facePoint(f, i + 1.5, j + 0.5, tmp, 0); nbr[idx * 4] = cellOf(tmp[0], tmp[1], tmp[2]);
+    facePoint(f, i - 0.5, j + 0.5, tmp, 0); nbr[idx * 4 + 1] = cellOf(tmp[0], tmp[1], tmp[2]);
+    facePoint(f, i + 0.5, j + 1.5, tmp, 0); nbr[idx * 4 + 2] = cellOf(tmp[0], tmp[1], tmp[2]);
+    facePoint(f, i + 0.5, j - 0.5, tmp, 0); nbr[idx * 4 + 3] = cellOf(tmp[0], tmp[1], tmp[2]);
+  }
+  return { M, N, MM, pos, nbr, cellOf, faceCoords, h: (PI / 2) / M };
+}
+
+// ------------------------------------------------------------ outils 3x3
+function solve3(D, eps, b, out) {
+  // D = [xx,xy,xz,yy,yz,zz] symétrique ; résout (D+eps I) w = b
+  const a = D[0] + eps, bb = D[1], c = D[2], d = D[3] + eps, e = D[4], f = D[5] + eps;
+  const A = d * f - e * e, B = -(bb * f - c * e), C = bb * e - c * d;
+  const det = a * A + bb * B + c * C;
+  if (Math.abs(det) < 1e-30) { out[0] = out[1] = out[2] = 0; return out; }
+  const E = a * f - c * c, F = -(a * e - bb * c), I = a * d - bb * bb;
+  const id = 1 / det;
+  out[0] = (A * b[0] + B * b[1] + C * b[2]) * id;
+  out[1] = (B * b[0] + E * b[1] + F * b[2]) * id;
+  out[2] = (C * b[0] + F * b[1] + I * b[2]) * id;
+  return out;
+}
+function rotate(R, w, dt) {
+  const wl = Math.sqrt(w[0] * w[0] + w[1] * w[1] + w[2] * w[2]);
+  const th = wl * dt;
+  if (th < 1e-14) return;
+  const ux = w[0] / wl, uy = w[1] / wl, uz = w[2] / wl;
+  const c = Math.cos(th), s = Math.sin(th), C = 1 - c;
+  const q0 = c + ux * ux * C, q1 = ux * uy * C - uz * s, q2 = ux * uz * C + uy * s;
+  const q3 = uy * ux * C + uz * s, q4 = c + uy * uy * C, q5 = uy * uz * C - ux * s;
+  const q6 = uz * ux * C - uy * s, q7 = uz * uy * C + ux * s, q8 = c + uz * uz * C;
+  const r = R.slice();
+  for (let k = 0; k < 3; k++) {
+    R[k]     = q0 * r[k] + q1 * r[3 + k] + q2 * r[6 + k];
+    R[3 + k] = q3 * r[k] + q4 * r[3 + k] + q5 * r[6 + k];
+    R[6 + k] = q6 * r[k] + q7 * r[3 + k] + q8 * r[6 + k];
+  }
+}
+function orthonormalize(R) {
+  // Gram-Schmidt sur les colonnes
+  let ax = R[0], ay = R[3], az = R[6];
+  let l = 1 / Math.hypot(ax, ay, az); ax *= l; ay *= l; az *= l;
+  let bx = R[1], by = R[4], bz = R[7];
+  const d = ax * bx + ay * by + az * bz; bx -= d * ax; by -= d * ay; bz -= d * az;
+  l = 1 / Math.hypot(bx, by, bz); bx *= l; by *= l; bz *= l;
+  const cx = ay * bz - az * by, cy = az * bx - ax * bz, cz = ax * by - ay * bx;
+  R[0] = ax; R[3] = ay; R[6] = az; R[1] = bx; R[4] = by; R[7] = bz; R[2] = cx; R[5] = cy; R[8] = cz;
+}
+const smooth = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+
+// altitude isostatique (km, avant niveau marin)
+function elevationOf(T, ageYr) {
+  let am = ageYr / MYR; if (am < 0) am = 0;
+  let oc = -(2.5 + 0.33 * Math.sqrt(am)); if (oc < -6.3) oc = -6.3;
+  const ct = (T - 35) * 0.15 + 0.3;
+  const s = smooth(9, 30, T);
+  return oc * (1 - s) + ct * s;
+}
+
+const LETTERS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+function plateName(n) { return n < 26 ? LETTERS[n] : LETTERS[(n / 26 | 0) - 1] + LETTERS[n % 26]; }
+
+// ================================================================ Sim
+class Sim {
+  constructor(opts) {
+    opts = opts || {};
+    this.M = opts.M || 96;
+    this.seed = (opts.seed != null ? opts.seed : (Math.random() * 1e9) | 0) >>> 0;
+    this.preset = opts.preset || 'random';
+    const g = this.g = Grid(this.M);
+    const N = this.N = g.N;
+    const gc = this.gc = Grid(this.M / 4);
+    this.Nc = gc.N;
+    this.cellKm = g.h * R_KM;
+    // fin -> grossier
+    this.cIdx = new Int32Array(N);
+    const M = this.M, Mc = this.M / 4;
+    for (let f = 0; f < 6; f++) for (let j = 0; j < M; j++) for (let i = 0; i < M; i++)
+      this.cIdx[f * M * M + j * M + i] = f * Mc * Mc + (j >> 2) * Mc + (i >> 2);
+
+    this.owner = new Int16Array(N).fill(-1);
+    this.prev = new Int16Array(N).fill(-1);
+    this.wT = new Float32Array(N);
+    this.wT0 = new Float32Array(N);
+    this.wBorn = new Float32Array(N);
+    this.wL = new Int32Array(N);
+    this.dep = new Float32Array(N);
+    this.dT = new Float32Array(N);
+    this.elev = new Float32Array(N);
+    this.force = new Float32Array(N * 3);
+    this.slabS = new Float32Array(N);
+    this.slabDir = new Float32Array(N * 3);
+    this.slabPlate = new Int16Array(N).fill(-1);
+    this.H = new Float32Array(this.Nc);
+    this.H2 = new Float32Array(this.Nc);
+    this.GH = new Float32Array(this.Nc * 3);
+    this.cCont = new Float32Array(this.Nc);
+    this.cSlab = new Float32Array(this.Nc);
+    this.plates = new Array(MAXP).fill(null);
+    this.coupling = new Float32Array(MAXP * MAXP);
+    this.pol = new Int8Array(MAXP * MAXP);
+    this.noMerge = new Float64Array(MAXP * MAXP);
+    this.subStart = new Float64Array(MAXP * MAXP);
+    this.subLast = new Float64Array(MAXP * MAXP).fill(-1e12);
+    this.slabExp = new Float64Array(N);
+    this.collided = new Uint8Array(MAXP * MAXP);
+    this.plumes = [];
+    this.events = [];
+    this.t = 0;
+    this.stepId = 1;
+    this.nameCounter = 0;
+    this.sea = 0;
+    this.V0 = 0;
+    this.stats = { continents: 0, landFrac: 0, superFrac: 0, meanSpeed: 0, subduct: 0, collide: 0 };
+    this.superState = false;
+    this.timers = { split: 0, plume: 0, stats: 0, tiny: 0, sea: 0 };
+    this.rand = rng32(this.seed ^ 0x9E3779B9);
+    this.noise = Noise(rng32(this.seed));
+    // constantes physiques (unités : rad/an pour une friction unité)
+    const res = this.M / 96;
+    this.P = {
+      FS: 1.3e-7 * res,      // traction du panneau plongeant (par cellule de fosse)
+      KR: 2.4e-9,             // poussée des dorsales (par km/rad de pente)
+      KM: 6e-9,             // entraînement par le manteau (par unité de gradient de chaleur)
+      DRAG_OC: 1, DRAG_CONT: 2,
+      VMAX: 18,               // cm/an
+      RELAX: 2.5 * MYR,
+      SLAB_INC: this.cellKm / 700,
+      SLAB_TAU: 35 * MYR,
+      ARC_T: 0.3 * (this.cellKm / 78),
+      SED_KEEP: 0.45,
+      DENUDE: 1 / (110 * MYR),  // temps caractéristique d'aplanissement du relief
+      KAPPA_LAND: 2.2e-11,    // rad²/an : érosion (diffusion du relief émergé)
+      KAPPA_DUCT: 2.4e-10,     // rad²/an : fluage de la croûte très épaisse
+      KAPPA_SEA: 3e-13,
+      KAPPA_H: 5.5e-10,       // diffusion de la chaleur du manteau
+      LAMBDA_H: 1 / (130 * MYR),
+      A_CONT: 1.8 / (130 * MYR),
+      A_OC: 0.45 / (130 * MYR),
+      A_SLAB: 9 / (130 * MYR),
+      MERGE: 140,
+      COUPLE_TAU: 25 * MYR,
+      SPLIT_BASE: 5.5,        // cm/an : résistance d'une plaque froide
+      SPLIT_HEAT: 0.8,        // affaiblissement par la chaleur
+      H_RIFT: 1.9,            // chaleur provoquant un rift thermique
+    };
+    this.generate();
+  }
+
+  log(type, text) {
+    this.events.push({ t: this.t, type, text });
+    if (this.events.length > 300) this.events.shift();
+    if (this.onEvent) this.onEvent(this.events[this.events.length - 1]);
+  }
+
+  newPlate() {
+    let id = -1;
+    for (let i = 0; i < MAXP; i++) if (!this.plates[i]) { id = i; break; }
+    if (id < 0) return null;
+    const N = this.N;
+    const hue = (this.nameCounter * 137.508 + 20) % 360;
+    const P = {
+      id, name: plateName(this.nameCounter++), hue,
+      R: new Float64Array([1, 0, 0, 0, 1, 0, 0, 0, 1]),
+      w: new Float64Array(3), target: new Float64Array(3),
+      thick: new Float32Array(N), born: new Float32Array(N), stamp: new Int32Array(N),
+      tau: new Float64Array(3), D: new Float64Array(6), drag: 0,
+      area: 0, cont: 0, lastSplit: this.t, created: this.t,
+    };
+    this.plates[id] = P;
+    for (let k = 0; k < MAXP; k++) {
+      this.coupling[id * MAXP + k] = this.coupling[k * MAXP + id] = 0;
+      this.collided[id * MAXP + k] = this.collided[k * MAXP + id] = 0;
+      this.pol[id * MAXP + k] = this.pol[k * MAXP + id] = 0;
+      this.noMerge[id * MAXP + k] = this.noMerge[k * MAXP + id] = 0;
+      this.subLast[id * MAXP + k] = this.subLast[k * MAXP + id] = -1e12;
+    }
+    return P;
+  }
+
+  alivePlates() { return this.plates.filter(p => p); }
+
+  // ------------------------------------------------------------ génération
+  generate() {
+    const g = this.g, N = this.N, pos = g.pos, rand = this.rand, nz = this.noise;
+    const preset = this.preset;
+    // graines des plaques (Voronoï pondéré + déformé par du bruit)
+    const K = preset === 'pangea' ? 9 + (rand() * 3 | 0) : 8 + (rand() * 5 | 0);
+    const seeds = [], wts = [];
+    for (let k = 0; k < K; k++) {
+      const z = 2 * rand() - 1, ph = 2 * PI * rand(), r = Math.sqrt(1 - z * z);
+      seeds.push([r * Math.cos(ph), r * Math.sin(ph), z]);
+      wts.push(0.55 + 0.9 * rand());
+    }
+    const own = new Int16Array(N);
+    for (let d = 0; d < N; d++) {
+      let x = pos[3 * d], y = pos[3 * d + 1], z = pos[3 * d + 2];
+      const wx = x + 0.32 * nz.fbm(x * 1.7 + 11, y * 1.7, z * 1.7, 4);
+      const wy = y + 0.32 * nz.fbm(x * 1.7, y * 1.7 + 23, z * 1.7, 4);
+      const wz = z + 0.32 * nz.fbm(x * 1.7, y * 1.7, z * 1.7 + 37, 4);
+      let best = 1e9, bi = 0;
+      for (let k = 0; k < K; k++) {
+        const s = seeds[k];
+        const dot = (wx * s[0] + wy * s[1] + wz * s[2]) / Math.hypot(wx, wy, wz);
+        const ang = Math.acos(Math.max(-1, Math.min(1, dot))) / wts[k];
+        if (ang < best) { best = ang; bi = k; }
+      }
+      own[d] = bi;
+    }
+    // continents
+    const v = new Float32Array(N);
+    let cx = 0, cy = 0, cz = 1;
+    { const z = 2 * rand() - 1, ph = 2 * PI * rand(), r = Math.sqrt(1 - z * z); cx = r * Math.cos(ph); cy = r * Math.sin(ph); cz = z; }
+    for (let d = 0; d < N; d++) {
+      const x = pos[3 * d], y = pos[3 * d + 1], z = pos[3 * d + 2];
+      if (preset === 'pangea') v[d] = 0.85 * (x * cx + y * cy + z * cz) + 0.6 * nz.fbm(x * 1.6 + 5, y * 1.6 + 7, z * 1.6 + 9, 6);
+      else if (preset === 'ocean') v[d] = nz.fbm(x * 3.2 + 5, y * 3.2 + 7, z * 3.2 + 9, 5);
+      else v[d] = nz.fbm(x * 1.25 + 5, y * 1.25 + 7, z * 1.25 + 9, 6);
+    }
+    const sorted = Float32Array.from(v).sort();
+    const q = preset === 'ocean' ? 0.955 : (preset === 'pangea' ? 0.70 : 0.68);
+    const thr = sorted[(q * N) | 0];
+    const shelf = 0.035;
+    const T = new Float32Array(N), born = new Float32Array(N);
+    for (let d = 0; d < N; d++) {
+      const x = pos[3 * d], y = pos[3 * d + 1], z = pos[3 * d + 2];
+      const ageOc = (5 + 95 * Math.max(0, Math.min(1, 0.45 + 0.9 * nz.fbm(x * 1.8 + 40, y * 1.8, z * 1.8, 3)))) * MYR;
+      if (v[d] > thr) {
+        let t = 33 + Math.min(3, (v[d] - thr) * 18);
+        if (preset !== 'ocean') {
+          const rdg = 1 - Math.abs(nz.noise(x * 3.1 + 70, y * 3.1, z * 3.1));
+          if (rdg > 0.9) t += (rdg - 0.9) / 0.1 * 11 * smooth(0, 0.06, v[d] - thr);
+        }
+        T[d] = t; born[d] = -(600 + 2400 * rand()) * MYR;
+      } else if (v[d] > thr - shelf) {
+        T[d] = 8 + 24 * ((v[d] - (thr - shelf)) / shelf); born[d] = -ageOc;
+      } else {
+        T[d] = OCEAN_T + (preset === 'ocean' && nz.noise(x * 6, y * 6 + 50, z * 6) > 0.45 ? 9 : 0);
+        born[d] = -ageOc;
+      }
+    }
+    // un continent appartient à une seule plaque (les frontières passent dans l'océan),
+    // sauf les très grands blocs, découpés par des frontières divergentes (rifts)
+    {
+      const lab = new Int32Array(N).fill(-1), stack = new Int32Array(N);
+      for (let d0 = 0; d0 < N; d0++) {
+        if (lab[d0] >= 0 || T[d0] <= 12) continue;
+        let sp = 0; const cells = []; stack[sp++] = d0; lab[d0] = d0;
+        while (sp) { const c = stack[--sp]; cells.push(c); for (let k = 0; k < 4; k++) { const n = g.nbr[4 * c + k]; if (lab[n] < 0 && T[n] > 12) { lab[n] = d0; stack[sp++] = n; } } }
+        if (cells.length > 0.16 * N) continue;
+        const cnt = new Int32Array(K); for (const c of cells) cnt[own[c]]++;
+        let bk = 0; for (let k = 1; k < K; k++) if (cnt[k] > cnt[bk]) bk = k;
+        for (const c of cells) own[c] = bk;
+      }
+    }
+    // plaques
+    const ids = [];
+    for (let k = 0; k < K; k++) ids.push(this.newPlate());
+    for (let d = 0; d < N; d++) {
+      const P = ids[own[d]];
+      P.thick[d] = T[d]; P.born[d] = born[d];
+      this.owner[d] = this.prev[d] = P.id;
+      this.wT[d] = this.wT0[d] = T[d]; this.wBorn[d] = born[d]; this.wL[d] = d;
+    }
+    // vitesses initiales (héritées d'un état antérieur du manteau)
+    for (const P of ids) {
+      let cont = 0, area = 0;
+      for (let d = 0; d < N; d++) if (this.owner[d] === P.id) { area++; if (T[d] > CONT_T) cont++; }
+      const z = 2 * rand() - 1, ph = 2 * PI * rand(), r = Math.sqrt(1 - z * z);
+      const sp = (2 + 5 * rand()) * (1 - 0.6 * cont / Math.max(1, area)) / CM_PER_RAD;
+      P.w[0] = r * Math.cos(ph) * sp; P.w[1] = r * Math.sin(ph) * sp; P.w[2] = z * sp;
+      P.target.set(P.w);
+    }
+    // panneaux plongeants initiaux : là où les plaques convergent déjà
+    for (let d = 0; d < N; d++) {
+      const p = this.owner[d];
+      const x = pos[3 * d], y = pos[3 * d + 1], z = pos[3 * d + 2];
+      for (let k = 0; k < 4; k++) {
+        const nb = g.nbr[4 * d + k], qq = this.owner[nb];
+        if (qq === p) continue;
+        const A = this.plates[p].w, B = this.plates[qq].w;
+        const wx = A[0] - B[0], wy = A[1] - B[1], wz = A[2] - B[2];
+        const vx = wy * z - wz * y, vy = wz * x - wx * z, vz = wx * y - wy * x;
+        let nx = pos[3 * nb] - x, ny = pos[3 * nb + 1] - y, nzz = pos[3 * nb + 2] - z;
+        const l = Math.hypot(nx, ny, nzz); nx /= l; ny /= l; nzz /= l;
+        const conv = (vx * nx + vy * ny + vz * nzz) * CM_PER_RAD;
+        if (conv > 0.5 && T[d] <= CONT_T && (T[nb] > CONT_T || born[d] < born[nb])) {
+          this.slabS[d] = 1; this.slabPlate[d] = p; this.slabExp[d] = 3 * MYR;
+          this.subStart[p * MAXP + qq] = -30 * MYR; this.subLast[p * MAXP + qq] = 0;
+          this.slabDir[3 * d] = nx; this.slabDir[3 * d + 1] = ny; this.slabDir[3 * d + 2] = nzz;
+        }
+      }
+    }
+    // chaleur initiale du manteau
+    this.aggregateCoarse();
+    const Hinit = preset === 'pangea' ? 0.75 : 0.35;
+    for (let c = 0; c < this.Nc; c++) {
+      const p = this.gc.pos;
+      this.H[c] = Hinit * (this.cCont[c] - 0.3) + 0.3 * nz.fbm(p[3 * c] * 2 + 80, p[3 * c + 1] * 2, p[3 * c + 2] * 2, 3);
+    }
+    for (let i = 0; i < 30; i++) this.diffuseH(0.2);
+    this.heatGradient();
+    // altitudes + volume océanique de référence
+    this.computeElevation();
+    let V = 0; for (let d = 0; d < N; d++) if (this.elev[d] < 0) V -= this.elev[d];
+    this.V0 = V; this.sea = 0;
+    this.updatePlateStats();
+    this.computeForces(1);
+    for (const P of this.alivePlates()) P.target.set(P.w);
+    this.updateGlobalStats();
+    this.log('info', `Nouvelle planète (${{ random: 'continents dispersés', pangea: 'Pangée', ocean: 'monde océanique' }[preset]}) — ${K} plaques`);
+  }
+
+  // ------------------------------------------------------------ pas de temps
+  maxAngularSpeed() {
+    let m = 0;
+    for (const P of this.plates) if (P) { const s = Math.hypot(P.w[0], P.w[1], P.w[2]); if (s > m) m = s; }
+    return m;
+  }
+
+  step(dt) {
+    const g = this.g, N = this.N, pos = g.pos, nbr = g.nbr, plates = this.plates;
+    this.t += dt;
+    const t = this.t;
+    const sid = ++this.stepId;
+    // 1) rotation rigide des plaques autour de leur pôle d'Euler
+    for (const P of plates) if (P) { rotate(P.R, P.w, dt); if ((sid & 31) === 0) orthonormalize(P.R); P.newCrust = 0; }
+
+    // 2) qui occupe chaque cellule ? (chevauchements -> subduction/collision, vides -> dorsale)
+    const owner = this.owner, prev = this.prev, wT = this.wT, wT0 = this.wT0, wBorn = this.wBorn, wL = this.wL, dep = this.dep;
+    const cellOf = g.cellOf;
+    const cand = this._cand || (this._cand = new Int32Array(8));
+    const claimP = this._cp || (this._cp = new Int32Array(8));
+    const claimL = this._cl || (this._cl = new Int32Array(8));
+    let nSub = 0, nCol = 0;
+    for (let d = 0; d < N; d++) {
+      const d3 = 3 * d, x = pos[d3], y = pos[d3 + 1], z = pos[d3 + 2];
+      const po = prev[d];
+      let nc = 0;
+      if (po >= 0) cand[nc++] = po;
+      const d4 = 4 * d;
+      for (let k = 0; k < 4; k++) {
+        const o = prev[nbr[d4 + k]];
+        if (o < 0) continue;
+        let dup = false;
+        for (let c = 0; c < nc; c++) if (cand[c] === o) { dup = true; break; }
+        if (!dup) cand[nc++] = o;
+      }
+      let ncl = 0, gapL = -1;
+      for (let ci = 0; ci < nc; ci++) {
+        const p = cand[ci], P = plates[p];
+        if (!P) continue;
+        const R = P.R;
+        const L = cellOf(R[0] * x + R[3] * y + R[6] * z, R[1] * x + R[4] * y + R[7] * z, R[2] * x + R[5] * y + R[8] * z);
+        const th = P.thick;
+        let T = th[L];
+        if (T === 0 && p === po) {
+          // trou d'échantillonnage à l'intérieur de la plaque -> on le referme
+          const b = 4 * L, n0 = nbr[b], n1 = nbr[b + 1], n2 = nbr[b + 2], n3 = nbr[b + 3];
+          if (th[n0] > 0 && th[n1] > 0) { T = 0.5 * (th[n0] + th[n1]); P.born[L] = Math.max(P.born[n0], P.born[n1]); th[L] = T; }
+          else if (th[n2] > 0 && th[n3] > 0) { T = 0.5 * (th[n2] + th[n3]); P.born[L] = Math.max(P.born[n2], P.born[n3]); th[L] = T; }
+          else gapL = L;
+        }
+        if (T > 0) { claimP[ncl] = p; claimL[ncl] = L; ncl++; P.stamp[L] = sid; }
+      }
+      if (ncl === 0) {
+        // divergence : remontée asthénosphérique -> croûte océanique neuve
+        let p = (po >= 0 && plates[po]) ? po : -1;
+        if (p < 0) for (let c = 0; c < nc; c++) if (plates[cand[c]]) { p = cand[c]; break; }
+        if (p < 0) { owner[d] = -1; continue; }
+        const P = plates[p], R = P.R;
+        const L = (p === po && gapL >= 0) ? gapL : cellOf(R[0] * x + R[3] * y + R[6] * z, R[1] * x + R[4] * y + R[7] * z, R[2] * x + R[5] * y + R[8] * z);
+        P.thick[L] = OCEAN_T; P.born[L] = t; P.stamp[L] = sid; P.newCrust++;
+        owner[d] = p; wT[d] = wT0[d] = OCEAN_T; wBorn[d] = t; wL[d] = L;
+        continue;
+      }
+      let top = 0;
+      if (ncl > 1) {
+        for (let c = 1; c < ncl; c++) if (this.overrides(claimP[c], claimL[c], claimP[top], claimL[top])) top = c;
+        for (let c = 0; c < ncl; c++) if (c !== top) {
+          const r = this.converge(d, claimP[top], claimP[c], claimL[c]);
+          if (r === 1) nSub++; else if (r === 2) nCol++;
+        }
+      }
+      const tp = claimP[top], tL = claimL[top], P = plates[tp];
+      owner[d] = tp; wL[d] = tL; wT[d] = wT0[d] = P.thick[tL]; wBorn[d] = P.born[tL];
+    }
+    this.stats.subduct = nSub; this.stats.collide = nCol;
+
+    // 3) dépôts (arcs, épaississement de collision) + volcanisme des panaches
+    for (let d = 0; d < N; d++) if (dep[d] !== 0) { if (owner[d] >= 0) { const v = wT[d] + dep[d]; wT[d] = v > MAX_T ? MAX_T : (dep[d] < 0 && v < 6 ? Math.min(wT[d], 6) : v); } dep[d] = 0; }
+    this.plumeVolcanism(dt);
+
+    // 4) isostasie, érosion, fluage
+    this.computeElevation();
+    this.erosion(dt);
+    this.computeElevation();
+    this.timers.sea += dt;
+    if (this.timers.sea > 0.5 * MYR || (sid & 3) === 0) { this.updateSeaLevel(); this.timers.sea = 0; }
+
+    // 5) réécriture dans le repère propre des plaques
+    for (let d = 0; d < N; d++) {
+      const p = owner[d]; if (p < 0) continue;
+      const delta = wT[d] - wT0[d];
+      if (delta === 0) continue;
+      const P = plates[p], th = P.thick, st = P.stamp, L = wL[d];
+      // la variation est partagée avec les cellules voisines du repère de la plaque qui n'ont
+      // été vues par aucune cellule du monde ce pas-ci (conservation de la masse de croûte)
+      const b = 4 * L;
+      let nu = 0;
+      for (let k = 0; k < 4; k++) { const Ln = nbr[b + k]; if (st[Ln] !== sid && th[Ln] > 0) nu++; }
+      const part = delta / (1 + nu);
+      th[L] = Math.max(1.5, wT0[d] + part);
+      if (nu) for (let k = 0; k < 4; k++) {
+        const Ln = nbr[b + k];
+        if (st[Ln] !== sid && th[Ln] > 0) { th[Ln] = Math.max(1.5, th[Ln] + part); st[Ln] = sid; }
+      }
+    }
+
+    // 6) manteau, forces, vitesses
+    this.updatePlateStats();
+    this.updateHeat(dt);
+    this.computeForces(dt);
+    this.updateVelocities(dt);
+
+    // 7) événements lents : fusion, rupture, petites plaques, panaches
+    this.checkMerges();
+    this.timers.split += dt; this.timers.plume += dt; this.timers.stats += dt; this.timers.tiny += dt;
+    if (this.timers.tiny > 1 * MYR) { this.timers.tiny = 0; this.absorbTiny(); }
+    if (this.timers.split > 3 * MYR) { this.timers.split = 0; this.trySplits(); this.tryInitiation(); }
+    if (this.timers.plume > 5 * MYR) { this.timers.plume = 0; this.updatePlumes(); }
+    if (this.timers.stats > 2 * MYR) { this.timers.stats = 0; this.updateGlobalStats(); }
+
+    prev.set(owner);
+  }
+
+  // polarité de subduction : mémorisée par paire de plaques (une fosse garde son sens)
+  getPol(a, b) { const v = this.pol[(a < b ? a : b) * MAXP + (a < b ? b : a)]; return a < b ? v : -v; }
+  setPol(a, b, v) { this.pol[(a < b ? a : b) * MAXP + (a < b ? b : a)] = a < b ? v : -v; }
+  overrides(a, La, b, Lb) {
+    const A = this.plates[a], B = this.plates[b];
+    const Ta = A.thick[La], Tb = B.thick[Lb];
+    const ca = Ta > CONT_T, cb = Tb > CONT_T;
+    if (ca !== cb) return ca;                     // le continent flotte toujours au-dessus
+    let p = this.getPol(a, b);
+    if (p === 0) {
+      // premier contact : la lithosphère la plus légère (épaisse ou jeune) chevauche
+      p = (ca ? Ta > Tb : A.born[La] > B.born[Lb]) ? 1 : -1;
+      this.setPol(a, b, p);
+    }
+    return p > 0;
+  }
+
+  // q passe sous tp au point d. renvoie 1 = subduction, 2 = collision continentale
+  converge(d, tp, q, Lq) {
+    const g = this.g, pos = g.pos, nbr = g.nbr, prev = this.prev, h = g.h;
+    const Q = this.plates[q], TP = this.plates[tp];
+    const Tq = Q.thick[Lq];
+    const d3 = 3 * d, x = pos[d3], y = pos[d3 + 1], z = pos[d3 + 2];
+    // normale à la frontière, du côté de q vers tp
+    let nx = 0, ny = 0, nz = 0;
+    for (let k = 0; k < 4; k++) {
+      const nb = nbr[4 * d + k], o = prev[nb];
+      const s = o === tp ? 1 : (o === q ? -1 : 0);
+      if (s) { nx += s * (pos[3 * nb] - x); ny += s * (pos[3 * nb + 1] - y); nz += s * (pos[3 * nb + 2] - z); }
+    }
+    const wx = Q.w[0] - TP.w[0], wy = Q.w[1] - TP.w[1], wz = Q.w[2] - TP.w[2];
+    const vx = wy * z - wz * y, vy = wz * x - wx * z, vz = wx * y - wy * x;
+    let dd = nx * x + ny * y + nz * z; nx -= dd * x; ny -= dd * y; nz -= dd * z;
+    let l = Math.sqrt(nx * nx + ny * ny + nz * nz);
+    if (l < 1e-9) { nx = vx; ny = vy; nz = vz; l = Math.sqrt(nx * nx + ny * ny + nz * nz); }
+    if (l < 1e-20) { Q.thick[Lq] = -1; return 0; }
+    nx /= l; ny /= l; nz /= l;
+    const vc = (vx * nx + vy * ny + vz * nz) * CM_PER_RAD;   // vitesse de convergence (cm/an)
+    Q.thick[Lq] = -1;   // croûte consommée : ne sera jamais « rebouchée »
+    const P = this.P;
+    if (Tq <= CONT_T) {
+      if (vc > 0.2) {
+        // le panneau plongeant tire la plaque q vers la fosse
+        // maturité du panneau : il s'allonge avec la durée de subduction (~700 km)
+        const kp = q * MAXP + tp, t = this.t;
+        if (t - this.subLast[kp] > 10 * MYR) this.subStart[kp] = t;
+        this.subLast[kp] = t;
+        const mat = Math.min(1, 0.15 + (t - this.subStart[kp]) / (12 * MYR));
+        const b = g.cellOf(x - nx * 1.3 * h, y - ny * 1.3 * h, z - nz * 1.3 * h);
+        this.slabS[b] = mat;
+        this.slabExp[b] = t + Math.max(1.5 * MYR, 2.5 * this.cellKm * 1e5 / vc);
+        const sd = this.slabDir;
+        sd[3 * b] = nx; sd[3 * b + 1] = ny; sd[3 * b + 2] = nz;
+        this.slabPlate[b] = q;
+        // fusion partielle du coin de manteau -> arc volcanique sur la plaque chevauchante
+        const a = g.cellOf(x + nx * 2.3 * h, y + ny * 2.3 * h, z + nz * 2.3 * h);
+        const ar = P.ARC_T;
+        this.dep[a] += 0.8 * ar;
+        for (let k = 0; k < 4; k++) this.dep[nbr[4 * a + k]] += 0.05 * ar;
+        // érosion tectonique : la fosse rabote un peu la marge chevauchante
+        this.dep[d] -= 0.35 * ar;
+      }
+      return 1;
+    }
+    // collision continent-continent : raccourcissement et épaississement
+    const dep = this.dep;
+    dep[d] += 0.36 * Tq;
+    for (let k = 0; k < 4; k++) {
+      const nb = nbr[4 * d + k];
+      dep[nb] += 0.1 * Tq;
+      dep[nbr[4 * nb + k]] += 0.06 * Tq;
+    }
+    const a = Math.min(tp, q), bq = Math.max(tp, q);
+    this.coupling[a * MAXP + bq] += 1;
+    if (!this.collided[a * MAXP + bq] && this.coupling[a * MAXP + bq] > 10) {
+      this.collided[a * MAXP + bq] = 1;
+      this.pendingCollision = this.pendingCollision || [];
+      this.pendingCollision.push([a, bq]);
+    }
+    return 2;
+  }
+
+  plumeVolcanism(dt) {
+    const g = this.g, wT = this.wT, owner = this.owner, nbr = g.nbr;
+    for (const pl of this.plumes) {
+      const age = this.t - pl.born;
+      const head = age < 3 * MYR ? 4 : 1;      // tête de panache : grande province magmatique
+      const rate = 2.2 * pl.strength * head * (dt / MYR);
+      const c = g.cellOf(pl.x, pl.y, pl.z);
+      // l'édifice volcanique croît tant qu'il n'est pas trop épais (sinon la chaleur seule agit)
+      if (owner[c] >= 0 && wT[c] < 36) wT[c] = Math.min(36, wT[c] + rate);
+      for (let k = 0; k < 4; k++) { const nb = nbr[4 * c + k]; if (owner[nb] >= 0 && wT[nb] < 33) wT[nb] = Math.min(33, wT[nb] + 0.3 * rate); }
+    }
+  }
+
+  computeElevation() {
+    const N = this.N, wT = this.wT, wBorn = this.wBorn, elev = this.elev, t = this.t, owner = this.owner;
+    for (let d = 0; d < N; d++) elev[d] = owner[d] >= 0 ? elevationOf(wT[d], t - wBorn[d]) : -3;
+  }
+
+  erosion(dt) {
+    const N = this.N, nbr = this.g.nbr, wT = this.wT, elev = this.elev, owner = this.owner, dT = this.dT, sea = this.sea;
+    const h2 = this.g.h * this.g.h;
+    const aL = Math.min(0.2, this.P.KAPPA_LAND * dt / h2);
+    const aD = Math.min(0.2, this.P.KAPPA_DUCT * dt / h2);
+    const aS = Math.min(0.2, this.P.KAPPA_SEA * dt / h2);
+    dT.fill(0);
+    for (let d = 0; d < N; d++) {
+      if (owner[d] < 0) continue;
+      const hd = elev[d] - sea, Td = wT[d];
+      for (let k = 0; k < 4; k++) {
+        const nb = nbr[4 * d + k];
+        if (owner[nb] < 0) continue;
+        const hn = elev[nb] - sea;
+        if (hd <= hn) continue;
+        let flux = 0;
+        if (hd > 0) flux += aL * (hd - Math.max(hn, 0)) * Math.min(2.5, hd / 1.2) * (hn < 0 ? 0.35 : 1) / 0.15;  // érosion (forte sur les reliefs)
+        else if (Td > CONT_T) flux += aS * (hd - hn) / 0.15;             // glissements sur les talus continentaux
+        const Tn = wT[nb];
+        if (Td > 42 && Td > Tn) flux += aD * (Td - Tn) * Math.min(1, (Td - 42) / 25);  // effondrement gravitaire / extension
+        if (flux > 0.2 * (Td - Tn) && Td > Tn) flux = 0.2 * (Td - Tn);
+        dT[d] -= flux;
+        // une partie des sédiments part vers les plaines abyssales (puis est subductée)
+        dT[nb] += Tn < CONT_T ? flux * this.P.SED_KEEP : flux;
+      }
+    }
+    // dénudation par les rivières : les terres émergées perdent de la matière (∝ altitude) ;
+    // les sédiments se répartissent sur les fonds océaniques (et finissent subductés)
+    const kd = this.P.DENUDE * dt / 0.15;
+    let pool = 0, nOc = 0;
+    for (let d = 0; d < N; d++) {
+      if (owner[d] < 0) continue;
+      const hd = elev[d] - sea;
+      // les vieilles plaines continentales (< ~400 m) ne s'érodent presque plus (niveau de base)
+      const he = hd - 0.4;
+      if (he > 0) { const r = Math.min(he * kd, 0.5 * he / 0.15); dT[d] -= r; pool += r; }
+      else if (wT[d] < CONT_T) nOc++;
+    }
+    if (nOc > 0 && pool > 0) { const add = 0.3 * pool / nOc; for (let d = 0; d < N; d++) if (owner[d] >= 0 && wT[d] < CONT_T && elev[d] - sea <= 0) dT[d] += add; }
+    for (let d = 0; d < N; d++) if (dT[d] !== 0) { const v = wT[d] + dT[d]; wT[d] = v < 2 ? 2 : v; }
+  }
+
+  updateSeaLevel() {
+    const N = this.N, elev = this.elev, V0 = this.V0;
+    let lo = this.sea - 0.25, hi = this.sea + 0.25;
+    const vol = s => { let V = 0; for (let d = 0; d < N; d++) { const e = elev[d]; if (e < s) V += s - e; } return V; };
+    if (vol(lo) > V0) lo = -5; if (vol(hi) < V0) hi = 5;
+    for (let it = 0; it < 16; it++) {
+      const s = 0.5 * (lo + hi);
+      let V = 0;
+      for (let d = 0; d < N; d++) { const e = elev[d]; if (e < s) V += s - e; }
+      if (V > V0) hi = s; else lo = s;
+    }
+    this.sea = 0.5 * (lo + hi);
+  }
+
+  updatePlateStats() {
+    const N = this.N, owner = this.owner, wT = this.wT;
+    for (const P of this.plates) if (P) { P.area = 0; P.cont = 0; }
+    for (let d = 0; d < N; d++) {
+      const p = owner[d]; if (p < 0) continue;
+      const P = this.plates[p]; P.area++; if (wT[d] > CONT_T) P.cont++;
+    }
+    for (const P of this.plates) if (P && P.area === 0) {
+      this.log('subduct', `La plaque ${P.name} a entièrement disparu par subduction`);
+      this.killPlate(P.id);
+    }
+  }
+
+  killPlate(id) {
+    this.plates[id] = null;
+    for (let k = 0; k < MAXP; k++) { this.coupling[id * MAXP + k] = this.coupling[k * MAXP + id] = 0; }
+  }
+
+  aggregateCoarse() {
+    const N = this.N, cIdx = this.cIdx, wT = this.wT, owner = this.owner, slabS = this.slabS;
+    const cc = this.cCont, cs = this.cSlab;
+    cc.fill(0); cs.fill(0);
+    for (let d = 0; d < N; d++) {
+      const c = cIdx[d];
+      if (owner[d] >= 0 && wT[d] > CONT_T) cc[c] += 1 / 16;
+      cs[c] += slabS[d] / 16;
+    }
+  }
+
+  diffuseH(alpha) {
+    const gc = this.gc, Nc = this.Nc, H = this.H, H2 = this.H2, nb = gc.nbr;
+    for (let c = 0; c < Nc; c++) {
+      const b = 4 * c;
+      H2[c] = H[c] + alpha * (H[nb[b]] + H[nb[b + 1]] + H[nb[b + 2]] + H[nb[b + 3]] - 4 * H[c]);
+    }
+    H.set(H2);
+  }
+
+  updateHeat(dt) {
+    const P = this.P, Nc = this.Nc, H = this.H;
+    this.aggregateCoarse();
+    const cc = this.cCont, cs = this.cSlab, gp = this.gc.pos;
+    // sources : isolation sous les continents, perte de chaleur sous les océans, panneaux froids
+    for (let c = 0; c < Nc; c++) {
+      const src = P.A_CONT * cc[c] - P.A_OC * (1 - cc[c]) - P.A_SLAB * cs[c] - P.LAMBDA_H * H[c];
+      H[c] += src * dt;
+    }
+    for (const pl of this.plumes) {
+      const amp = 2.2 * pl.strength / (60 * MYR) * dt;
+      for (let c = 0; c < Nc; c++) {
+        const dot = gp[3 * c] * pl.x + gp[3 * c + 1] * pl.y + gp[3 * c + 2] * pl.z;
+        if (dot > 0.95) H[c] += amp * Math.exp(-(1 - dot) / 0.012);
+      }
+    }
+    const hc = this.gc.h;
+    let alpha = P.KAPPA_H * dt / (hc * hc);
+    const nsub = Math.max(1, Math.ceil(alpha / 0.2));
+    alpha /= nsub;
+    for (let i = 0; i < nsub; i++) this.diffuseH(alpha);
+    this.heatGradient();
+  }
+
+  heatGradient() {
+    const Nc = this.Nc, H = this.H, gp = this.gc.pos;
+    // gradient (par radian)
+    const nb = this.gc.nbr, GH = this.GH;
+    for (let c = 0; c < Nc; c++) {
+      const x = gp[3 * c], y = gp[3 * c + 1], z = gp[3 * c + 2];
+      let gx = 0, gy = 0, gz = 0;
+      for (let k = 0; k < 4; k++) {
+        const n = nb[4 * c + k];
+        const dx = gp[3 * n] - x, dy = gp[3 * n + 1] - y, dz = gp[3 * n + 2] - z;
+        const w = (H[n] - H[c]) / (dx * dx + dy * dy + dz * dz);
+        gx += w * dx; gy += w * dy; gz += w * dz;
+      }
+      GH[3 * c] = 0.5 * gx; GH[3 * c + 1] = 0.5 * gy; GH[3 * c + 2] = 0.5 * gz;
+    }
+  }
+
+  computeForces(dt) {
+    const N = this.N, pos = this.g.pos, nbr = this.g.nbr, owner = this.owner, wT = this.wT, wBorn = this.wBorn, elev = this.elev;
+    const F = this.force, GH = this.GH, cIdx = this.cIdx, slabS = this.slabS, slabDir = this.slabDir, slabPlate = this.slabPlate;
+    const P = this.P, t = this.t, plates = this.plates;
+    for (const Pl of plates) if (Pl) { Pl.tau.fill(0); Pl.D.fill(0); Pl.drag = 0; }
+    for (let d = 0; d < N; d++) {
+      const p = owner[d];
+      let s = slabS[d];
+      if (s > 0 && t > this.slabExp[d]) { s = 0; slabS[d] = 0; slabPlate[d] = -1; }
+      if (p < 0) continue;
+      const d3 = 3 * d, x = pos[d3], y = pos[d3 + 1], z = pos[d3 + 2];
+      const c3 = 3 * cIdx[d];
+      // entraînement par le flux mantellique : des zones chaudes vers les zones froides
+      let fx = -P.KM * GH[c3], fy = -P.KM * GH[c3 + 1], fz = -P.KM * GH[c3 + 2];
+      const T = wT[d];
+      if (T < CONT_T) {
+        const age = (t - wBorn[d]) / MYR;
+        if (age < 110) {
+          // poussée à la dorsale : la lithosphère jeune et chaude glisse vers le bas de la pente
+          const e = elev[d];
+          let gx = 0, gy = 0, gz = 0;
+          for (let k = 0; k < 4; k++) {
+            const n = nbr[4 * d + k];
+            if (wT[n] >= CONT_T || owner[n] < 0) continue;
+            const dx = pos[3 * n] - x, dy = pos[3 * n + 1] - y, dz = pos[3 * n + 2] - z;
+            const w = (elev[n] - e) / (dx * dx + dy * dy + dz * dz);
+            gx += w * dx; gy += w * dy; gz += w * dz;
+          }
+          fx -= P.KR * 0.5 * gx; fy -= P.KR * 0.5 * gy; fz -= P.KR * 0.5 * gz;
+        }
+        if (s > 0 && slabPlate[d] === p) {
+          // traction du panneau : plus la lithosphère est vieille, plus elle est dense
+          const af = Math.max(0.35, Math.min(1.4, age / 60));
+          let sx = slabDir[d3], sy = slabDir[d3 + 1], sz = slabDir[d3 + 2];
+          const sl = Math.sqrt(sx * sx + sy * sy + sz * sz) || 1;
+          const k = P.FS * s * af / sl;
+          fx += k * sx; fy += k * sy; fz += k * sz;
+        }
+      }
+      const dd = fx * x + fy * y + fz * z;
+      fx -= dd * x; fy -= dd * y; fz -= dd * z;
+      F[d3] = fx; F[d3 + 1] = fy; F[d3 + 2] = fz;
+      const Pl = plates[p];
+      const tau = Pl.tau, D = Pl.D;
+      tau[0] += y * fz - z * fy; tau[1] += z * fx - x * fz; tau[2] += x * fy - y * fx;
+      const cd = P.DRAG_OC + (P.DRAG_CONT - P.DRAG_OC) * smooth(16, 30, T);
+      D[0] += cd * (1 - x * x); D[1] -= cd * x * y; D[2] -= cd * x * z;
+      D[3] += cd * (1 - y * y); D[4] -= cd * y * z; D[5] += cd * (1 - z * z);
+      Pl.drag += cd;
+    }
+  }
+
+  updateVelocities(dt) {
+    const P = this.P, plates = this.plates;
+    for (const Pl of plates) if (Pl) solve3(Pl.D, 0.02 * Pl.drag + 1e-9, Pl.tau, Pl.target);
+    // couplage des plaques en collision : elles se poussent l'une l'autre
+    const cdec = Math.exp(-dt / P.COUPLE_TAU);
+    for (let a = 0; a < MAXP; a++) {
+      const A = plates[a]; if (!A) continue;
+      for (let b = a + 1; b < MAXP; b++) {
+        const k = a * MAXP + b;
+        let c = this.coupling[k];
+        if (c <= 0) continue;
+        c *= cdec; if (c < 0.05) c = 0; this.coupling[k] = c;
+        const B = plates[b]; if (!B) { this.coupling[k] = 0; continue; }
+        const wgt = Math.min(0.6, c / 150);
+        const sa = A.drag, sb = B.drag;
+        for (let i = 0; i < 3; i++) {
+          const avg = (A.target[i] * sa + B.target[i] * sb) / (sa + sb);
+          A.target[i] += (avg - A.target[i]) * wgt;
+          B.target[i] += (avg - B.target[i]) * wgt;
+        }
+      }
+    }
+    const kr = 1 - Math.exp(-dt / P.RELAX);
+    const vmax = P.VMAX / CM_PER_RAD;
+    for (const Pl of plates) if (Pl) {
+      for (let i = 0; i < 3; i++) Pl.w[i] += (Pl.target[i] - Pl.w[i]) * kr;
+      const s = Math.hypot(Pl.w[0], Pl.w[1], Pl.w[2]);
+      if (s > vmax) { const f = vmax / s; Pl.w[0] *= f; Pl.w[1] *= f; Pl.w[2] *= f; }
+    }
+  }
+
+  // ------------------------------------------------------- fusion / rupture
+  checkMerges() {
+    if (this.pendingCollision) {
+      for (const [a, b] of this.pendingCollision) {
+        const A = this.plates[a], B = this.plates[b];
+        if (A && B) this.log('collision', `Collision continentale entre les plaques ${A.name} et ${B.name} : une chaîne de montagnes se forme`);
+      }
+      this.pendingCollision = null;
+    }
+    const plates = this.plates;
+    for (let a = 0; a < MAXP; a++) for (let b = a + 1; b < MAXP; b++) {
+      if (this.coupling[a * MAXP + b] > this.P.MERGE && plates[a] && plates[b]) {
+        const A = plates[a], B = plates[b];
+        // soudure seulement quand la collision a presque stoppé le mouvement relatif
+        const rel = Math.hypot(A.w[0] - B.w[0], A.w[1] - B.w[1], A.w[2] - B.w[2]) * CM_PER_RAD;
+        if (rel > 1.0) continue;
+        if (this.noMerge && this.noMerge[a * MAXP + b] > this.t) continue;
+        const big = A.area >= B.area ? A : B, small = big === A ? B : A;
+        this.log('merge', `Suture : les plaques ${big.name} et ${small.name} se soudent en une seule plaque`);
+        this.mergePlates(big, small);
+        return;
+      }
+    }
+  }
+
+  mergePlates(P, Q) {
+    const N = this.N, pos = this.g.pos, owner = this.owner, prev = this.prev, R = P.R, cellOf = this.g.cellOf;
+    const wT = this.wT, wBorn = this.wBorn;
+    // copie de la croûte de Q dans le repère de P
+    for (let L = 0; L < N; L++) {
+      if (P.thick[L] > 0) continue;
+      const lx = pos[3 * L], ly = pos[3 * L + 1], lz = pos[3 * L + 2];
+      const d = cellOf(R[0] * lx + R[1] * ly + R[2] * lz, R[3] * lx + R[4] * ly + R[5] * lz, R[6] * lx + R[7] * ly + R[8] * lz);
+      if (owner[d] === Q.id) { P.thick[L] = wT[d]; P.born[L] = wBorn[d]; }
+    }
+    for (let d = 0; d < N; d++) {
+      if (owner[d] === Q.id) {
+        owner[d] = P.id; prev[d] = P.id;
+        const x = pos[3 * d], y = pos[3 * d + 1], z = pos[3 * d + 2];
+        this.wL[d] = cellOf(R[0] * x + R[3] * y + R[6] * z, R[1] * x + R[4] * y + R[7] * z, R[2] * x + R[5] * y + R[8] * z);
+      }
+      if (this.slabPlate[d] === Q.id) this.slabPlate[d] = P.id;
+    }
+    const sa = P.drag || P.area, sb = Q.drag || Q.area;
+    for (let i = 0; i < 3; i++) { P.w[i] = (P.w[i] * sa + Q.w[i] * sb) / (sa + sb); P.target[i] = P.w[i]; }
+    // les couplages de Q sont transférés à P
+    for (let k = 0; k < MAXP; k++) {
+      if (k === P.id || k === Q.id) continue;
+      const kq = Math.min(k, Q.id) * MAXP + Math.max(k, Q.id), kp = Math.min(k, P.id) * MAXP + Math.max(k, P.id);
+      this.coupling[kp] = Math.max(this.coupling[kp], this.coupling[kq]);
+    }
+    this.coupling[Math.min(P.id, Q.id) * MAXP + Math.max(P.id, Q.id)] = 0;
+    this.killPlate(Q.id);
+    this.updatePlateStats();
+  }
+
+  absorbTiny() {
+    const N = this.N, owner = this.owner, nbr = this.g.nbr;
+    const minA = Math.max(12, 0.0025 * N);
+    for (const P of this.plates) {
+      if (!P || P.area >= minA) continue;
+      const cnt = new Float32Array(MAXP);
+      for (let d = 0; d < N; d++) if (owner[d] === P.id) for (let k = 0; k < 4; k++) { const o = owner[nbr[4 * d + k]]; if (o >= 0 && o !== P.id) cnt[o]++; }
+      let best = -1, bv = 0;
+      for (let k = 0; k < MAXP; k++) if (cnt[k] > bv) { bv = cnt[k]; best = k; }
+      if (best >= 0 && this.plates[best]) {
+        this.log('merge', `La microplaque ${P.name} est accrétée à la plaque ${this.plates[best].name}`);
+        this.mergePlates(this.plates[best], P);
+      }
+      return;
+    }
+  }
+
+  plateBasis(hx, hy, hz) {
+    let ax = Math.abs(hx) < 0.9 ? 1 : 0, ay = ax ? 0 : 1, az = 0;
+    let d = ax * hx + ay * hy + az * hz; ax -= d * hx; ay -= d * hy; az -= d * hz;
+    const l = Math.hypot(ax, ay, az); ax /= l; ay /= l; az /= l;
+    return [ax, ay, az, hy * az - hz * ay, hz * ax - hx * az, hx * ay - hy * ax];
+  }
+
+  trySplits() {
+    let alive = 0; for (const P of this.plates) if (P) alive++;
+    if (alive >= MAX_ALIVE) return;
+    const N = this.N, pos = this.g.pos, owner = this.owner, F = this.force, wT = this.wT, H = this.H, cIdx = this.cIdx;
+    const Pp = this.P, t = this.t;
+    const KO = 6;
+    let bestOverall = null;
+    for (const Pl of this.plates) {
+      if (!Pl || Pl.area < 0.035 * N || t - Pl.lastSplit < 30 * MYR) continue;
+      // point le plus chaud sous la plaque
+      let hb = -1e9, hd = -1;
+      for (let d = 0; d < N; d += 3) if (owner[d] === Pl.id) { const v = H[cIdx[d]]; if (v > hb) { hb = v; hd = d; } }
+      // on teste aussi le centre de la plaque
+      let mx = 0, my = 0, mz = 0;
+      for (let d = 0; d < N; d += 2) if (owner[d] === Pl.id) { mx += pos[3 * d]; my += pos[3 * d + 1]; mz += pos[3 * d + 2]; }
+      const ml = Math.hypot(mx, my, mz);
+      const centers = [[pos[3 * hd], pos[3 * hd + 1], pos[3 * hd + 2], hb]];
+      if (ml > 1e-6) { const cx = mx / ml, cy = my / ml, cz = mz / ml; centers.push([cx, cy, cz, H[cIdx[this.g.cellOf(cx, cy, cz)]]]); }
+      // quelques points de faiblesse supplémentaires pris dans la plaque
+      for (let tries = 0, got = 0; tries < 60 && got < 2; tries++) {
+        const d = (this.rand() * N) | 0;
+        if (owner[d] !== Pl.id) continue;
+        centers.push([pos[3 * d], pos[3 * d + 1], pos[3 * d + 2], H[cIdx[d]]]); got++;
+      }
+      for (const [hx, hy, hz, hH] of centers) {
+        const B = this.plateBasis(hx, hy, hz);
+        const ns = [];
+        for (let k = 0; k < KO; k++) { const a = k * PI / KO, c = Math.cos(a), s = Math.sin(a); ns.push([c * B[0] + s * B[3], c * B[1] + s * B[4], c * B[2] + s * B[5]]); }
+        const acc = new Float64Array(KO * 2 * 11);
+        for (let d = 0; d < N; d++) {
+          if (owner[d] !== Pl.id) continue;
+          const x = pos[3 * d], y = pos[3 * d + 1], z = pos[3 * d + 2];
+          const fx = F[3 * d], fy = F[3 * d + 1], fz = F[3 * d + 2];
+          const tx = y * fz - z * fy, ty = z * fx - x * fz, tz = x * fy - y * fx;
+          const cd = Pp.DRAG_OC + (Pp.DRAG_CONT - Pp.DRAG_OC) * smooth(16, 30, wT[d]);
+          for (let k = 0; k < KO; k++) {
+            const n = ns[k];
+            const side = (x * n[0] + y * n[1] + z * n[2]) > 0 ? 0 : 1;
+            const o = (k * 2 + side) * 11;
+            acc[o] += tx; acc[o + 1] += ty; acc[o + 2] += tz;
+            acc[o + 3] += cd * (1 - x * x); acc[o + 4] -= cd * x * y; acc[o + 5] -= cd * x * z;
+            acc[o + 6] += cd * (1 - y * y); acc[o + 7] -= cd * y * z; acc[o + 8] += cd * (1 - z * z);
+            acc[o + 9] += cd; acc[o + 10] += 1;
+          }
+        }
+        const w1 = new Float64Array(3), w2 = new Float64Array(3);
+        for (let k = 0; k < KO; k++) {
+          const o1 = (k * 2) * 11, o2 = o1 + 11;
+          const c1 = acc[o1 + 10], c2 = acc[o2 + 10];
+          if (c1 < 0.2 * Pl.area || c2 < 0.2 * Pl.area) continue;
+          solve3(acc.subarray(o1 + 3, o1 + 9), 0.02 * acc[o1 + 9], acc.subarray(o1, o1 + 3), w1);
+          solve3(acc.subarray(o2 + 3, o2 + 9), 0.02 * acc[o2 + 9], acc.subarray(o2, o2 + 3), w2);
+          const dx = w1[0] - w2[0], dy = w1[1] - w2[1], dz = w1[2] - w2[2];
+          const vx = dy * hz - dz * hy, vy = dz * hx - dx * hz, vz = dx * hy - dy * hx;
+          const n = ns[k];
+          const sep = (vx * n[0] + vy * n[1] + vz * n[2]) * CM_PER_RAD;
+          // résistance : la chaleur et les grandes tailles affaiblissent la lithosphère
+          const contFrac = Pl.cont / Math.max(1, Pl.area);
+          const thr = Pp.SPLIT_BASE * Math.exp(-Pp.SPLIT_HEAT * Math.max(0, hH)) * (1 - 0.2 * contFrac) * Math.pow(0.08 * N / Pl.area, 0.6);
+          const score = sep - thr;
+          if (this.debugSplit && (!this._dbg || sep - thr > this._dbg.score)) this._dbg = { name: Pl.name, area: Pl.area, sep, thr, hH, score: sep - thr };
+          if (score > 0 && (!bestOverall || score > bestOverall.score))
+            bestOverall = { score, Pl, n: n.slice(), h: [hx, hy, hz], w1: Float64Array.from(w1), w2: Float64Array.from(w2), sep };
+        }
+      }
+    }
+    if (bestOverall) {
+      const b = bestOverall;
+      this.splitPlate(b.Pl, b.n, b.h, b.w1, b.w2, false);
+      return;
+    }
+    // rift thermique : sous un grand continent, la chaleur accumulée (et les panaches)
+    // finit par affaiblir la lithosphère qui se déchire au-dessus du point chaud
+    for (const Pl of this.plates) {
+      if (!Pl || Pl.area < 0.12 * N || t - Pl.lastSplit < 30 * MYR || Pl.cont < 0.25 * Pl.area) continue;
+      let hb = -1e9, hd = -1;
+      for (let d = 0; d < N; d += 3) if (owner[d] === Pl.id && wT[d] > CONT_T) { const v = H[cIdx[d]]; if (v > hb) { hb = v; hd = d; } }
+      if (hd < 0 || hb < Pp.H_RIFT) continue;
+      const hx = pos[3 * hd], hy = pos[3 * hd + 1], hz = pos[3 * hd + 2];
+      const B = this.plateBasis(hx, hy, hz);
+      // orientation : celle qui coupe la plaque en deux parts les plus égales
+      let bestK = null;
+      for (let k = 0; k < 8; k++) {
+        const a = k * PI / 8, c = Math.cos(a), s = Math.sin(a);
+        const n = [c * B[0] + s * B[3], c * B[1] + s * B[4], c * B[2] + s * B[5]];
+        let c1 = 0;
+        for (let d = 0; d < N; d += 2) if (owner[d] === Pl.id && pos[3 * d] * n[0] + pos[3 * d + 1] * n[1] + pos[3 * d + 2] * n[2] > 0) c1++;
+        const bal = Math.abs(c1 * 2 / (Pl.area / 2) - 1);
+        if (!bestK || bal < bestK.bal) bestK = { bal, n };
+      }
+      if (!bestK || bestK.bal > 0.7) continue;
+      this.splitPlate(Pl, bestK.n, [hx, hy, hz], Pl.w, Pl.w, false, { kick: 1.6, silent: true });
+      this.log('split', `Rift continental : la chaleur accumulée sous la plaque ${Pl.name} la déchire — un nouvel océan va s'ouvrir`);
+      return;
+    }
+  }
+
+  // coupe la plaque Pl le long du grand cercle de normale n passant par h
+  splitPlate(Pl, n, h, w1, w2, forced, opts) {
+    opts = opts || {};
+    const Q = this.newPlate();
+    if (!Q) return null;
+    const N = this.N, pos = this.g.pos, owner = this.owner, prev = this.prev, R = Pl.R, nz = this.noise;
+    Q.R.set(R);
+    for (let k = 0; k < MAXP; k++) if (k !== Q.id && k !== Pl.id) {
+      this.setPol(Q.id, k, this.getPol(Pl.id, k));
+      const kq = Math.min(k, Q.id) * MAXP + Math.max(k, Q.id), kp = Math.min(k, Pl.id) * MAXP + Math.max(k, Pl.id);
+      this.collided[kq] = this.collided[kp]; this.coupling[kq] = 0;
+      this.subStart[Q.id * MAXP + k] = this.subStart[Pl.id * MAXP + k]; this.subLast[Q.id * MAXP + k] = this.subLast[Pl.id * MAXP + k];
+      this.subStart[k * MAXP + Q.id] = this.subStart[k * MAXP + Pl.id]; this.subLast[k * MAXP + Q.id] = this.subLast[k * MAXP + Pl.id];
+    }
+    const sideOfLocal = (lx, ly, lz) => {
+      const wx = R[0] * lx + R[1] * ly + R[2] * lz, wy = R[3] * lx + R[4] * ly + R[5] * lz, wz = R[6] * lx + R[7] * ly + R[8] * lz;
+      return wx * n[0] + wy * n[1] + wz * n[2] + 0.07 * nz.fbm(lx * 3.5 + 101, ly * 3.5 + 7, lz * 3.5 + 3, 4);
+    };
+    let moved = 0;
+    for (let L = 0; L < N; L++) {
+      if (Pl.thick[L] <= 0) continue;
+      if (sideOfLocal(pos[3 * L], pos[3 * L + 1], pos[3 * L + 2]) < 0) {
+        Q.thick[L] = Pl.thick[L]; Q.born[L] = Pl.born[L]; Pl.thick[L] = 0; moved++;
+      }
+    }
+    for (let d = 0; d < N; d++) {
+      if (owner[d] !== Pl.id) continue;
+      const L = this.wL[d];
+      if (Q.thick[L] > 0) { owner[d] = Q.id; prev[d] = Q.id; }
+      if (this.slabPlate[d] === Pl.id) this.slabPlate[d] = owner[d];
+    }
+    // vitesses des deux morceaux + léger écartement (remontée de la dorsale naissante)
+    const kick = (opts.kick != null ? opts.kick : 0.8) / CM_PER_RAD;
+    const ex = h[1] * n[2] - h[2] * n[1], ey = h[2] * n[0] - h[0] * n[2], ez = h[0] * n[1] - h[1] * n[0];
+    Pl.w[0] = w1[0] + ex * kick; Pl.w[1] = w1[1] + ey * kick; Pl.w[2] = w1[2] + ez * kick;
+    Q.w[0] = w2[0] - ex * kick; Q.w[1] = w2[1] - ey * kick; Q.w[2] = w2[2] - ez * kick;
+    Pl.target.set(Pl.w); Q.target.set(Q.w);
+    Pl.lastSplit = this.t; Q.lastSplit = this.t;
+    this.noMerge[Math.min(Pl.id, Q.id) * MAXP + Math.max(Pl.id, Q.id)] = this.t + 40 * MYR;
+    this.collided[Math.min(Pl.id, Q.id) * MAXP + Math.max(Pl.id, Q.id)] = 1;
+    this.updatePlateStats();
+    if (!opts.silent) {
+      const what = (Pl.cont > 50 && Q.cont > 50) ? 'Rift continental' : 'Rupture de plaque';
+      this.log('split', `${what}${forced ? ' (provoqué)' : ''} : la plaque ${Pl.name} se fend en deux, naissance de la plaque ${Q.name}`);
+    }
+    return Q;
+  }
+
+  // ------------------------------------------- initiation de subduction
+  // Une lithosphère océanique très vieille (froide, dense) bordant un continent finit par
+  // rompre et plonger sous lui : une marge passive devient active (cycle de Wilson).
+  tryInitiation() {
+    let alive = 0; for (const P of this.plates) if (P) alive++;
+    if (alive >= MAX_ALIVE) return;
+    const N = this.N, pos = this.g.pos, nbr = this.g.nbr, owner = this.owner, wT = this.wT, wBorn = this.wBorn, t = this.t;
+    let best = null;
+    for (let d = 0; d < N; d += 2) {
+      const p = owner[d];
+      if (p < 0 || wT[d] >= 12) continue;
+      const age = (t - wBorn[d]) / MYR;
+      if (age < 150) continue;
+      const Pl = this.plates[p];
+      if (Pl.area < 0.03 * N || t - Pl.lastSplit < 20 * MYR) continue;
+      // marge : un voisin (à 2 cellules) continental de la même plaque
+      let mx = 0, my = 0, mz = 0, hit = 0;
+      const x = pos[3 * d], y = pos[3 * d + 1], z = pos[3 * d + 2];
+      for (let k = 0; k < 4; k++) {
+        const n1 = nbr[4 * d + k];
+        for (const n of [n1, nbr[4 * n1 + k]]) {
+          if (owner[n] === p && wT[n] > CONT_T) { mx += pos[3 * n] - x; my += pos[3 * n + 1] - y; mz += pos[3 * n + 2] - z; hit++; }
+        }
+      }
+      if (!hit) continue;
+      const score = age;
+      if (!best || score > best.score) best = { d, p, score, mx, my, mz };
+    }
+    if (!best) return;
+    const Pl = this.plates[best.p], d = best.d;
+    const x = pos[3 * d], y = pos[3 * d + 1], z = pos[3 * d + 2];
+    // normale : du continent vers l'océan, tangente à la sphère
+    let nx = -best.mx, ny = -best.my, nz = -best.mz;
+    const dd = nx * x + ny * y + nz * z; nx -= dd * x; ny -= dd * y; nz -= dd * z;
+    const l = Math.hypot(nx, ny, nz); if (l < 1e-9) return;
+    nx /= l; ny /= l; nz /= l;
+    // les deux côtés doivent être substantiels
+    let c1 = 0, c2 = 0;
+    for (let k = 0; k < N; k++) if (owner[k] === Pl.id) { if (pos[3 * k] * nx + pos[3 * k + 1] * ny + pos[3 * k + 2] * nz > 0) c1++; else c2++; }
+    if (c1 < 0.12 * Pl.area || c2 < 0.12 * Pl.area) { Pl.lastSplit = t - 10 * MYR; return; }
+    const zero = new Float64Array(3);
+    // côté continent = Pl (côté négatif), côté océan = Q
+    const Q = this.splitPlate(Pl, [-nx, -ny, -nz], [x, y, z], Pl.w, Pl.w, false, { kick: -1.2, silent: true });
+    void zero;
+    if (!Q) return;
+    // l'océan plonge sous le continent
+    this.setPol(Pl.id, Q.id, 1);
+    const kp = Q.id * MAXP + Pl.id;
+    this.subStart[kp] = t - 6 * MYR; this.subLast[kp] = t;
+    for (let k = 0; k < N; k++) {
+      if (owner[k] !== Q.id) continue;
+      for (let j = 0; j < 4; j++) if (owner[nbr[4 * k + j]] === Pl.id) {
+        this.slabS[k] = 0.6; this.slabExp[k] = t + 6 * MYR; this.slabPlate[k] = Q.id;
+        this.slabDir[3 * k] = -nx; this.slabDir[3 * k + 1] = -ny; this.slabDir[3 * k + 2] = -nz;
+        break;
+      }
+    }
+    this.log('subduct', `Initiation de subduction : le vieux plancher océanique (${best.score.toFixed(0)} Ma) de la plaque ${Pl.name} se rompt et plonge sous le continent — naissance de la plaque ${Q.name}`);
+  }
+
+  // ------------------------------------------------------------ panaches
+  updatePlumes() {
+    const t = this.t;
+    this.plumes = this.plumes.filter(p => t - p.born < p.life);
+    if (this.plumes.length >= 4) return;
+    // un panache naît là où le manteau est le plus chaud
+    let hb = -1e9, hc = -1;
+    for (let c = 0; c < this.Nc; c++) if (this.H[c] > hb) { hb = this.H[c]; hc = c; }
+    if (hb > 0.8 && this.rand() < 0.35) {
+      const p = this.gc.pos;
+      this.addPlume(p[3 * hc], p[3 * hc + 1], p[3 * hc + 2], 0.9 + 0.4 * this.rand(), false);
+    }
+  }
+
+  addPlume(x, y, z, strength, user) {
+    const l = Math.hypot(x, y, z);
+    const pl = { x: x / l, y: y / l, z: z / l, strength: strength || 1, born: this.t, life: (40 + 60 * this.rand()) * MYR };
+    this.plumes.push(pl);
+    if (user) {
+      // l'utilisateur injecte de la chaleur : tête de panache
+      const gp = this.gc.pos;
+      for (let c = 0; c < this.Nc; c++) {
+        const dot = gp[3 * c] * pl.x + gp[3 * c + 1] * pl.y + gp[3 * c + 2] * pl.z;
+        if (dot > 0.9) this.H[c] += 1.4 * strength * Math.exp(-(1 - dot) / 0.02);
+      }
+      // on autorise une rupture rapide des plaques concernées
+      const d = this.g.cellOf(pl.x, pl.y, pl.z), o = this.owner[d];
+      if (o >= 0 && this.plates[o]) this.plates[o].lastSplit = Math.min(this.plates[o].lastSplit, this.t - 25 * MYR);
+    }
+    this.log('plume', `${user ? 'Panache mantellique injecté' : 'Un panache mantellique remonte'} — point chaud actif`);
+    return pl;
+  }
+
+  forceSplit(a, b) {
+    // grand cercle passant par a et b
+    const d = this.g.cellOf(a[0], a[1], a[2]), p = this.owner[d];
+    if (p < 0 || !this.plates[p]) return null;
+    const Pl = this.plates[p];
+    let nx = a[1] * b[2] - a[2] * b[1], ny = a[2] * b[0] - a[0] * b[2], nz = a[0] * b[1] - a[1] * b[0];
+    const l = Math.hypot(nx, ny, nz); if (l < 1e-6) return null;
+    nx /= l; ny /= l; nz /= l;
+    const mx = a[0] + b[0], my = a[1] + b[1], mz = a[2] + b[2], ml = Math.hypot(mx, my, mz);
+    const h = [mx / ml, my / ml, mz / ml];
+    // forces sur chaque moitié
+    const N = this.N, pos = this.g.pos, F = this.force, Pp = this.P;
+    const t1 = new Float64Array(3), t2 = new Float64Array(3), D1 = new Float64Array(6), D2 = new Float64Array(6);
+    let s1 = 0, s2 = 0, c1 = 0, c2 = 0;
+    for (let k = 0; k < N; k++) {
+      if (this.owner[k] !== p) continue;
+      const x = pos[3 * k], y = pos[3 * k + 1], z = pos[3 * k + 2];
+      const fx = F[3 * k], fy = F[3 * k + 1], fz = F[3 * k + 2];
+      const side = x * nx + y * ny + z * nz > 0;
+      const T = side ? t1 : t2, D = side ? D1 : D2;
+      T[0] += y * fz - z * fy; T[1] += z * fx - x * fz; T[2] += x * fy - y * fx;
+      const cd = Pp.DRAG_OC + (Pp.DRAG_CONT - Pp.DRAG_OC) * smooth(16, 30, this.wT[k]);
+      D[0] += cd * (1 - x * x); D[1] -= cd * x * y; D[2] -= cd * x * z; D[3] += cd * (1 - y * y); D[4] -= cd * y * z; D[5] += cd * (1 - z * z);
+      if (side) { s1 += cd; c1++; } else { s2 += cd; c2++; }
+    }
+    if (c1 < 8 || c2 < 8) return null;
+    const w1 = solve3(D1, 0.02 * s1, t1, new Float64Array(3)), w2 = solve3(D2, 0.02 * s2, t2, new Float64Array(3));
+    const Q = this.splitPlate(Pl, [nx, ny, nz], h, w1, w2, true);
+    if (Q) {
+      // rift actif : on chauffe le long de la coupure
+      const kick = 1.6 / CM_PER_RAD;
+      const ex = h[1] * nz - h[2] * ny, ey = h[2] * nx - h[0] * nz, ez = h[0] * ny - h[1] * nx;
+      Pl.w[0] += ex * kick; Pl.w[1] += ey * kick; Pl.w[2] += ez * kick;
+      Q.w[0] -= ex * kick; Q.w[1] -= ey * kick; Q.w[2] -= ez * kick;
+      Pl.target.set(Pl.w); Q.target.set(Q.w);
+    }
+    return Q;
+  }
+
+  // ------------------------------------------------------------ statistiques
+  updateGlobalStats() {
+    const N = this.N, wT = this.wT, nbr = this.g.nbr, elev = this.elev, sea = this.sea;
+    const lab = this._lab || (this._lab = new Int32Array(N));
+    lab.fill(-1);
+    const stack = this._stack || (this._stack = new Int32Array(N));
+    let ncomp = 0, total = 0, largest = 0, land = 0, big = 0;
+    for (let d = 0; d < N; d++) if (elev[d] > sea) land++;
+    for (let d = 0; d < N; d++) {
+      if (lab[d] >= 0 || wT[d] <= 25) continue;
+      let sp = 0, size = 0; stack[sp++] = d; lab[d] = ncomp;
+      while (sp) {
+        const c = stack[--sp]; size++;
+        for (let k = 0; k < 4; k++) { const n = nbr[4 * c + k]; if (lab[n] < 0 && wT[n] > 25) { lab[n] = ncomp; stack[sp++] = n; } }
+      }
+      total += size; if (size > largest) largest = size;
+      if (size > 0.006 * N) big++;
+      ncomp++;
+    }
+    const st = this.stats;
+    st.continents = big;
+    st.landFrac = land / N;
+    st.superFrac = total ? largest / total : 0;
+    let sum = 0, ar = 0;
+    const pos = this.g.pos;
+    for (let d = 0; d < N; d += 7) {
+      const p = this.owner[d]; if (p < 0) continue;
+      const w = this.plates[p].w, x = pos[3 * d], y = pos[3 * d + 1], z = pos[3 * d + 2];
+      sum += Math.hypot(w[1] * z - w[2] * y, w[2] * x - w[0] * z, w[0] * y - w[1] * x); ar++;
+    }
+    st.meanSpeed = ar ? sum / ar * CM_PER_RAD : 0;
+    if (!this.superState && st.superFrac > 0.8 && big <= 2 && this.t > 1) {
+      this.superState = true;
+      this.log('super', `Supercontinent assemblé : ${(st.superFrac * 100).toFixed(0)} % des terres en un seul bloc (Pangée)`);
+    } else if (this.superState && st.superFrac < 0.6) {
+      this.superState = false;
+      this.log('super', 'Le supercontinent se disloque');
+    }
+  }
+
+  // infos sur une cellule (pour l'inspecteur)
+  probe(x, y, z) {
+    const d = this.g.cellOf(x, y, z), p = this.owner[d];
+    const P = p >= 0 ? this.plates[p] : null;
+    let v = 0, ve = 0, vn = 0;
+    if (P) {
+      const l = Math.hypot(x, y, z); x /= l; y /= l; z /= l;
+      const w = P.w;
+      const vx = w[1] * z - w[2] * y, vy = w[2] * x - w[0] * z, vz = w[0] * y - w[1] * x;
+      v = Math.hypot(vx, vy, vz) * CM_PER_RAD;
+      const ex = -y, ey = x, el = Math.hypot(ex, ey) || 1;
+      ve = (vx * ex + vy * ey) / el * CM_PER_RAD;
+      const nx = -z * x / el, ny = -z * y / el, nzz = el;
+      vn = (vx * nx + vy * ny + vz * nzz) * CM_PER_RAD;
+    }
+    return {
+      cell: d, plate: P, elev: (this.elev[d] - this.sea) * 1000, thick: this.wT[d],
+      age: (this.t - this.wBorn[d]) / MYR, cont: this.wT[d] > CONT_T, speed: v, ve, vn,
+      heat: this.H[this.cIdx[d]], slab: this.slabS[d],
+    };
+  }
+}
+
+const api = { Sim, Grid, CM_PER_RAD, MYR, CONT_T, R_KM, elevationOf };
+if (typeof module !== 'undefined' && module.exports) module.exports = api;
+else root.PlanetSim = api;
+})(typeof self !== 'undefined' ? self : this);
+
+</script>
+<script>
+(function () {
+'use strict';
+const { Sim, CM_PER_RAD, MYR } = PlanetSim;
+
+// ------------------------------------------------------------------ état
+const SPEEDS = [0, 1, 10, 100, 1e3, 1e4, 1e5, 1e6, 1e7];
+const SPEED_LABELS = ['⏸', '1 an/s', '10 ans/s', '100 ans/s', '1 000 ans/s', '10 000 ans/s', '100 000 ans/s', '1 000 000 ans/s', '10 M ans/s'];
+const state = {
+  speedIdx: 7, lastSpeedIdx: 7,
+  view: 'map',             // 'map' | 'globe'
+  mode: 'relief',          // relief | plates | age | heat | thick
+  shade: true, bounds: true, vectors: false, hotspots: true,
+  tool: 'inspect',
+  pending: 0,              // années simulées en attente
+  dirty: true,
+  map: { zoom: 1, ox: 0, oy: 0, init: false },
+  globe: { lon: 0.3, lat: 0.35, zoom: 1, dirty: true },
+  mouse: null, splitA: null,
+  realRate: 0,
+};
+let sim = null;
+
+const $ = id => document.getElementById(id);
+const cv = $('cv'), ctx = cv.getContext('2d');
+let W = 0, H = 0, DPR = 1;
+
+// ------------------------------------------------------------------ couleurs
+const ELEV_STOPS = [
+  [-6.5, '#0a1b4d'], [-4.0, '#123a8c'], [-2.5, '#1f5fc4'], [-1.0, '#3f8fe0'], [-0.02, '#8fcdf7'],
+  [0.0, '#3c9a46'], [0.3, '#72b84b'], [0.7, '#e2d552'], [1.3, '#ee9b37'], [2.1, '#d4432a'],
+  [3.0, '#7d4a2b'], [4.0, '#6b3f27'], [4.6, '#f2f2f2'], [8, '#ffffff']];
+function hex(c) { return [parseInt(c.slice(1, 3), 16), parseInt(c.slice(3, 5), 16), parseInt(c.slice(5, 7), 16)]; }
+function buildLUT(stops, lo, hi, n) {
+  const lut = new Uint8Array(n * 3), st = stops.map(([e, c]) => [e, ...hex(c)]);
+  for (let i = 0; i < n; i++) {
+    const e = lo + (hi - lo) * i / (n - 1);
+    let c;
+    if (e <= st[0][0]) c = st[0].slice(1);
+    else if (e >= st[st.length - 1][0]) c = st[st.length - 1].slice(1);
+    else for (let k = 1; k < st.length; k++) if (e <= st[k][0]) {
+      const a = st[k - 1], b = st[k], t = (e - a[0]) / (b[0] - a[0]);
+      c = [a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t, a[3] + (b[3] - a[3]) * t]; break;
+    }
+    lut[3 * i] = c[0]; lut[3 * i + 1] = c[1]; lut[3 * i + 2] = c[2];
+  }
+  return lut;
+}
+const ELO = -7.5, EHI = 7.5, ELUTN = 3000;
+const ELUT = buildLUT(ELEV_STOPS, ELO, EHI, ELUTN);
+const AGE_LUT = buildLUT([[0, '#ff2d2d'], [20, '#ff9d2d'], [45, '#f4f04a'], [80, '#4fd06a'], [120, '#2f8fe8'], [180, '#5b3cc4'], [260, '#2a1b5c']], 0, 260, 512);
+const HEAT_LUT = buildLUT([[-2, '#1d3fbf'], [-1, '#5c8de8'], [0, '#f0f0f0'], [1, '#f29b55'], [2, '#d9312b'], [3.5, '#6b0f10']], -2, 3.5, 512);
+const THICK_LUT = buildLUT([[0, '#0c1033'], [7, '#24306e'], [20, '#4c6fb0'], [32, '#9ccf8a'], [40, '#e6d35a'], [55, '#e0742f'], [75, '#a0201c'], [90, '#fff']], 0, 90, 512);
+
+function hsl(h, s, l) {
+  const a = s * Math.min(l, 1 - l);
+  const f = n => { const k = (n + h / 30) % 12; return 255 * (l - a * Math.max(-1, Math.min(k - 3, 9 - k, 1))); };
+  return [f(0), f(8), f(4)];
+}
+
+// ------------------------------------------------------------------ rendu
+const R = {
+  TW: 1024, TH: 512,
+  mapLook: null, globeLook: null, GS: 0,
+  tex: document.createElement('canvas'), gtex: document.createElement('canvas'),
+  E: null, img: null, gimg: null, btype: null, plateRGB: null,
+};
+const tmp3 = new Float64Array(3);
+
+function buildLookup(n, dirFn) {
+  // pour chaque pixel : 4 indices de cellules + 2 fractions (interpolation bilinéaire sur la face du cube)
+  const g = sim.g, M = g.M, MM = g.MM;
+  const idx = new Int32Array(n * 4), fr = new Float32Array(n * 2), valid = new Uint8Array(n);
+  const v = [0, 0, 0];
+  for (let p = 0; p < n; p++) {
+    if (!dirFn(p, v)) continue;
+    valid[p] = 1;
+    g.faceCoords(v[0], v[1], v[2], tmp3);
+    const f = tmp3[0];
+    let s = tmp3[1], t = tmp3[2];
+    if (s < 0) s = 0; if (t < 0) t = 0; if (s > M - 1) s = M - 1; if (t > M - 1) t = M - 1;
+    const i0 = Math.floor(s), j0 = Math.floor(t);
+    const i1 = Math.min(M - 1, i0 + 1), j1 = Math.min(M - 1, j0 + 1);
+    const b = f * MM;
+    idx[4 * p] = b + j0 * M + i0; idx[4 * p + 1] = b + j0 * M + i1;
+    idx[4 * p + 2] = b + j1 * M + i0; idx[4 * p + 3] = b + j1 * M + i1;
+    fr[2 * p] = s - i0; fr[2 * p + 1] = t - j0;
+  }
+  return { idx, fr, valid, n };
+}
+
+function buildMapLookup() {
+  const TW = R.TW, TH = R.TH;
+  R.mapLook = buildLookup(TW * TH, (p, v) => {
+    const px = p % TW, py = (p / TW) | 0;
+    const lon = (px + 0.5) / TW * 2 * Math.PI - Math.PI, lat = Math.PI / 2 - (py + 0.5) / TH * Math.PI;
+    v[0] = Math.cos(lat) * Math.cos(lon); v[1] = Math.cos(lat) * Math.sin(lon); v[2] = Math.sin(lat);
+    return true;
+  });
+  R.tex.width = TW; R.tex.height = TH;
+  R.img = R.tex.getContext('2d').createImageData(TW, TH);
+  R.E = new Float32Array(TW * TH);
+}
+
+function globeBasis() {
+  const { lon, lat } = state.globe;
+  const c = [Math.cos(lat) * Math.cos(lon), Math.cos(lat) * Math.sin(lon), Math.sin(lat)];
+  const e = [-Math.sin(lon), Math.cos(lon), 0];
+  const n = [-Math.sin(lat) * Math.cos(lon), -Math.sin(lat) * Math.sin(lon), Math.cos(lat)];
+  return { c, e, n };
+}
+function buildGlobeLookup() {
+  const GS = R.GS;
+  const { c, e, n } = globeBasis();
+  R.globeLook = buildLookup(GS * GS, (p, v) => {
+    const px = p % GS, py = (p / GS) | 0;
+    const nx = (px + 0.5) / GS * 2 - 1, ny = 1 - (py + 0.5) / GS * 2;
+    const r2 = nx * nx + ny * ny;
+    if (r2 > 1) return false;
+    const nz = Math.sqrt(1 - r2);
+    v[0] = nz * c[0] + nx * e[0] + ny * n[0]; v[1] = nz * c[1] + nx * e[1] + ny * n[1]; v[2] = nz * c[2] + nx * e[2] + ny * n[2];
+    return true;
+  });
+  state.globe.dirty = false;
+}
+
+function computeBoundaries() {
+  // type de frontière par cellule : 1 convergente, 2 divergente, 3 transformante
+  const N = sim.N, owner = sim.owner, nbr = sim.g.nbr, pos = sim.g.pos, plates = sim.plates;
+  if (!R.btype || R.btype.length !== N) R.btype = new Uint8Array(N);
+  const bt = R.btype;
+  for (let d = 0; d < N; d++) {
+    const o = owner[d];
+    bt[d] = 0;
+    if (o < 0) continue;
+    // on ne marque qu'un côté de la frontière (trait fin), face à la plaque d'indice plus grand
+    let q = -1;
+    for (let k = 0; k < 4; k++) { const v = owner[nbr[4 * d + k]]; if (v > o) { q = v; break; } }
+    if (q < 0) continue;
+    const x = pos[3 * d], y = pos[3 * d + 1], z = pos[3 * d + 2];
+    // normale lissée : vers la plaque voisine, moyennée sur un voisinage de 2 cellules
+    let nx = 0, ny = 0, nz = 0;
+    for (let k = 0; k < 4; k++) {
+      const n1 = nbr[4 * d + k];
+      for (const n of [n1, nbr[4 * n1 + k]]) {
+        const s = owner[n] === q ? 1 : owner[n] === o ? -1 : 0;
+        if (s) { nx += s * (pos[3 * n] - x); ny += s * (pos[3 * n + 1] - y); nz += s * (pos[3 * n + 2] - z); }
+      }
+    }
+    const l = Math.hypot(nx, ny, nz);
+    const A = plates[o].w, B = plates[q].w;
+    const wx = A[0] - B[0], wy = A[1] - B[1], wz = A[2] - B[2];
+    const vx = wy * z - wz * y, vy = wz * x - wx * z, vz = wx * y - wy * x;
+    const vt = Math.hypot(vx, vy, vz) * CM_PER_RAD;
+    if (l < 1e-9) { bt[d] = 3; continue; }
+    const vn = (vx * nx + vy * ny + vz * nz) / l * CM_PER_RAD;
+    bt[d] = (Math.abs(vn) < 0.4 * vt || vt < 0.3) ? 3 : (vn > 0 ? 1 : 2);
+  }
+}
+
+function plateColors() {
+  R.plateRGB = [];
+  for (const P of sim.plates) R.plateRGB.push(P ? [hsl(P.hue, 0.55, 0.42), hsl(P.hue, 0.6, 0.62)] : null);
+}
+
+function paint(look, img, w, h, wrapX) {
+  const N = look.n, idx = look.idx, fr = look.fr, valid = look.valid, data = img.data;
+  const elev = sim.elev, sea = sim.sea, E = R.E && R.E.length === N ? R.E : (R.E = new Float32Array(N));
+  // 1) altitude interpolée
+  for (let p = 0; p < N; p++) {
+    if (!valid[p]) { E[p] = 0; continue; }
+    const fx = fr[2 * p], fy = fr[2 * p + 1], b = 4 * p;
+    const a0 = elev[idx[b]], a1 = elev[idx[b + 1]], a2 = elev[idx[b + 2]], a3 = elev[idx[b + 3]];
+    E[p] = (a0 + (a1 - a0) * fx) * (1 - fy) + (a2 + (a3 - a2) * fx) * fy - sea;
+  }
+  const mode = state.mode, shade = state.shade, bounds = state.bounds;
+  if (bounds) computeBoundaries();
+  if (mode === 'plates') plateColors();
+  const owner = sim.owner, wT = sim.wT, wBorn = sim.wBorn, t = sim.t, H = sim.H, cIdx = sim.cIdx, bt = R.btype;
+  const pxKm = 40030 / R.TW;
+  const kS = 22 / (2 * pxKm);
+  const LX = -0.55, LY = -0.62, LZ = 0.56;
+  for (let p = 0; p < N; p++) {
+    const o4 = 4 * p;
+    if (!valid[p]) { data[o4 + 3] = 0; continue; }
+    const e = E[p];
+    // cellule la plus proche
+    const fx = fr[2 * p], fy = fr[2 * p + 1];
+    const d = idx[4 * p + (fy >= 0.5 ? 2 : 0) + (fx >= 0.5 ? 1 : 0)];
+    let r, g, b;
+    if (mode === 'relief') {
+      let li = ((e - ELO) / (EHI - ELO) * (ELUTN - 1)) | 0; if (li < 0) li = 0; else if (li >= ELUTN) li = ELUTN - 1;
+      r = ELUT[3 * li]; g = ELUT[3 * li + 1]; b = ELUT[3 * li + 2];
+    } else if (mode === 'plates') {
+      const o = owner[d];
+      const c = o >= 0 && R.plateRGB[o] ? R.plateRGB[o][e > 0 ? 1 : 0] : [40, 40, 40];
+      r = c[0]; g = c[1]; b = c[2];
+    } else if (mode === 'age') {
+      if (wT[d] > 20) { const v = e > 0 ? 150 : 95; r = v; g = v; b = v + 8; }
+      else { let li = ((t - wBorn[d]) / MYR / 260 * 511) | 0; if (li > 511) li = 511; if (li < 0) li = 0; r = AGE_LUT[3 * li]; g = AGE_LUT[3 * li + 1]; b = AGE_LUT[3 * li + 2]; }
+    } else if (mode === 'heat') {
+      let li = ((H[cIdx[d]] + 2) / 5.5 * 511) | 0; if (li > 511) li = 511; if (li < 0) li = 0;
+      r = HEAT_LUT[3 * li]; g = HEAT_LUT[3 * li + 1]; b = HEAT_LUT[3 * li + 2];
+      if (wT[d] > 20 && e > 0) { r = r * 0.75 + 40; g = g * 0.75 + 40; b = b * 0.75 + 40; }
+    } else {
+      let li = (wT[d] / 90 * 511) | 0; if (li > 511) li = 511;
+      r = THICK_LUT[3 * li]; g = THICK_LUT[3 * li + 1]; b = THICK_LUT[3 * li + 2];
+    }
+    if (shade) {
+      const x = p % w, y = (p / w) | 0;
+      let pl = x > 0 ? p - 1 : (wrapX ? p + w - 1 : p), pr = x < w - 1 ? p + 1 : (wrapX ? p - w + 1 : p);
+      let pu = y > 0 ? p - w : p, pd = y < h - 1 ? p + w : p;
+      if (!valid[pl]) pl = p; if (!valid[pr]) pr = p; if (!valid[pu]) pu = p; if (!valid[pd]) pd = p;
+      const ex = e > 0 ? 1 : 0.35;
+      const dx = (Math.max(0, E[pr]) * ex + Math.min(0, E[pr]) * 0.35 - (Math.max(0, E[pl]) * ex + Math.min(0, E[pl]) * 0.35)) * kS;
+      const dy = (Math.max(0, E[pd]) * ex + Math.min(0, E[pd]) * 0.35 - (Math.max(0, E[pu]) * ex + Math.min(0, E[pu]) * 0.35)) * kS;
+      const il = 1 / Math.sqrt(dx * dx + dy * dy + 1);
+      let s = (-dx * LX - dy * LY + LZ) * il;
+      s = 0.45 + 0.95 * s;
+      if (s < 0.35) s = 0.35; else if (s > 1.35) s = 1.35;
+      r *= s; g *= s; b *= s;
+    }
+    if (bounds && bt[d]) {
+      const ty = bt[d];
+      const c = ty === 1 ? [255, 50, 40] : ty === 2 ? [255, 228, 70] : [240, 240, 255];
+      r = r * 0.15 + c[0] * 0.85; g = g * 0.15 + c[1] * 0.85; b = b * 0.15 + c[2] * 0.85;
+    }
+    data[o4] = r > 255 ? 255 : r; data[o4 + 1] = g > 255 ? 255 : g; data[o4 + 2] = b > 255 ? 255 : b; data[o4 + 3] = 255;
+  }
+}
+
+function renderTextures() {
+  if (state.view === 'map') {
+    paint(R.mapLook, R.img, R.TW, R.TH, true);
+    R.tex.getContext('2d').putImageData(R.img, 0, 0);
+  } else {
+    const GS = Math.max(200, Math.min(900, Math.round(Math.min(W, H) * DPR * 0.86 * state.globe.zoom)));
+    if (GS !== R.GS) { R.GS = GS; R.gtex.width = GS; R.gtex.height = GS; R.gimg = R.gtex.getContext('2d').createImageData(GS, GS); state.globe.dirty = true; }
+    if (state.globe.dirty) buildGlobeLookup();
+    paint(R.globeLook, R.gimg, GS, GS, false);
+    // assombrissement au limbe
+    const data = R.gimg.data;
+    for (let p = 0; p < GS * GS; p++) {
+      if (!R.globeLook.valid[p]) continue;
+      const nx = (p % GS + 0.5) / GS * 2 - 1, ny = 1 - (((p / GS) | 0) + 0.5) / GS * 2;
+      const f = 0.55 + 0.45 * Math.sqrt(Math.max(0, 1 - nx * nx - ny * ny));
+      data[4 * p] *= f; data[4 * p + 1] *= f; data[4 * p + 2] *= f;
+    }
+    R.gtex.getContext('2d').putImageData(R.gimg, 0, 0);
+  }
+}
+
+// ------------------------------------------------------------------ projection écran
+function mapScale() { return Math.max(W / R.TW, H / R.TH) * state.map.zoom; }
+function clampMap() {
+  const s = mapScale(), m = state.map;
+  const th = R.TH * s;
+  if (th <= H) m.oy = (H - th) / 2; else m.oy = Math.min(0, Math.max(H - th, m.oy));
+  const tw = R.TW * s;
+  m.ox = ((m.ox % tw) + tw) % tw - tw;
+}
+function globeRadius() { return Math.min(W, H) * 0.43 * state.globe.zoom; }
+
+function screenToDir(sx, sy) {
+  if (state.view === 'map') {
+    const s = mapScale(), m = state.map;
+    let u = (sx - m.ox) / s, v = (sy - m.oy) / s;
+    if (v < 0 || v >= R.TH) return null;
+    u = ((u % R.TW) + R.TW) % R.TW;
+    const lon = u / R.TW * 2 * Math.PI - Math.PI, lat = Math.PI / 2 - v / R.TH * Math.PI;
+    return [Math.cos(lat) * Math.cos(lon), Math.cos(lat) * Math.sin(lon), Math.sin(lat)];
+  }
+  const r = globeRadius(), nx = (sx - W / 2) / r, ny = -(sy - H / 2) / r, r2 = nx * nx + ny * ny;
+  if (r2 > 1) return null;
+  const nz = Math.sqrt(1 - r2), { c, e, n } = globeBasis();
+  return [nz * c[0] + nx * e[0] + ny * n[0], nz * c[1] + nx * e[1] + ny * n[1], nz * c[2] + nx * e[2] + ny * n[2]];
+}
+// renvoie une liste de positions écran (la carte se répète horizontalement)
+function dirToScreen(v) {
+  if (state.view === 'map') {
+    const lon = Math.atan2(v[1], v[0]), lat = Math.asin(Math.max(-1, Math.min(1, v[2])));
+    const s = mapScale(), m = state.map;
+    const u = (lon + Math.PI) / (2 * Math.PI) * R.TW, w = (Math.PI / 2 - lat) / Math.PI * R.TH;
+    const out = [], tw = R.TW * s;
+    let x = m.ox + u * s;
+    while (x > 0) x -= tw;
+    for (; x < W + tw; x += tw) if (x >= -40 && x <= W + 40) out.push([x, m.oy + w * s]);
+    return out;
+  }
+  const { c, e, n } = globeBasis();
+  const dz = v[0] * c[0] + v[1] * c[1] + v[2] * c[2];
+  if (dz < 0.02) return [];
+  const r = globeRadius();
+  return [[W / 2 + (v[0] * e[0] + v[1] * e[1] + v[2] * e[2]) * r, H / 2 - (v[0] * n[0] + v[1] * n[1] + v[2] * n[2]) * r]];
+}
+
+// ------------------------------------------------------------------ dessin
+const stars = [];
+for (let i = 0; i < 260; i++) stars.push([Math.random(), Math.random(), Math.random() * 1.3 + 0.2, Math.random()]);
+
+function draw() {
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  if (state.view === 'map') {
+    clampMap();
+    const s = mapScale(), m = state.map, tw = R.TW * s;
+    ctx.fillStyle = '#050814'; ctx.fillRect(0, 0, W, H);
+    ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
+    for (let x = m.ox; x < W; x += tw) ctx.drawImage(R.tex, x, m.oy, tw, R.TH * s);
+  } else {
+    const grd = ctx.createRadialGradient(W / 2, H / 2, 0, W / 2, H / 2, Math.max(W, H) * 0.7);
+    grd.addColorStop(0, '#0b1230'); grd.addColorStop(1, '#02030a');
+    ctx.fillStyle = grd; ctx.fillRect(0, 0, W, H);
+    for (const [x, y, r, a] of stars) { ctx.globalAlpha = 0.35 + 0.5 * a; ctx.fillStyle = '#fff'; ctx.fillRect(x * W, y * H, r, r); }
+    ctx.globalAlpha = 1;
+    const r = globeRadius();
+    const glow = ctx.createRadialGradient(W / 2, H / 2, r * 0.95, W / 2, H / 2, r * 1.12);
+    glow.addColorStop(0, 'rgba(120,180,255,0.45)'); glow.addColorStop(1, 'rgba(120,180,255,0)');
+    ctx.fillStyle = glow; ctx.beginPath(); ctx.arc(W / 2, H / 2, r * 1.12, 0, Math.PI * 2); ctx.fill();
+    ctx.imageSmoothingEnabled = true;
+    ctx.drawImage(R.gtex, W / 2 - r, H / 2 - r, 2 * r, 2 * r);
+  }
+  if (state.vectors) drawVectors();
+  if (state.hotspots) drawPlumes();
+  if (state.tool === 'split' && state.splitA) drawSplitPreview();
+}
+
+const fib = [];
+(function () { const n = 420, ga = Math.PI * (3 - Math.sqrt(5)); for (let i = 0; i < n; i++) { const z = 1 - 2 * (i + 0.5) / n, r = Math.sqrt(1 - z * z), a = ga * i; fib.push([r * Math.cos(a), r * Math.sin(a), z]); } })();
+
+function drawVectors() {
+  ctx.lineWidth = 1.6; ctx.lineCap = 'round';
+  const scale = (state.view === 'map' ? 3.2 * Math.sqrt(state.map.zoom) : 2.6 * Math.sqrt(state.globe.zoom));
+  for (const v of fib) {
+    const d = sim.g.cellOf(v[0], v[1], v[2]), o = sim.owner[d];
+    if (o < 0) continue;
+    const w = sim.plates[o].w;
+    const vx = w[1] * v[2] - w[2] * v[1], vy = w[2] * v[0] - w[0] * v[2], vz = w[0] * v[1] - w[1] * v[0];
+    const sp = Math.hypot(vx, vy, vz) * CM_PER_RAD;
+    if (sp < 0.15) continue;
+    // point d'arrivée sur la sphère (petit pas dans la direction de la vitesse)
+    const k = 0.02 / (Math.hypot(vx, vy, vz) || 1);
+    const tip = [v[0] + vx * k, v[1] + vy * k, v[2] + vz * k];
+    const a = dirToScreen(v), b = dirToScreen(tip);
+    if (!a.length || !b.length) continue;
+    for (let i = 0; i < a.length; i++) {
+      const [x0, y0] = a[i];
+      let bx = b[0][0], by = b[0][1];
+      if (state.view === 'map') { let best = 1e9; for (const q of b) { const dd = Math.abs(q[0] - x0); if (dd < best) { best = dd; bx = q[0]; by = q[1]; } } }
+      let dx = bx - x0, dy = by - y0; const l = Math.hypot(dx, dy) || 1; dx /= l; dy /= l;
+      const L = sp * scale + 3;
+      const x1 = x0 + dx * L, y1 = y0 + dy * L;
+      ctx.strokeStyle = 'rgba(0,0,0,0.55)'; ctx.lineWidth = 3.2;
+      ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke();
+      ctx.strokeStyle = 'rgba(255,255,255,0.92)'; ctx.lineWidth = 1.4;
+      ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1);
+      ctx.moveTo(x1, y1); ctx.lineTo(x1 - dx * 5 - dy * 3.2, y1 - dy * 5 + dx * 3.2);
+      ctx.moveTo(x1, y1); ctx.lineTo(x1 - dx * 5 + dy * 3.2, y1 - dy * 5 - dx * 3.2);
+      ctx.stroke();
+    }
+  }
+}
+
+function drawPlumes() {
+  const tt = performance.now() / 1000;
+  for (const pl of sim.plumes) {
+    for (const [x, y] of dirToScreen([pl.x, pl.y, pl.z])) {
+      const r = 9 + 3 * Math.sin(tt * 3 + pl.born);
+      const g = ctx.createRadialGradient(x, y, 0, x, y, r * 2.2);
+      g.addColorStop(0, 'rgba(255,240,180,0.95)'); g.addColorStop(0.35, 'rgba(255,120,30,0.65)'); g.addColorStop(1, 'rgba(255,60,0,0)');
+      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r * 2.2, 0, Math.PI * 2); ctx.fill();
+    }
+  }
+}
+
+function drawSplitPreview() {
+  const a = state.splitA, b = state.mouse && state.mouse.dir;
+  ctx.fillStyle = '#ffeb3b';
+  for (const [x, y] of dirToScreen(a)) { ctx.beginPath(); ctx.arc(x, y, 5, 0, Math.PI * 2); ctx.fill(); }
+  if (!b) return;
+  // grand cercle passant par a et b
+  let nx = a[1] * b[2] - a[2] * b[1], ny = a[2] * b[0] - a[0] * b[2], nz = a[0] * b[1] - a[1] * b[0];
+  const l = Math.hypot(nx, ny, nz); if (l < 1e-6) return;
+  nx /= l; ny /= l; nz /= l;
+  const u = a, wv = [ny * u[2] - nz * u[1], nz * u[0] - nx * u[2], nx * u[1] - ny * u[0]];
+  ctx.strokeStyle = 'rgba(255,235,59,0.95)'; ctx.lineWidth = 2; ctx.setLineDash([8, 6]);
+  let prev = null;
+  for (let i = 0; i <= 360; i++) {
+    const th = i / 360 * 2 * Math.PI, c = Math.cos(th), s = Math.sin(th);
+    const p = [u[0] * c + wv[0] * s, u[1] * c + wv[1] * s, u[2] * c + wv[2] * s];
+    const sc = dirToScreen(p);
+    if (sc.length) {
+      let q = sc[0];
+      if (prev) { let best = 1e9; for (const r of sc) { const d = Math.hypot(r[0] - prev[0], r[1] - prev[1]); if (d < best) { best = d; q = r; } } }
+      if (prev && Math.hypot(q[0] - prev[0], q[1] - prev[1]) < 80) { ctx.beginPath(); ctx.moveTo(prev[0], prev[1]); ctx.lineTo(q[0], q[1]); ctx.stroke(); }
+      prev = q;
+    } else prev = null;
+  }
+  ctx.setLineDash([]);
+}
+
+// ------------------------------------------------------------------ simulation
+let lastFrame = performance.now(), rateAcc = 0, rateTime = 0, rateYears = 0;
+function frame(now) {
+  const dtReal = Math.min(0.1, (now - lastFrame) / 1000);
+  lastFrame = now;
+  const speed = SPEEDS[state.speedIdx];
+  state.pending += speed * dtReal;
+  // pas adaptatif : une plaque ne doit pas parcourir plus de ~0,45 cellule par pas
+  const ws = Math.max(sim.maxAngularSpeed(), 0.3 / CM_PER_RAD);
+  const maxStep = Math.min(300000, 0.45 * sim.g.h / ws);
+  const minStep = Math.min(maxStep, Math.max(2000, 0.08 * sim.g.h / ws));
+  const t0 = performance.now();
+  let stepped = false, simYears = 0;
+  while (state.pending >= minStep && performance.now() - t0 < 26) {
+    const dt = Math.min(state.pending, maxStep);
+    sim.step(dt);
+    state.pending -= dt; simYears += dt; stepped = true;
+  }
+  // si l'ordinateur ne suit pas, on abandonne le retard (vitesse effective plus basse)
+  if (state.pending > 3 * maxStep) { state.pending = Math.min(state.pending, maxStep); }
+  rateYears += simYears + (speed && !stepped ? Math.min(speed * dtReal, minStep) : 0); rateTime += dtReal;
+  if (rateTime > 1) { state.realRate = rateYears / rateTime; rateYears = 0; rateTime = 0; }
+  if (stepped || state.dirty || (state.view === 'globe' && state.globe.dirty)) {
+    renderTextures();
+    state.dirty = false;
+    if (stepped) updateHUDSlow();
+  }
+  draw();
+  updateHUD();
+  if (state.mouse && (stepped || state.mouse.moved)) { updateTooltip(); state.mouse.moved = false; }
+  requestAnimationFrame(frame);
+}
+
+// ------------------------------------------------------------------ HUD
+function fmtInt(n) { return Math.floor(n).toLocaleString('fr-FR'); }
+function fmtMa(years) {
+  const ma = years / 1e6;
+  if (ma < 10) return ma.toLocaleString('fr-FR', { minimumFractionDigits: 3, maximumFractionDigits: 3 }) + ' Ma';
+  if (ma < 1000) return ma.toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' Ma';
+  return (ma / 1000).toLocaleString('fr-FR', { minimumFractionDigits: 3, maximumFractionDigits: 3 }) + ' Ga';
+}
+function updateHUD() {
+  const shown = sim.t + state.pending;
+  $('tMain').textContent = fmtMa(shown);
+  $('tYears').textContent = fmtInt(shown) + ' ans';
+  const sp = SPEEDS[state.speedIdx];
+  let eff = '';
+  if (sp >= 1e5 && state.realRate > 0 && state.realRate < sp * 0.8) eff = ` · réel ≈ ${fmtRate(state.realRate)}`;
+  $('tRate').textContent = (sp ? SPEED_LABELS[state.speedIdx] : 'En pause') + eff;
+}
+function fmtRate(r) { return r >= 1e6 ? (r / 1e6).toLocaleString('fr-FR', { maximumFractionDigits: 1 }) + ' M ans/s' : fmtInt(r) + ' ans/s'; }
+
+function updateHUDSlow() {
+  const st = sim.stats;
+  const alive = sim.alivePlates();
+  let maxE = -1e9, minE = 1e9;
+  for (let d = 0; d < sim.N; d++) { const e = sim.elev[d]; if (e > maxE) maxE = e; if (e < minE) minE = e; }
+  $('sPlates').textContent = alive.length;
+  $('sCont').textContent = st.continents;
+  $('sLand').textContent = (st.landFrac * 100).toFixed(1) + ' %';
+  $('sSuper').textContent = (st.superFrac * 100).toFixed(0) + ' %' + (sim.superState ? ' (Pangée)' : '');
+  $('sSpeed').textContent = st.meanSpeed.toFixed(1) + ' cm/an';
+  $('sSea').textContent = ((sim.sea) * 1000 >= 0 ? '+' : '') + Math.round(sim.sea * 1000) + ' m';
+  $('sHigh').textContent = fmtInt((maxE - sim.sea) * 1000) + ' m';
+  $('sLow').textContent = fmtInt((minE - sim.sea) * 1000) + ' m';
+  $('sPlumes').textContent = sim.plumes.length;
+  // liste des plaques
+  const list = alive.slice().sort((a, b) => b.area - a.area).slice(0, 12);
+  $('plateList').innerHTML = list.map(P => {
+    const v = Math.hypot(P.w[0], P.w[1], P.w[2]) * CM_PER_RAD;
+    const c = hsl(P.hue, 0.55, 0.5);
+    return `<div class="pl"><span class="dot" style="background:rgb(${c.map(Math.round).join(',')})"></span><b>${P.name}</b><span>${(P.area / sim.N * 100).toFixed(1)} %</span><span>${P.cont > 0.25 * P.area ? 'continentale' : 'océanique'}</span><span>${v.toFixed(1)} cm/an*</span></div>`;
+  }).join('');
+}
+
+function updateTooltip() {
+  const tip = $('tooltip');
+  const m = state.mouse;
+  if (!m || !m.dir || state.tool !== 'inspect' || m.dragging) { tip.style.display = 'none'; return; }
+  const p = sim.probe(m.dir[0], m.dir[1], m.dir[2]);
+  const lat = Math.asin(m.dir[2]) * 180 / Math.PI, lon = Math.atan2(m.dir[1], m.dir[0]) * 180 / Math.PI;
+  const alt = p.elev;
+  const kind = p.cont ? 'continentale' : 'océanique';
+  const dir = Math.atan2(p.ve, p.vn) * 180 / Math.PI;
+  const card = ['N', 'NE', 'E', 'SE', 'S', 'SO', 'O', 'NO'][Math.round(((dir + 360) % 360) / 45) % 8];
+  tip.innerHTML = `<div class="tt-h">${alt >= 0 ? '⛰' : '🌊'} ${alt >= 0 ? 'Altitude' : 'Profondeur'} : <b>${fmtInt(Math.abs(alt))} m</b></div>
+    <div>Croûte ${kind} · ${p.thick.toFixed(1)} km</div>
+    <div>Âge de la croûte : ${p.age < 0 ? '?' : p.age >= 1000 ? (p.age / 1000).toFixed(2) + ' Ga' : p.age.toFixed(1) + ' Ma'}</div>
+    ${p.plate ? `<div>Plaque ${p.plate.name} · ${p.speed.toFixed(1)} cm/an vers ${card}</div>` : ''}
+    <div>Manteau : ${p.heat > 1 ? 'très chaud' : p.heat > 0.3 ? 'chaud' : p.heat > -0.4 ? 'normal' : 'froid (plongée)'}</div>
+    <div class="tt-s">${lat.toFixed(1)}°, ${lon.toFixed(1)}°</div>`;
+  tip.style.display = 'block';
+  const x = Math.min(W - 250, m.x + 16), y = Math.min(H - 150, m.y + 16);
+  tip.style.left = x + 'px'; tip.style.top = y + 'px';
+}
+
+// ------------------------------------------------------------------ événements / journal
+const EVENT_ICON = { info: '🪐', collision: '⛰', merge: '🔗', split: '💥', subduct: '🌀', plume: '🔥', super: '🌍' };
+function onEvent(e) {
+  const li = document.createElement('div');
+  li.className = 'ev ev-' + e.type;
+  li.innerHTML = `<span class="ev-t">${fmtMa(e.t)}</span> ${EVENT_ICON[e.type] || '•'} ${e.text}`;
+  const log = $('log');
+  log.insertBefore(li, log.firstChild);
+  while (log.children.length > 200) log.removeChild(log.lastChild);
+  toast(`${EVENT_ICON[e.type] || '•'} ${e.text}`, e.type);
+}
+const lastToast = {};
+function toast(text, type) {
+  const box = $('toasts');
+  const now = performance.now();
+  if (type !== 'info' && type !== 'super' && lastToast[type] && now - lastToast[type] < 2500) return;   // pas d'avalanche
+  lastToast[type] = now;
+  if (box.children.length >= 4) box.removeChild(box.firstChild);
+  const el = document.createElement('div');
+  el.className = 'toast toast-' + type; el.textContent = text;
+  box.appendChild(el);
+  setTimeout(() => el.classList.add('out'), 4200);
+  setTimeout(() => el.remove(), 5000);
+}
+
+// ------------------------------------------------------------------ nouvelle planète
+function newWorld(opts) {
+  $('log').innerHTML = '';
+  $('busy').style.display = 'flex';
+  setTimeout(() => {
+    sim = new Sim(opts);
+    sim.onEvent = onEvent;
+    for (const e of sim.events) onEvent(e);
+    state.pending = 0;
+    buildMapLookup();
+    state.globe.dirty = true; R.GS = 0;
+    state.dirty = true;
+    $('seed').value = sim.seed;
+    renderTextures();
+    updateHUDSlow();
+    $('busy').style.display = 'none';
+  }, 30);
+}
+
+// ------------------------------------------------------------------ interface
+function resize() {
+  DPR = Math.min(2, window.devicePixelRatio || 1);
+  W = window.innerWidth; H = window.innerHeight;
+  cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR);
+  cv.style.width = W + 'px'; cv.style.height = H + 'px';
+  if (!state.map.init && R.TW) { state.map.init = true; const s = mapScale(); state.map.ox = (W - R.TW * s) / 2; state.map.oy = (H - R.TH * s) / 2; }
+  state.dirty = true;
+}
+
+function setSpeed(i) {
+  if (i > 0) state.lastSpeedIdx = i;
+  state.speedIdx = i;
+  document.querySelectorAll('#speeds button').forEach((b, k) => {
+    b.classList.toggle('on', k === i);
+    if (k === i && b.parentNode.scrollWidth > b.parentNode.clientWidth) b.parentNode.scrollLeft = b.offsetLeft - b.parentNode.clientWidth / 2 + b.offsetWidth / 2;
+  });
+}
+
+function buildUI() {
+  const sp = $('speeds');
+  SPEED_LABELS.forEach((l, i) => {
+    const b = document.createElement('button');
+    b.textContent = l; b.title = i ? `${l} — touche ${i}` : 'Pause — barre d’espace';
+    if (i === 8) b.classList.add('turbo');
+    b.onclick = () => setSpeed(i);
+    sp.appendChild(b);
+  });
+  setSpeed(state.speedIdx);
+  $('panelToggle').onclick = () => document.body.classList.toggle('panel-open');
+  document.querySelectorAll('[data-view]').forEach(b => b.onclick = () => {
+    state.view = b.dataset.view; state.dirty = true; state.globe.dirty = true;
+    document.querySelectorAll('[data-view]').forEach(x => x.classList.toggle('on', x === b));
+  });
+  $('modeSel').onchange = e => { state.mode = e.target.value; state.dirty = true; updateLegend(); };
+  for (const [id, key] of [['chkShade', 'shade'], ['chkBounds', 'bounds'], ['chkVec', 'vectors'], ['chkHot', 'hotspots']]) {
+    $(id).checked = state[key];
+    $(id).onchange = e => { state[key] = e.target.checked; state.dirty = true; };
+  }
+  document.querySelectorAll('[data-tool]').forEach(b => b.onclick = () => {
+    state.tool = b.dataset.tool; state.splitA = null;
+    document.querySelectorAll('[data-tool]').forEach(x => x.classList.toggle('on', x === b));
+    $('toolHint').textContent = {
+      inspect: 'Survolez la planète pour lire l’altitude, la croûte, la plaque et sa vitesse. Glissez pour déplacer, molette pour zoomer.',
+      plume: 'Cliquez pour faire remonter un panache mantellique : chaleur, volcanisme de point chaud, et éventuellement un rift si les forces le permettent.',
+      split: 'Cliquez deux points : la plaque sous le premier est coupée le long du grand cercle passant par les deux. Les deux morceaux suivent ensuite leurs propres forces.',
+    }[state.tool];
+    $('tooltip').style.display = 'none';
+  });
+  $('btnNew').onclick = () => newWorld({ preset: $('presetSel').value, M: +$('resSel').value, seed: +$('seed').value >>> 0 });
+  $('btnDice').onclick = () => { $('seed').value = (Math.random() * 1e9) | 0; };
+  updateLegend();
+
+  // souris / tactile
+  const ptrs = new Map();
+  let pinch = null;
+  cv.addEventListener('pointerdown', e => {
+    cv.setPointerCapture(e.pointerId);
+    ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY, sx: e.clientX, sy: e.clientY });
+    if (ptrs.size === 2) { const [a, b] = [...ptrs.values()]; pinch = { d: Math.hypot(a.x - b.x, a.y - b.y) }; }
+    state.mouse = { x: e.clientX, y: e.clientY, dir: screenToDir(e.clientX, e.clientY), moved: true, dragging: false };
+  });
+  cv.addEventListener('pointermove', e => {
+    const p = ptrs.get(e.pointerId);
+    if (!state.mouse) state.mouse = { x: 0, y: 0 };
+    state.mouse.x = e.clientX; state.mouse.y = e.clientY; state.mouse.dir = screenToDir(e.clientX, e.clientY); state.mouse.moved = true;
+    if (!p) return;
+    const dx = e.clientX - p.x, dy = e.clientY - p.y;
+    p.x = e.clientX; p.y = e.clientY;
+    if (ptrs.size === 2 && pinch) {
+      const [a, b] = [...ptrs.values()];
+      const d = Math.hypot(a.x - b.x, a.y - b.y);
+      zoomAt((a.x + b.x) / 2, (a.y + b.y) / 2, d / pinch.d);
+      pinch.d = d; return;
+    }
+    if (Math.hypot(e.clientX - p.sx, e.clientY - p.sy) > 4) state.mouse.dragging = true;
+    if (!state.mouse.dragging) return;
+    if (state.view === 'map') { state.map.ox += dx; state.map.oy += dy; }
+    else {
+      const r = globeRadius();
+      state.globe.lon -= dx / r; state.globe.lat = Math.max(-1.5, Math.min(1.5, state.globe.lat + dy / r));
+      state.globe.dirty = true;
+    }
+  });
+  const up = e => {
+    const p = ptrs.get(e.pointerId);
+    ptrs.delete(e.pointerId);
+    if (ptrs.size < 2) pinch = null;
+    if (!p) return;
+    const click = Math.hypot(e.clientX - p.sx, e.clientY - p.sy) <= 4;
+    if (state.mouse) state.mouse.dragging = false;
+    if (click) onClick(e.clientX, e.clientY);
+  };
+  cv.addEventListener('pointerup', up);
+  cv.addEventListener('pointercancel', up);
+  cv.addEventListener('pointerleave', () => { if (!ptrs.size) { state.mouse = null; $('tooltip').style.display = 'none'; } });
+  cv.addEventListener('wheel', e => { e.preventDefault(); zoomAt(e.clientX, e.clientY, Math.exp(-e.deltaY * 0.0015)); }, { passive: false });
+  window.addEventListener('keydown', e => {
+    if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return;
+    if (e.code === 'Space') { e.preventDefault(); setSpeed(state.speedIdx ? 0 : state.lastSpeedIdx); }
+    else if (/^Digit[0-8]$/.test(e.code)) setSpeed(+e.code.slice(5));
+    else if (e.key === 'g' || e.key === 'G') document.querySelector(`[data-view="${state.view === 'map' ? 'globe' : 'map'}"]`).click();
+    else if (e.key === 'v' || e.key === 'V') { $('chkVec').click(); }
+    else if (e.key === 'b' || e.key === 'B') { $('chkBounds').click(); }
+  });
+  window.addEventListener('resize', resize);
+}
+
+function zoomAt(x, y, f) {
+  if (state.view === 'map') {
+    const m = state.map, s0 = mapScale();
+    const nz = Math.max(1, Math.min(8, m.zoom * f));
+    const s1 = Math.max(W / R.TW, H / R.TH) * nz;
+    m.ox = x - (x - m.ox) * s1 / s0; m.oy = y - (y - m.oy) * s1 / s0;
+    m.zoom = nz;
+  } else {
+    state.globe.zoom = Math.max(0.5, Math.min(2.2, state.globe.zoom * f));
+    state.dirty = true;
+  }
+}
+
+function onClick(x, y) {
+  const dir = screenToDir(x, y);
+  if (!dir) return;
+  if (state.tool === 'plume') { sim.addPlume(dir[0], dir[1], dir[2], 1.5, true); state.dirty = true; }
+  else if (state.tool === 'split') {
+    if (!state.splitA) { state.splitA = dir; toast('Premier point posé : cliquez le second point de la ligne de rupture', 'info'); }
+    else {
+      const Q = sim.forceSplit(state.splitA, dir);
+      if (!Q) toast('Impossible de couper ici (choisissez deux points assez éloignés sur une même plaque)', 'info');
+      state.splitA = null; state.dirty = true; updateHUDSlow();
+    }
+  } else if (state.tool === 'inspect' && state.mouse) { state.mouse.dir = dir; state.mouse.moved = true; }
+}
+
+function updateLegend() {
+  const L = $('legend');
+  const grad = (stops, lo, hi) => {
+    const parts = stops.map(([v, c]) => `${c} ${((v - lo) / (hi - lo) * 100).toFixed(1)}%`);
+    return `linear-gradient(90deg, ${parts.join(',')})`;
+  };
+  if (state.mode === 'relief') {
+    const lo = -7, hi = 6;
+    const stops = ELEV_STOPS.filter(s => s[0] >= lo && s[0] <= hi);
+    L.innerHTML = `<div class="lg-t">Altitude</div><div class="lg-bar" style="background:${grad(stops, lo, hi)}"></div>
+      <div class="lg-l">${[[-6000, -6], [-3000, -3], [0, 0], [1500, 1.5], [4500, 4.5]].map(([lab, v]) => `<span style="left:${((v - lo) / (hi - lo) * 100).toFixed(1)}%">${lab > 0 ? '+' : ''}${lab.toLocaleString('fr-FR')}</span>`).join('')}</div>`;
+  } else if (state.mode === 'age') {
+    L.innerHTML = `<div class="lg-t">Âge du plancher océanique</div><div class="lg-bar" style="background:linear-gradient(90deg,#ff2d2d,#ff9d2d 8%,#f4f04a 17%,#4fd06a 31%,#2f8fe8 46%,#5b3cc4 69%,#2a1b5c)"></div><div class="lg-l"><span style="left:0">0 Ma</span><span style="left:31%">80</span><span style="left:69%">180</span><span style="left:100%">260+</span></div>`;
+  } else if (state.mode === 'heat') {
+    L.innerHTML = `<div class="lg-t">Chaleur du manteau</div><div class="lg-bar" style="background:linear-gradient(90deg,#1d3fbf,#5c8de8 18%,#f0f0f0 36%,#f29b55 55%,#d9312b 73%,#6b0f10)"></div><div class="lg-l"><span style="left:0">froid (plongée)</span><span style="left:100%">chaud (panache)</span></div>`;
+  } else if (state.mode === 'thick') {
+    L.innerHTML = `<div class="lg-t">Épaisseur de croûte</div><div class="lg-bar" style="background:linear-gradient(90deg,#0c1033,#24306e 8%,#4c6fb0 22%,#9ccf8a 36%,#e6d35a 44%,#e0742f 61%,#a0201c 83%,#fff)"></div><div class="lg-l"><span style="left:8%">7 km</span><span style="left:39%">35</span><span style="left:83%">75 km</span></div>`;
+  } else {
+    L.innerHTML = `<div class="lg-t">Plaques tectoniques</div><div class="lg-s">couleur claire = terres émergées</div>`;
+  }
+  L.innerHTML += `<div class="lg-b"><span><i style="background:#ff3c32"></i>convergente</span><span><i style="background:#ffe65a"></i>divergente</span><span><i style="background:#ebebff"></i>transformante</span></div>`;
+}
+
+// ------------------------------------------------------------------ démarrage
+buildUI();
+if (window.innerWidth >= 1300) document.body.classList.add('panel-open');
+resize();
+newWorld({ preset: 'random', M: 96 });
+setTimeout(() => { resize(); requestAnimationFrame(t => { lastFrame = t; frame(t); }); }, 60);
+})();
+
+</script>
+</body>
+</html>
