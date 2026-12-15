@@ -223,7 +223,7 @@ html[data-anim="none"] *, html[data-anim="none"] *::before, html[data-anim="none
 
 /* ---------- Barre de texte ---------- */
 #input-wrap{ position:relative; z-index:15; padding:6px 14px calc(var(--safe-b) + 12px); }
-#input-bar{ max-width:760px; margin:0 auto; background:var(--field); border-radius:30px; border:1px solid var(--line); padding:6px; display:flex; flex-wrap:wrap; align-items:flex-end; gap:6px; transition:border-color .25s; }
+#input-bar{ max-width:760px; margin:0 auto; background:var(--field); border-radius:20px; border:1px solid var(--line); padding:6px; display:flex; flex-wrap:wrap; align-items:flex-end; gap:6px; transition:border-color .25s; }
 #input-bar:focus-within{ border-color:#d8c9ad; }
 #attach-preview{ flex-basis:100%; }
 #plus-btn{ width:42px; height:42px; border-radius:50%; flex:none; display:grid; place-items:center; background:none; color:var(--ink); transition:opacity .2s, transform .25s var(--ease); }
@@ -635,6 +635,73 @@ html.no-account #auth{ display:flex; }
 .au-pane .primary-btn:disabled{ opacity:.3; }
 @media (max-height:600px){ .au-pane h1{ font-size:30px; } .au-pane h2{ font-size:25px; } .au-input{ height:50px; } .au-pane .primary-btn{ height:50px; } }
 
+/* ---------- Politique de confidentialité ---------- */
+.pp-link{ display:inline; padding:0 2px; border-radius:3px; color:var(--ink); font:inherit; font-weight:600; text-decoration:underline; text-underline-offset:3px;
+  background:none; cursor:pointer; }
+.pp-link:active{ opacity:.6; }
+.au-legal{ margin:2px 8px 0; text-align:center; font-size:13.5px; line-height:1.5; color:var(--ink-2); }
+.set-legal{ text-align:center; margin:22px auto 4px; font-size:14px; }
+#privacy-page{ z-index:88; }
+.pp-doc{ padding:6px 2px 10px; color:var(--ink-2); font-size:15px; line-height:1.65; }
+.pp-doc h1{ margin:4px 0 4px; font-size:22px; font-weight:600; line-height:1.3; color:var(--ink); }
+.pp-doc .pp-org{ margin:0 0 18px; font-size:13.5px; font-weight:600; letter-spacing:.5px; color:var(--accent); }
+.pp-doc h3{ margin:22px 0 6px; font-size:16.5px; font-weight:600; color:var(--ink); }
+.pp-doc p{ margin:0 0 10px; }
+.pp-doc hr{ border:0; border-top:1px solid var(--line); margin:24px 0 14px; }
+.pp-doc .pp-foot{ font-size:13px; color:var(--muted); text-align:center; }
+
+/* ---------- Confidentialité et sécurité ---------- */
+#security-page{ z-index:55; }
+#security-page .page-body{ padding-top:0; }
+#security-page .page-body > *{ max-width:480px; }
+.sec-hero{ display:flex; flex-direction:column; align-items:center; text-align:center; padding:6px 8px 28px; }
+.sec-hero-ic{ width:66px; height:66px; color:var(--accent); margin-bottom:16px; }
+.sec-hero-ic svg{ width:100%; height:100%; stroke-width:1.5; }
+.sec-hero h1{ margin:0 0 10px; font-size:27px; font-weight:600; line-height:1.2; letter-spacing:-.3px; color:var(--ink); }
+.sec-hero p{ margin:0; color:var(--ink-2); font-size:15.5px; line-height:1.5; max-width:32ch; }
+#security-page .grp{ border-radius:18px; margin-bottom:14px; }
+#security-page .opt{ padding:12px 12px; gap:12px; min-height:60px; }
+#security-page .opt .opt-ic{ width:34px; height:34px; border-radius:11px; }
+#security-page .opt .opt-ic svg{ width:18px; height:18px; }
+#security-page .opt .opt-chev{ width:15px; height:15px; }
+.sh-hero{ display:flex; flex-direction:column; align-items:center; text-align:center; padding:2px 6px 20px; }
+.sh-hero-ic{ width:54px; height:54px; color:var(--accent); margin-bottom:12px; }
+.sh-hero-ic svg{ width:100%; height:100%; stroke-width:1.5; }
+.sh-hero p{ margin:0; color:var(--ink-2); font-size:14.5px; line-height:1.55; max-width:36ch; }
+.sheet-foot.center{ text-align:center; margin-top:12px; }
+.sheet-foot.center:empty{ display:none; }
+#sheet-donnees .grp{ margin-bottom:10px; }
+.opt.danger b{ color:var(--danger); }
+.opt.danger .opt-ic{ color:var(--danger); background:#f3ddd6; }
+.mem-perso{ margin:14px 0 4px; }
+#perso-text{ width:100%; min-height:130px; resize:none; border:1px solid var(--line); border-radius:18px; background:var(--field); padding:12px 14px; outline:0; line-height:1.5; }
+#perso-text:focus{ border-color:#d0c2a8; }
+/* Petit badge en haut d'un chat éphémère / verrouillé */
+.chat-mode{ display:flex; align-items:center; justify-content:center; gap:7px; width:max-content; max-width:100%; margin:0 auto 18px !important; padding:7px 14px; border-radius:999px; background:var(--bg-2); color:var(--ink-2); font-size:13px; line-height:1.3; }
+.chat-mode svg{ width:16px; height:16px; color:var(--accent); flex:none; }
+#empty-state .chat-mode{ margin:22px auto 0 !important; }
+/* Chat verrouillé dans le menu */
+.chat-item.locked .chat-item-title{ display:flex; align-items:center; gap:7px; }
+.chat-item.locked .chat-item-title svg{ width:14px; height:14px; flex:none; color:var(--muted); }
+.chat-item.locked .chat-item-title span{ min-width:0; overflow:hidden; text-overflow:ellipsis; }
+/* Code à 4 chiffres */
+#pin-dlg{ z-index:92; }
+.pin-box{ max-width:320px; padding:22px 18px 16px; }
+.pin-box .dlg-logo{ margin-bottom:12px; }
+.pin-box .dlg-logo svg{ width:26px; height:26px; }
+.dlg-box #pin-text{ margin:0 0 16px; }
+.pin-dots{ display:flex; justify-content:center; gap:16px; margin:0 0 6px; }
+.pin-dots i{ width:14px; height:14px; border-radius:50%; border:1.6px solid var(--ink-2); transition:background .15s, border-color .15s, transform .2s var(--ease); }
+.pin-dots i.on{ background:var(--ink); border-color:var(--ink); transform:scale(1.1); }
+.pin-dots.bad{ animation:au-shake .36s; }
+.pin-dots.bad i{ border-color:var(--danger); }
+.dlg-box .pin-err{ min-height:21px; margin:0 0 8px; color:var(--danger); font-size:13px; }
+.pin-pad{ display:grid; grid-template-columns:repeat(3, 1fr); gap:8px; }
+.pin-pad button{ height:54px; border-radius:16px; background:var(--bg); font-size:22px; font-weight:500; display:grid; place-items:center; transition:background .15s, transform .15s var(--ease); }
+.pin-pad button:active{ background:var(--bg-3); transform:scale(.95); }
+.pin-pad .pk-fn{ background:transparent; font-size:14.5px; font-weight:600; color:var(--ink-2); }
+.pin-pad svg{ width:23px; height:23px; }
+
 /* ---------- Ordinateur ---------- */
 @media (min-width: 900px){
   #messages{ padding-left:28px; padding-right:28px; }
@@ -652,7 +719,7 @@ html.no-account #auth{ display:flex; }
     <nav id="sidebar" aria-label="Menu">
       <div class="sb-title"><span data-logo></span>NEXO<button id="account-row" type="button" aria-label="Paramètres"><span id="account-gear"><span id="account-gear-svg" data-logo></span><img id="account-avatar-mini" alt="" hidden></span><span id="account-username-display" hidden>Utilisateur</span></button></div>
       <button class="sb-item" id="images-btn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 7.5V6a3 3 0 0 1 3-3h7a3 3 0 0 1 3 3v7a3 3 0 0 1-3 3h-1.5"/><rect x="3" y="7.5" width="13.5" height="13.5" rx="3"/><path d="M3.6 18.6l3.5-3.5a1.5 1.5 0 0 1 2.1 0l5.6 5.6"/><circle cx="12" cy="11.8" r="1.3"/></svg>Images</button>
-      <button class="sb-item" id="news-btn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M11 3.5l1.6 4.4 4.4 1.6-4.4 1.6L11 15.5l-1.6-4.4L5 9.5l4.4-1.6z"/><path d="M18 14l.8 2.2L21 17l-2.2.8L18 20l-.8-2.2L15 17l2.2-.8z"/></svg>Nouveautés</button>
+      <button class="sb-item" id="news-btn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3.8 10.4v3.2a1.4 1.4 0 0 0 1.4 1.4H7l8.6 4.4V4.6L7 9H5.2a1.4 1.4 0 0 0-1.4 1.4z"/><path d="M7.2 15l1 4.4h2.4l-.8-3.4"/><path d="M19 9.6a3.4 3.4 0 0 1 0 4.8"/></svg>Nouveautés</button>
       <button class="sb-item" id="projects-btn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>Projets</button>
       <button class="sb-item" id="history-btn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l4 2"/></svg>Notre histoire</button>
       <div id="chat-list"></div>
@@ -690,16 +757,79 @@ html.no-account #auth{ display:flex; }
       <div class="grp">
         <button class="opt" type="button" data-sheet="compte"><span class="opt-ic av"><span id="set-av-logo" data-logo></span><img id="set-av-img" alt="" hidden></span><span class="opt-tx"><b>Compte</b></span><span class="opt-val" id="val-compte">Utilisateur</span><svg class="opt-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button>
       </div>
-      <div class="grp-label">Apparence</div>
+      <div class="grp-label">Confidentialité</div>
       <div class="grp">
-        <button class="opt" type="button" data-sheet="anim"><span class="opt-ic ic-bounce"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21h14"/><circle class="b-ghost" cx="12" cy="14.6" r="3.6" opacity=".38"/><circle class="b-ball" cx="12" cy="8" r="3.6" fill="currentColor" fill-opacity=".14"/></svg></span><span class="opt-tx"><b>Animation</b></span><span class="opt-val" id="val-anim">Site animé</span><svg class="opt-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button>
+        <button class="opt" type="button" id="security-row"><span class="opt-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.8l7.2 2.9v5.6c0 4.7-3.1 8.3-7.2 9.9-4.1-1.6-7.2-5.2-7.2-9.9V5.7z"/><path d="M8.7 12.1l2.3 2.3 4.3-4.6"/></svg></span><span class="opt-tx"><b>Confidentialité et sécurité</b></span><svg class="opt-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button>
       </div>
       <div class="grp-label">NEXO</div>
       <div class="grp">
-        <button class="opt" type="button" data-sheet="memoire"><span class="opt-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4h6a4 4 0 0 1 4 4v13a3 3 0 0 0-3-3H2z"/><path d="M22 4h-6a4 4 0 0 0-4 4v13a3 3 0 0 1 3-3h7z"/></svg></span><span class="opt-tx"><b>Mémoire</b></span><span class="opt-val" id="val-memoire">Activée</span><svg class="opt-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button>
+        <button class="opt" type="button" data-sheet="memoire"><span class="opt-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5.2V19.6"/><path d="M12 5.2A2.9 2.9 0 0 0 6.6 4.4 3 3 0 0 0 4.4 8.6a3.4 3.4 0 0 0 .2 5.8 3.1 3.1 0 0 0 3 4.6A2.6 2.6 0 0 0 12 19.6"/><path d="M12 5.2a2.9 2.9 0 0 1 5.4-.8 3 3 0 0 1 2.2 4.2 3.4 3.4 0 0 1-.2 5.8 3.1 3.1 0 0 1-3 4.6 2.6 2.6 0 0 1-4.4.6"/><path d="M8.4 9.2a2.3 2.3 0 0 1 1.6 2"/><path d="M15.6 9.2a2.3 2.3 0 0 0-1.6 2"/><path d="M7.6 14.4h1.6"/><path d="M16.4 14.4h-1.6"/></svg></span><span class="opt-tx"><b>Mémoire</b></span><span class="opt-val" id="val-memoire">Activée</span><svg class="opt-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button>
         <button class="opt" type="button" data-sheet="report"><span class="opt-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><path d="M4 22v-7"/></svg></span><span class="opt-tx"><b>Signaler un problème</b></span><svg class="opt-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button>
       </div>
     </div>
+  </section>
+
+  <!-- CONFIDENTIALITÉ ET SÉCURITÉ -->
+  <section class="page" id="security-page" aria-label="Confidentialité et sécurité" aria-hidden="true">
+    <div class="page-head"><button class="round-btn" id="security-close-btn" type="button" aria-label="Retour"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></button></div>
+    <div class="page-body">
+      <div class="sec-hero"><span class="sec-hero-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.8l7.2 2.9v5.6c0 4.7-3.1 8.3-7.2 9.9-4.1-1.6-7.2-5.2-7.2-9.9V5.7z"/><path d="M8.7 12.1l2.3 2.3 4.3-4.6"/></svg></span><h1>Confidentialité et sécurité</h1><p>Contrôle la manière dont tes chats sont enregistrés, protégés et conservés.</p></div>
+      <div class="grp-label">Chats</div>
+      <div class="grp">
+        <button class="opt" type="button" data-sheet="ephemere"><span class="opt-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7.4 5.1A8 8 0 0 1 11.2 4"/><path d="M14.4 4.4a8 8 0 0 1 4.3 3.6"/><path d="M19.9 11.2a8 8 0 0 1-1.2 4.9"/><path d="M16.4 18.7a8 8 0 0 1-6.6 1.2L4.5 21l1.3-4.3A8 8 0 0 1 4.1 13"/><path d="M4.4 9.4a8 8 0 0 1 .9-1.8"/></svg></span><span class="opt-tx"><b>Chat éphémère</b><small>Un chat qui disparaît dès que tu le quittes.</small></span><svg class="opt-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button>
+        <button class="opt" type="button" data-sheet="verrou"><span class="opt-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4.8" y="10.2" width="14.4" height="10.3" rx="2.8"/><path d="M8.2 10.2V7.8a3.8 3.8 0 0 1 7.6 0v2.4"/><path d="M12 14.2v2.4"/></svg></span><span class="opt-tx"><b>Chats verrouillés</b><small>Protège un chat avec un code à 4 chiffres.</small></span><svg class="opt-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button>
+      </div>
+      <div class="grp-label">Données</div>
+      <div class="grp">
+        <button class="opt" type="button" data-sheet="donnees"><span class="opt-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="7.6" r="3.6"/><path d="M3.6 20.2a6.6 6.6 0 0 1 8.6-6.1"/><rect x="14.2" y="15.4" width="6.8" height="5.4" rx="1.4"/><path d="M15.9 15.4v-1.3a1.7 1.7 0 0 1 3.4 0v1.3"/></svg></span><span class="opt-tx"><b>Mes données</b><small>Exporte tes chats ou nettoie ton compte.</small></span><svg class="opt-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button>
+        <button class="opt" type="button" data-privacy><span class="opt-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7.5A2.5 2.5 0 0 0 5 5.5v13A2.5 2.5 0 0 0 7.5 21h9a2.5 2.5 0 0 0 2.5-2.5V8z"/><path d="M14 3v4a1 1 0 0 0 1 1h4"/><path d="M8.8 12.5h6.4M8.8 16h4.2"/></svg></span><span class="opt-tx"><b>Politique de confidentialité</b><small>Comment NEXO traite tes données.</small></span><svg class="opt-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button>
+      </div>
+    </div>
+  </section>
+
+  <!-- POLITIQUE DE CONFIDENTIALITÉ -->
+  <section class="page" id="privacy-page" aria-label="Politique de confidentialité" aria-hidden="true">
+    <div class="page-head"><button class="round-btn" id="privacy-close-btn" type="button" aria-label="Retour"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></button><h2>Politique de confidentialité</h2></div>
+    <div class="page-body"><article class="pp-doc">
+      <h1>POLITIQUE DE CONFIDENTIALITÉ ET D'UTILISATION</h1>
+      <p class="pp-org">NEXO AGI — France</p>
+      <h3>1. Hébergement et sécurité des données</h3>
+      <p>Les données transmises à NEXO sont acheminées vers les serveurs locaux de NEXO AGI, situés en France.</p>
+      <p>Les données des utilisateurs ne font l'objet d'aucune consultation manuelle, modification volontaire, récupération ou transmission vers des services tiers dans le cadre du fonctionnement décrit de NEXO.</p>
+      <p>La sécurité des infrastructures et la protection des informations constituent des priorités dans le développement et la maintenance du service.</p>
+      <h3>2. Confidentialité et informations personnelles</h3>
+      <p>NEXO permet aux utilisateurs d'échanger librement avec son intelligence artificielle. Toutefois, certaines précautions restent nécessaires.</p>
+      <p>Il est fortement déconseillé de transmettre des images de soi-même ou d'autres personnes, ainsi que des informations personnelles précises ou sensibles.</p>
+      <p>Cela concerne notamment les adresses personnelles, les numéros de téléphone, les codes d'accès, les mots de passe et toute autre information permettant d'identifier une personne ou d'accéder à ses comptes.</p>
+      <p>Les utilisateurs sont responsables des informations qu'ils choisissent de transmettre au service.</p>
+      <h3>3. Fonctionnement des messages et de l'intelligence artificielle</h3>
+      <p>NEXO est une intelligence artificielle conçue pour permettre des échanges libres avec ses utilisateurs.</p>
+      <p>Aucun filtre automatique des messages envoyés par les utilisateurs n'est actuellement présent sur NEXO.</p>
+      <p>Les utilisateurs peuvent donc formuler librement leurs demandes et leurs messages. Cela ne signifie toutefois pas que les réponses générées sont systématiquement fiables ou adaptées à toutes les situations.</p>
+      <h3>4. Capacités et limites de l'intelligence artificielle</h3>
+      <p>NEXO repose sur des modèles d'intelligence artificielle de petite taille, dont les capacités restent limitées par rapport aux modèles développés par les grandes entreprises spécialisées dans l'intelligence artificielle.</p>
+      <p>En raison de leur architecture et de leurs capacités, les modèles de NEXO peuvent produire des réponses incorrectes, incomplètes ou inexactes. Les résultats obtenus ne correspondent pas nécessairement aux attentes des utilisateurs.</p>
+      <p>NEXO ne garantit ni l'exactitude, ni la fiabilité, ni la pertinence des informations générées.</p>
+      <h3>5. Limites et responsabilité d'utilisation</h3>
+      <p>Les réponses fournies par NEXO ne doivent pas être considérées comme des conseils professionnels ou comme des informations systématiquement fiables.</p>
+      <p>Aucune décision importante dans la vie réelle ne doit être prise sur la seule base d'une réponse de NEXO.</p>
+      <p>Cela concerne notamment les domaines médicaux, la prise de médicaments, les activités présentant des risques physiques, les documents professionnels ou d'entreprise et toute autre situation pouvant avoir des conséquences réelles.</p>
+      <p>Il appartient à chaque utilisateur de vérifier les informations obtenues auprès de sources fiables et adaptées avant toute utilisation.</p>
+      <h3>6. Signalement des anomalies</h3>
+      <p>Malgré les efforts de développement et de maintenance, certains dysfonctionnements ou bugs peuvent survenir lors de l'utilisation de NEXO.</p>
+      <p>Les utilisateurs sont invités à signaler les problèmes rencontrés à l'aide du bouton « Signaler un bug », accessible depuis les paramètres de l'application.</p>
+      <p>Ces signalements permettent d'identifier les anomalies et de contribuer à l'amélioration du service.</p>
+      <h3>7. Développement et maintenance</h3>
+      <p>NEXO est actuellement développé et maintenu par une équipe de deux personnes.</p>
+      <p>En conséquence, le rythme de développement peut varier. Les mises à jour peuvent être modestes, espacées dans le temps ou, dans certains cas, ne pas produire les résultats attendus.</p>
+      <p>L'équipe fait son possible pour maintenir, corriger et améliorer le service, dans la limite de ses moyens et de ses capacités.</p>
+      <h3>8. Transparence sur le développement</h3>
+      <p>NEXO est un projet indépendant dont le développement repose notamment sur des outils d'assistance à la programmation par intelligence artificielle.</p>
+      <p>Une partie importante de l'application a été réalisée à l'aide d'Opus 5.5, avec un niveau d'effort élevé (environ 75 %).</p>
+      <hr>
+      <p class="pp-foot">NEXO AGI — France</p>
+      <p class="pp-foot">Document relatif à la confidentialité, au fonctionnement et aux conditions générales d'utilisation du service</p>
+    </article></div>
   </section>
 
   <!-- VISIONNEUSE DE FICHIER -->
@@ -1100,14 +1230,15 @@ Et ce qui a commencé en mars 2026 sous le nom de Neo.3 n'a peut-être encore mo
 En quelques mois, NEXO sera passé du local aux API, puis de nouveau au local. Mais cette fois, sans limite.
 
 NEXO AGI — Une histoire en cours d'écriture.</div></div></div>
-  <div class="sheet" id="sheet-anim" role="dialog" aria-label="Animation"><div class="sheet-grip"></div><div class="sheet-head"><button class="sheet-close" type="button" aria-label="Fermer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button><h3>Animation</h3></div><div class="sheet-body"><div class="anim-list" role="radiogroup">
-<button class="anim-opt" type="button" role="radio" aria-checked="false" data-anim="none"><span class="anim-tx"><b>Sans animation</b></span><span class="switch anim-sw" aria-hidden="true"></span></button>
-<button class="anim-opt" type="button" role="radio" aria-checked="false" data-anim="small"><span class="anim-tx"><b>Petite animation</b></span><span class="switch anim-sw" aria-hidden="true"></span></button>
-<button class="anim-opt" type="button" role="radio" aria-checked="false" data-anim="full"><span class="anim-tx"><b>Site animé</b></span><span class="switch anim-sw" aria-hidden="true"></span></button></div></div></div>
   <div class="sheet" id="sheet-memoire" role="dialog" aria-label="Mémoire"><div class="sheet-grip"></div><div class="sheet-head"><button class="sheet-close" type="button" aria-label="Fermer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button><h3>Mémoire</h3></div><div class="sheet-body"><div class="grp">
 <div class="switch-row flat"><b>Mémoire de discussion</b><button class="switch" id="memory-switch" type="button" role="switch" aria-checked="true" aria-label="Mémoire de discussion"></button></div>
 <div class="switch-row flat"><b>Mémoire inter-discussion</b><button class="switch" id="memory-cross-switch" type="button" role="switch" aria-checked="false" aria-label="Mémoire inter-discussion"></button></div>
-</div><p class="sheet-foot">Les mémoires inter-discussion permettent à NEXO de se souvenir de détails entre deux discussions.</p></div></div>
+</div><p class="sheet-foot">Les mémoires inter-discussion permettent à NEXO de se souvenir de détails entre deux discussions.</p>
+<div class="grp mem-perso"><button class="opt" type="button" data-sheet="perso"><span class="opt-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="9" cy="10.6" r="2.2"/><path d="M5.8 15.8a3.4 3.4 0 0 1 6.4 0"/><path d="M14.6 10h3.8M14.6 13.6h2.8"/></svg></span><span class="opt-tx"><b>Informations personnelles</b></span><span class="opt-val" id="val-perso">Aucune</span><svg class="opt-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button></div></div></div>
+  <div class="sheet" id="sheet-ephemere" role="dialog" aria-label="Chat éphémère"><div class="sheet-grip"></div><div class="sheet-head"><button class="sheet-close" type="button" aria-label="Fermer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button><h3>Chat éphémère</h3></div><div class="sheet-body"><div class="sh-hero"><span class="sh-hero-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7.4 5.1A8 8 0 0 1 11.2 4"/><path d="M14.4 4.4a8 8 0 0 1 4.3 3.6"/><path d="M19.9 11.2a8 8 0 0 1-1.2 4.9"/><path d="M16.4 18.7a8 8 0 0 1-6.6 1.2L4.5 21l1.3-4.3A8 8 0 0 1 4.1 13"/><path d="M4.4 9.4a8 8 0 0 1 .9-1.8"/></svg></span><p>Démarre une conversation qui ne sera enregistrée ni dans l'historique des chats ni dans la mémoire. Dès que tu le quittes (autre discussion ou nouveau chat), il est supprimé automatiquement.</p></div><button class="primary-btn full" id="eph-start" type="button">Lancer un chat éphémère</button></div></div>
+  <div class="sheet" id="sheet-verrou" role="dialog" aria-label="Chats verrouillés"><div class="sheet-grip"></div><div class="sheet-head"><button class="sheet-close" type="button" aria-label="Fermer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button><h3>Chats verrouillés</h3></div><div class="sheet-body"><div class="sh-hero"><span class="sh-hero-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4.8" y="10.2" width="14.4" height="10.3" rx="2.8"/><path d="M8.2 10.2V7.8a3.8 3.8 0 0 1 7.6 0v2.4"/><path d="M12 14.2v2.4"/></svg></span><p>Crée un chat protégé par un code à 4 chiffres. Le code sera demandé à chaque fois que tu voudras l'ouvrir.</p></div><button class="primary-btn full" id="lock-start" type="button">Créer un chat verrouillé</button><p class="sheet-foot center" id="lock-count"></p></div></div>
+  <div class="sheet" id="sheet-donnees" role="dialog" aria-label="Mes données"><div class="sheet-grip"></div><div class="sheet-head"><button class="sheet-close" type="button" aria-label="Fermer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button><h3>Mes données</h3></div><div class="sheet-body"><div class="sh-hero"><span class="sh-hero-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="7.6" r="3.6"/><path d="M3.6 20.2a6.6 6.6 0 0 1 8.6-6.1"/><rect x="14.2" y="15.4" width="6.8" height="5.4" rx="1.4"/><path d="M15.9 15.4v-1.3a1.7 1.7 0 0 1 3.4 0v1.3"/></svg></span><p>Télécharge une copie de tes discussions ou efface tout ce que NEXO garde sur cet appareil.</p></div><div class="grp"><button class="opt" type="button" id="data-export"><span class="opt-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.8v11"/><path d="M7.6 10.6L12 15l4.4-4.4"/><path d="M4.5 15.5v1.8a2.7 2.7 0 0 0 2.7 2.7h9.6a2.7 2.7 0 0 0 2.7-2.7v-1.8"/></svg></span><span class="opt-tx"><b>Exporter tous les chats</b><small>Télécharge toutes tes discussions.</small></span><svg class="opt-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button><button class="opt danger" type="button" id="data-clean"><span class="opt-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 6.5h15"/><path d="M9.5 6.5V5a1.5 1.5 0 0 1 1.5-1.5h2A1.5 1.5 0 0 1 14.5 5v1.5"/><path d="M6.5 6.5l.8 12a2 2 0 0 0 2 1.9h5.4a2 2 0 0 0 2-1.9l.8-12"/><path d="M10.2 10.5v6M13.8 10.5v6"/></svg></span><span class="opt-tx"><b>Nettoyer mon compte</b><small>Supprime tous les chats, les images et l'historique.</small></span><svg class="opt-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button></div><p class="sheet-foot">Les chats verrouillés ne sont pas exportés.</p></div></div>
+  <div class="sheet" id="sheet-perso" role="dialog" aria-label="Informations personnelles"><div class="sheet-grip"></div><div class="sheet-head"><button class="sheet-close" type="button" aria-label="Fermer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button><h3>Informations personnelles</h3></div><div class="sheet-body"><p class="sheet-p">Ce que NEXO doit savoir sur toi. Ces informations sont ajoutées à ses instructions pour personnaliser ses réponses.</p><textarea id="perso-text" maxlength="300" placeholder="Ex. : Je m'appelle Lubin, j'aime les IA."></textarea><div class="report-meta"><span id="perso-status"></span><span id="perso-count">0 / 300</span></div><button class="primary-btn full" id="perso-save" type="button">Enregistrer</button></div></div>
   <div class="sheet" id="sheet-compte" role="dialog" aria-label="Compte"><div class="sheet-grip"></div><div class="sheet-head"><button class="sheet-close" type="button" aria-label="Fermer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button><h3>Compte</h3></div><div class="sheet-body">
       <div class="prof">
         <button class="avatar" id="avatar-btn" type="button" aria-label="Changer la photo de profil"><span id="avatar-letter" data-logo></span><img id="avatar-img" alt="" hidden><span class="avatar-edit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4z"/></svg></span></button>
@@ -1139,6 +1270,7 @@ NEXO AGI — Une histoire en cours d'écriture.</div></div></div>
     <section class="au-pane on" data-step="0">
       <h1>Bienvenue sur <em>NEXO</em></h1>
       <button class="primary-btn full" id="au-start" type="button">Créer un compte</button>
+      <p class="au-legal">En créant un compte, tu acceptes la <button type="button" class="pp-link" data-privacy>Politique de confidentialité</button></p>
     </section>
     <form class="au-pane" data-step="1" novalidate>
       <h2>Choisis un <em>mot de passe</em></h2>
@@ -1171,6 +1303,14 @@ NEXO AGI — Une histoire en cours d'écriture.</div></div></div>
 <div class="dlg" id="confirm-overlay" aria-hidden="true"><div class="dlg-box" role="alertdialog" aria-modal="true" aria-labelledby="confirm-title">
   <h3 id="confirm-title"></h3><p id="confirm-text"></p>
   <div class="dlg-actions"><button id="confirm-cancel" class="ghost-btn" type="button">Annuler</button><button id="confirm-ok" class="primary-btn" type="button">Supprimer</button></div>
+</div></div>
+
+<div class="dlg" id="pin-dlg" aria-hidden="true"><div class="dlg-box pin-box" role="dialog" aria-modal="true" aria-labelledby="pin-title">
+  <div class="dlg-logo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4.8" y="10.2" width="14.4" height="10.3" rx="2.8"/><path d="M8.2 10.2V7.8a3.8 3.8 0 0 1 7.6 0v2.4"/><path d="M12 14.2v2.4"/></svg></div>
+  <h3 id="pin-title">Code</h3><p id="pin-text"></p>
+  <div class="pin-dots" id="pin-dots"><i></i><i></i><i></i><i></i></div>
+  <p class="pin-err" id="pin-err"></p>
+  <div class="pin-pad" id="pin-pad"><button type="button" data-k="1">1</button><button type="button" data-k="2">2</button><button type="button" data-k="3">3</button><button type="button" data-k="4">4</button><button type="button" data-k="5">5</button><button type="button" data-k="6">6</button><button type="button" data-k="7">7</button><button type="button" data-k="8">8</button><button type="button" data-k="9">9</button><button type="button" class="pk-fn" data-k="x">Annuler</button><button type="button" data-k="0">0</button><button type="button" class="pk-fn" data-k="b" aria-label="Effacer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5h10a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9l-6-7z"/><path d="M12.5 9.5l5 5M17.5 9.5l-5 5"/></svg></button></div>
 </div></div>
 
 <div class="dlg" id="annonce" aria-hidden="true"><div class="dlg-box" id="annonce-card" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="annonce-title">
@@ -1214,7 +1354,8 @@ NEXO AGI — Une histoire en cours d'écriture.</div></div></div>
 </div></div>
 <div class="dlg" id="nx-warn" role="alertdialog"><div class="dlg-box"><div class="dlg-logo" data-logo></div><h3>Avertissement</h3><div id="nx-warn-t"></div><button id="nx-warn-ok" class="primary-btn full" type="button">J'ai compris</button></div></div>
 <script>
-try{var __a=localStorage.getItem('nexo_anim');document.documentElement.dataset.anim=(__a==='none'||__a==='small'||__a==='full')?__a:'full';}catch(e){document.documentElement.dataset.anim='full';}
+document.documentElement.dataset.anim='full';   /* animations toujours au maximum (le réglage a été retiré) */
+try{localStorage.removeItem('nexo_anim');}catch(e){}
 /* Si le navigateur bloque le stockage (navigation privée stricte), on bascule sur une mémoire temporaire. */
 (function(){
   try { var k = '__nexo_t'; localStorage.setItem(k, '1'); localStorage.removeItem(k); }
@@ -1396,7 +1537,7 @@ window.NXMascot = (function(){
   var W = 0, H = 0, st = null, running = false, raf = 0, last = 0, T = 0;
   var cfg = { active:false, home:true, anchor:null, greet:null, calm:false, model:'zephyr', user:'', typing:false };
   var M = { x:0, y:0, s:2, sx:1, sy:1, rot:0, flip:false, place:null, anchored:false, visible:false,
-    ball:false, ballR:7, ang:0, prop:null, tool:null, toolL:null, loaded:false, drool:0, brushCol:null };
+    ball:false, ballR:7, ang:0, prop:null, tool:null, toolL:null, loaded:false, drool:0, brushCol:null, hurt:0 };
   var pose;
   function resetPose(){ pose = { eyes:'open', mouth:null, lookX:0, lookY:0, armL:'down', armR:'down', liftL:0, liftR:0, sit:false, lean:0, dy:0 }; }
   resetPose();
@@ -1555,6 +1696,7 @@ window.NXMascot = (function(){
     drawEyes(px);   // pas de bouche : la mascotte s'exprime seulement avec ses yeux
     if (cfg.model === 'elisa') drawElisaLook(px, rect);
     drawTools(px, rect);
+    if (M.hurt > 0) drawHurt(function(c, r, w, h){ cell(c + rowShift(Math.floor(r)), r + b, w, h); });
     drawProp(px, rect, abs);
     if (M.drool > 0) { ctx.fillStyle = C.drool; rect(12, 12, 1, Math.ceil(M.drool)); }
     ctx.restore();
@@ -1848,6 +1990,7 @@ window.NXMascot = (function(){
     drawPaints(); drawTag(); drawHole();
     drawEasel(); drawBucket(); drawLogo(); drawBug(); drawPlane();
     if (M.visible) { if (M.ball) drawBall(); else drawMascot(); }
+    drawFight();
     drawBigNs();
     drawSplat();
     drawParts();
@@ -1891,6 +2034,8 @@ window.NXMascot = (function(){
     }
     if (plane && plane.free) { plane.x += plane.vx * dt; plane.y += plane.vy * dt; if (plane.x < -60 || plane.x > W + 60) plane = null; }
     if (flashA > 0) flashA -= dt * 2.2;
+    if (fight) updateFight(dt);
+    else if (M.hurt > 0) M.hurt = Math.max(0, M.hurt - dt / 40);   // les blessures s'effacent en 40 s
     if (bubbleTimer > 0) { bubbleTimer -= dt; if (bubbleTimer <= 0) hush(); else placeBubble(); }
   }
   function update(dt){
@@ -1926,7 +2071,7 @@ window.NXMascot = (function(){
     if (logo && !logo.falling && logo.landed === undefined) { logo.falling = true; logo.vy = 0; }
     bigNs.forEach(function(o){ o.fade = o.fade || .5; });
     if (plane) plane.free = true, plane.vx = plane.vx || 120, plane.vy = -20;
-    propShake = 0; baguetteBroken = false; yoyo.len = 0;
+    propShake = 0; baguetteBroken = false; yoyo.len = 0; fight = null;
     if (fast) { hole = null; paints = []; tag = null; splat = null; easel = null; bucket = null; bugObj = null; logo = null; bigNs = []; plane = null; flashA = 0; }
   }
   function safeReset(){
@@ -1952,7 +2097,7 @@ window.NXMascot = (function(){
   // Pendant une pause : reste tranquille à sa place (il cligne juste des yeux)
   function* calm(){ kind = 'idle'; M.anchored = true; M.visible = true; while (isPaused()) yield; }
   // En train de bouger ou avec des objets posés sur l'écran ?
-  function busy(){ return !M.anchored || !!(hole || paints.length || tag || easel || bucket || bugObj || splat || logo || bigNs.length || plane) || letterHopUntil > Date.now(); }
+  function busy(){ return !M.anchored || !!(hole || paints.length || tag || easel || bucket || bugObj || splat || logo || bigNs.length || plane || fight) || letterHopUntil > Date.now(); }
 
   // =====================================================================
   // MOUVEMENTS DE BASE (générateurs : 1 étape = 1 image)
@@ -2829,6 +2974,346 @@ window.NXMascot = (function(){
     M.tool = null; baguetteBroken = false; pose.armL = pose.armR = 'down';
     pose.eyes = 'open';
   }
+  // =====================================================================
+  // BAGARRE À L'ÉPÉE (tous les modèles)
+  //   Neo file à gauche, puis Neo et Clawd (la mascotte de Claude Code)
+  //   arrivent chacun d'un côté, dégainent et croisent le fer.
+  //   Deux bugs débarquent : 2 contre 2 ! Tout le monde disparaît dans un
+  //   nuage de bagarre façon BD (bras, épées, POW ! BAM !), les bugs
+  //   s'envolent, et Neo et Clawd ressortent couverts de hachures.
+  // =====================================================================
+  var fight = null, fightFirst = true;
+  var FC = { clawd:'#d97757', bugBody:'#6b3fa0', bugDark:'#4a2a73', bugEye:'#ffd23f',
+    blade:'#e8eef2', hilt:'#7a4e2d', guard:'#c9a14a', cloud:'#f3ead8', cloudDark:'#e2d6bf', bandage:'#ecd3a8', burst:'#f2c14e' };
+  var CLAWD_G = ["..############..", "..############..", "..############..", "..############..",
+                 "################", "################", "..############..", "..############.."];
+  var BUG_G = ["..#......#..", "...#....#...", "..########..", ".##########.", ".##########.", "############", ".##########."];
+  var BANGS = ['POW !', 'BAM !', 'PAF !', 'CLANG !', 'BONK !', 'ZBAF !', 'AÏE !', 'SBLAM !', 'TCHAK !', 'VLAN !'];
+
+  function blk(x, y, w, h, col){ if (col) ctx.fillStyle = col; ctx.fillRect(x, y, w, h); }
+  // trait épais fait de petits carrés (bras, lames)
+  function thick(x0, y0, x1, y1, w, col){
+    var d = Math.hypot(x1 - x0, y1 - y0), n = Math.max(1, Math.ceil(d / .5));
+    ctx.fillStyle = col;
+    for (var i = 0; i <= n; i++) { var t = i / n; ctx.fillRect(x0 + (x1 - x0) * t - w / 2, y0 + (y1 - y0) * t - w / 2, w, w); }
+  }
+  function drawSword(x, y, ang, len){
+    var cx = Math.cos(ang), sy = Math.sin(ang), px = -sy, py = cx;
+    thick(x + cx * 1.5, y + sy * 1.5, x + cx * len, y + sy * len, 2.2, C.ink);             // contour de la lame
+    thick(x + cx * 2, y + sy * 2, x + cx * (len - .8), y + sy * (len - .8), 1, FC.blade);   // lame
+    thick(x - cx * 3, y - sy * 3, x, y, 1.2, FC.hilt);                                      // poignée
+    thick(x + cx * 1.2 - px * 3, y + sy * 1.2 - py * 3, x + cx * 1.2 + px * 3, y + sy * 1.2 + py * 3, 1.2, FC.guard);   // garde
+  }
+  function bang(txt, x, y, size, rot, life){
+    if (!fight) return;
+    size = size || 8;
+    fight.texts.push({ txt:txt, x:clamp(x, size * 3, W - size * 3), y:Math.max(size * 1.5 + 4, y), size:size, rot:rot == null ? rnd(-.3, .3) : rot, age:0, life:life || .7 });
+  }
+  function drawBang(b){
+    var k = b.age / b.life, s = b.age < .1 ? lerp(.3, 1.25, b.age / .1) : b.age < .18 ? lerp(1.25, 1, (b.age - .1) / .08) : 1;
+    ctx.save(); snap = false;
+    ctx.setTransform(Q, 0, 0, Q, 0, 0);
+    ctx.globalAlpha = k > .8 ? (1 - k) / .2 : 1;
+    ctx.translate(b.x, b.y); ctx.rotate(b.rot); ctx.scale(s, s);
+    ctx.font = '900 ' + b.size + 'px Impact, "Arial Black", system-ui, sans-serif';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    var w = ctx.measureText(b.txt).width, rx = w / 2 + b.size * .7, ry = b.size * 1.05, n = 14;
+    ctx.beginPath();
+    for (var i = 0; i < n * 2; i++) { var a = i / (n * 2) * Math.PI * 2, m = i % 2 ? .72 : 1.08; ctx.lineTo(Math.cos(a) * rx * m, Math.sin(a) * ry * m); }
+    ctx.closePath();
+    ctx.fillStyle = FC.burst; ctx.fill();
+    ctx.lineWidth = .9; ctx.strokeStyle = C.ink; ctx.stroke();
+    ctx.lineJoin = 'round'; ctx.lineWidth = 1.6; ctx.strokeText(b.txt, 0, .5);
+    ctx.fillStyle = '#fffdf8'; ctx.fillText(b.txt, 0, .5);
+    ctx.restore(); snap = true;
+  }
+
+  // Clawd et les bugs : petits personnages pixel (x = milieu, y = pieds)
+  function drawActor(a){
+    if (!a || a.hide) return;
+    var clawd = a.type === 'clawd', g = clawd ? CLAWD_G : BUG_G, gw = g[0].length, gh = g.length, legH = 2, tot = gh + legH;
+    var k = a.k, dir = a.flip ? -1 : 1, by = a.dy || 0, rot = a.rot || 0, ox = a.x, oy = a.y;
+    var body = clawd ? FC.clawd : FC.bugBody;
+    function put(c, r, col, w, h){
+      w = w || 1; h = h || 1;
+      var lx = (dir > 0 ? (c - gw / 2) : (gw / 2 - c - w)) * k, ly = (r - tot) * k;
+      ctx.fillStyle = col;
+      if (!rot) ctx.fillRect(ox + lx, oy + ly, w * k, h * k);
+      else ctx.fillRect(lx - .12, ly + tot * k / 2 - .12, w * k + .24, h * k + .24);   // léger chevauchement : pas de fins traits entre les cases quand il penche
+    }
+    function pt(c, r){ return { x:ox + (dir > 0 ? (c - gw / 2) : (gw / 2 - c)) * k, y:oy + (r + by - tot) * k }; }
+    if (rot) { ctx.save(); snap = false; ctx.setTransform(Q, 0, 0, Q, 0, 0); ctx.translate(ox, oy - tot * k / 2); ctx.rotate(rot); }
+    // pattes (posées au sol, une sur deux se lève en marchant)
+    (clawd ? [3, 5, 10, 12] : [2, 4, 7, 9]).forEach(function(c, i){
+      var lift = a.walk && (i % 2) === a.ph ? 1 : 0;
+      put(c, gh + by, clawd ? FC.clawd : FC.bugDark, 1, legH - by - lift);
+    });
+    for (var r = 0; r < gh; r++) for (var c = 0; c < gw; c++) if (g[r][c] === '#') put(c, r + by, body);
+    // yeux
+    var e = a.eyes, I = C.ink;
+    if (clawd) {
+      if (e === 'squint') { put(4, 3 + by, I, 2, 1); put(10, 3 + by, I, 2, 1); put(4, 2 + by, I); put(11, 2 + by, I); }
+      else if (e === 'happy') { [[3,3],[4,2],[5,3],[10,3],[11,2],[12,3]].forEach(function(q){ put(q[0], q[1] + by, I); }); }
+      else if (e === 'wide') { put(4, 1 + by, I, 1, 3); put(11, 1 + by, I, 1, 3); }
+      else if (e === 'half') { put(4, 3 + by, I); put(11, 3 + by, I); }
+      else if (e === 'hurt') { [[3,1],[5,1],[4,2],[3,3],[5,3]].forEach(function(q){ put(q[0], q[1] + by, I); }); put(10, 3 + by, I, 2, 1); }
+      else { put(4, 2 + by, I, 1, 2); put(11, 2 + by, I, 1, 2); }
+    } else {
+      put(3, 3 + by, FC.bugEye, 2, 2); put(7, 3 + by, FC.bugEye, 2, 2);
+      if (e === 'ko') { put(3, 3 + by, I); put(4, 4 + by, I); put(8, 3 + by, I); put(7, 4 + by, I); }
+      else { put(4, 3 + by, I); put(7, 3 + by, I); put(dir > 0 ? 4 : 3, 4 + by, I, .5, 1); put(dir > 0 ? 8.5 : 7, 4 + by, I, .5, 1); }
+    }
+    // blessures : hachures façon BD + pansement
+    if (a.hurt > 0) {
+      ctx.globalAlpha = Math.min(1, a.hurt * 2.5);
+      [[1.5,4.2],[9.5,5],[5,0.4],[12,6]].forEach(function(s){
+        for (var j = 0; j < 3; j++) for (var i = 0; i < 4; i++) put(s[0] + j * 1.1 + (3 - i) * .4, s[1] + i * .4 + by, I, .4, .4);
+      });
+      put(11, -.6 + by, FC.bandage, 4, 1.3); put(12.4, -1.6 + by, FC.bandage, 1.3, 3.3);
+      put(12.4, -.3 + by, C.lidEdge, .4, .4); put(13.2, .2 + by, C.lidEdge, .4, .4);
+      ctx.globalAlpha = 1;
+    }
+    if (rot) { ctx.restore(); snap = true; return; }
+    if (a.sword) { var h = clawd ? pt(16, 5) : pt(12, 5.5); drawSword(h.x, h.y, dir > 0 ? a.ang : Math.PI - a.ang, a.len); }
+  }
+  // Hachures + pansement sur Neo (dessinés avec lui, donc ils suivent ses rotations)
+  function drawHurt(hc){
+    var a = Math.min(1, M.hurt * 2.5); if (a <= 0) return;
+    ctx.globalAlpha = a; ctx.fillStyle = C.cream;
+    [[5,10],[16,11.5],[7,3],[16,2],[13,13],[19,9.5]].forEach(function(s){
+      for (var j = 0; j < 3; j++) for (var i = 0; i < 4; i++) hc(s[0] + j * 1.2 + (3 - i) * .5, s[1] + i * .5, .5, .5);
+    });
+    ctx.fillStyle = FC.bandage; hc(5.3, 2.4, 5.4, 1.6); hc(7.2, .4, 1.6, 5.4);
+    ctx.fillStyle = C.lidEdge; hc(6.2, 3, .5, .5); hc(9.3, 3, .5, .5); hc(7.8, 1.2, .5, .5); hc(7.8, 4.4, .5, .5);
+    ctx.globalAlpha = 1;
+  }
+  function makeCloud(x, y, R){
+    var cl = { x:x, y:y, R:R, alpha:1, active:true, limbs:[], next:0, tn:.15, sn:0, puffs:[{ dx:0, dy:0, r:R * .62 }] };
+    for (var i = 0; i < 9; i++) { var a = i / 9 * Math.PI * 2 + rnd(-.2, .2); cl.puffs.push({ dx:Math.cos(a) * R * .58, dy:Math.sin(a) * R * .38, r:R * rnd(.34, .45) }); }
+    return cl;
+  }
+  function addLimb(cl){
+    var owner = pick(['neo', 'clawd', 'bug', 'neo', 'clawd', 'bug']);
+    var kind = owner === 'bug' ? pick(['dagger', 'fist', 'foot']) : pick(['sword', 'sword', 'fist', 'foot']);
+    var ang = rnd(0, Math.PI * 2); if (Math.sin(ang) > .45) ang = -ang;   // pas dans le sol
+    cl.limbs.push({ owner:owner, kind:kind, ang:ang, age:0, life:rnd(.22, .4), len:kind === 'foot' ? 8 : 11 });
+  }
+  function drawCloud(cl){
+    var a = clamp(cl.alpha, 0, 1), jit = cl.active ? 1 : .3, ox = cl.x + Math.sin(T * 47) * 1.2 * jit, oy = cl.y + Math.cos(T * 39) * .9 * jit;
+    ctx.globalAlpha = a;
+    // bras, pieds et épées qui sortent du nuage (dessinés derrière les bulles)
+    cl.limbs.forEach(function(l){
+      var ext = Math.sin(Math.PI * Math.min(1, l.age / l.life)), cx = Math.cos(l.ang), sy = Math.sin(l.ang);
+      var b0 = cl.R * .35, b1 = cl.R * .62 + ext * (cl.R * .35 + l.len);
+      var x0 = ox + cx * b0, y0 = oy + sy * b0 * .7, x1 = ox + cx * b1, y1 = oy + sy * b1 * .7;
+      var col = l.owner === 'neo' ? C.ink : l.owner === 'clawd' ? FC.clawd : FC.bugBody;
+      if (l.owner !== 'neo') thick(x0, y0, x1, y1, 4.4, C.ink);
+      thick(x0, y0, x1, y1, 3, col);
+      var wa = Math.atan2(y1 - y0, x1 - x0);
+      if (l.kind === 'sword' || l.kind === 'dagger') drawSword(x1, y1, wa, l.kind === 'sword' ? 17 : 10);
+      else { var r = l.kind === 'foot' ? 3.2 : 2.6; drawBlob(x1, y1, r + 1, C.ink); drawBlob(x1, y1, r, col); }
+    });
+    cl.puffs.forEach(function(p, i){ drawBlob(ox + p.dx + Math.sin(T * 23 + i * 1.7) * 1.4 * jit, oy + p.dy + Math.cos(T * 19 + i) * 1.1 * jit, p.r * (1 + .07 * Math.sin(T * 17 + i)) + 1.3, C.ink); });
+    cl.puffs.forEach(function(p, i){ drawBlob(ox + p.dx + Math.sin(T * 23 + i * 1.7) * 1.4 * jit, oy + p.dy + Math.cos(T * 19 + i) * 1.1 * jit, p.r * (1 + .07 * Math.sin(T * 17 + i)), i % 3 ? FC.cloud : FC.cloudDark); });
+    // petits traits de vitesse et tourbillons dans le nuage
+    if (cl.active) {
+      ctx.fillStyle = C.lidEdge;
+      for (var i = 0; i < 7; i++) {
+        var s = Math.floor(T * 12) + i * 13, ax = ox + Math.sin(s * 1.7) * cl.R * .6, ay = oy + Math.cos(s * 2.3) * cl.R * .35, L = 3 + (s % 4);
+        for (var q = 0; q < L; q++) ctx.fillRect(ax + q, ay - (i % 2 ? q * .5 : 0), 1, 1);
+      }
+    }
+    ctx.globalAlpha = 1;
+  }
+  function drawFight(){
+    if (!fight) return;
+    fight.bugs.forEach(drawActor);
+    drawActor(fight.clawd);
+    if (fight.neoSword && M.visible && !M.ball) {
+      var h = HAND_R[pose.armR] || HAND_R.out, hp = mpos(h[0], h[1]);
+      drawSword(hp.x, hp.y, M.flip ? Math.PI - fight.neoAng : fight.neoAng, fight.neoLen);
+    }
+    if (fight.cloud) drawCloud(fight.cloud);
+    fight.texts.forEach(drawBang);
+  }
+  function updateFight(dt){
+    var f = fight;
+    f.texts.forEach(function(t){ t.age += dt; });
+    f.texts = f.texts.filter(function(t){ return t.age < t.life; });
+    var cl = f.cloud;
+    if (cl) {
+      cl.limbs.forEach(function(l){ l.age += dt; });
+      cl.limbs = cl.limbs.filter(function(l){ return l.age < l.life; });
+      if (cl.active) {
+        cl.next -= dt; if (cl.next <= 0) { cl.next = rnd(.08, .2); addLimb(cl); }
+        cl.tn -= dt; if (cl.tn <= 0) { cl.tn = rnd(.3, .5); bang(pick(BANGS), cl.x + rnd(-cl.R, cl.R), cl.y + rnd(-cl.R * .9, cl.R * .2) - 6, rnd(6.5, 9.5), null, .55); }
+        cl.sn -= dt; if (cl.sn <= 0) { cl.sn = rnd(.1, .25); var a = rnd(-Math.PI, 0);
+          spawn({ t:'g', g:'star', x:cl.x + Math.cos(a) * cl.R * .7, y:cl.y + Math.sin(a) * cl.R * .5, vx:Math.cos(a) * 60, vy:Math.sin(a) * 50 - 20, life:.7, age:0, col:pick([C.star, C.bang, C.ink]), k:1 }); }
+      }
+    }
+    [f.clawd].concat(f.bugs).forEach(function(a){
+      if (!a || !a.fly || a.hide) return;
+      a.vy += 420 * dt; a.x += a.vx * dt; a.y += a.vy * dt; a.rot += a.vr * dt;
+      if (a.y > H + 80 || a.x < -90 || a.x > W + 90) a.hide = true;
+    });
+  }
+  function sparks(x, y, n){
+    for (var i = 0; i < n; i++) spawn({ t:'sq', x:x, y:y, vx:rnd(-70, 70), vy:rnd(-80, 10), g:220, life:rnd(.3, .6), age:0, size:1 + (Math.random() < .5 ? 1 : 0), col:pick([C.star, '#ffffff', C.tip2, C.tip1]) });
+  }
+  function neoStep(ph, keepArms){
+    pose.liftL = ph ? 2 : 0; pose.liftR = ph ? 0 : 2; pose.dy = ph ? 0 : -1;
+    if (!keepArms) { pose.armL = ph ? 'down' : 'hold'; pose.armR = ph ? 'hold' : 'down'; }
+  }
+  function neoStop(){ pose.liftL = pose.liftR = 0; pose.dy = 0; }
+  function bangAbove(x, y){ spawn({ t:'g', g:'!', x:x - 1, y:y - 6, vx:0, vy:-8, life:.8, age:0, col:C.bang, k:2 }); }
+
+  function* swordFight(){
+    if (!stillHome() || W < 150) return;
+    putAwayEasel(); hush(); M.prop = null; M.tool = null; M.toolL = null; pose.sit = false; M.rot = 0;
+    var gy = function(){ return homeSpot().y; }, cx = function(){ return clamp(homeSpot().x, 72, W - 72); };
+    fight = { clawd:null, bugs:[], cloud:null, texts:[], neoSword:false, neoAng:-1.3, neoLen:22 };
+    var F = fight;
+    M.anchored = false; M.hurt = 0;
+
+    // 1) Neo entend quelque chose… et file en douce par la gauche
+    pose.eyes = 'wide'; pose.lookX = 1; var o = mpos(13.5, -3); bangAbove(o.x, o.y);
+    yield* wait(.8);
+    pose.eyes = 'squint'; M.flip = true;
+    yield* walkTo(function(){ return -34; }, 120, { getY:gy });
+    if (fight !== F) return;
+    yield* wait(.6);
+
+    // 2) Neo arrive par la gauche, Clawd par la droite
+    var clawd = F.clawd = { type:'clawd', x:W + 34, y:gy(), k:2.2, flip:true, eyes:'squint', walk:true, ph:0, dy:0, ang:-1.3, sword:false, len:22, hurt:0, rot:0 };
+    M.flip = false; M.x = -34; M.y = gy(); pose.eyes = 'squint';
+    var nx0 = M.x, cx0 = clawd.x;
+    yield* wait(1.8, function(k, t){
+      var ph = Math.floor(t * 8) % 2;
+      M.x = lerp(nx0, cx() - 36, ease(k)); M.y = gy(); neoStep(ph);
+      clawd.x = lerp(cx0, cx() + 36, ease(k)); clawd.y = gy(); clawd.ph = ph; clawd.dy = ph ? 0 : -1;
+    });
+    neoStop(); pose.armL = pose.armR = 'down'; clawd.walk = false; clawd.dy = 0;
+    yield* wait(.5);
+    say('En garde !', 1.3);
+    yield* wait(.6);
+
+    // 3) Ils dégainent
+    pose.armR = 'out'; pose.armL = 'up'; F.neoSword = true; clawd.sword = true;
+    bang('SHING !', cx(), gy() - 54, 7, 0, .8);
+    var hn = mpos(HAND_R.out[0], HAND_R.out[1]); sparks(hn.x + 6, hn.y - 18, 6); sparks(clawd.x - 24, hn.y - 18, 6);
+    yield* wait(.8);
+
+    // 4) Duel : trois coups d'épée
+    var words = ['CLANG !', 'TCHAK !', 'CLING !'];
+    for (var i = 0; i < 3; i++) {
+      var nb = M.x, cb = clawd.x;
+      yield* wait(.24, function(k){ F.neoAng = clawd.ang = lerp(-.7, -1.7, ease(k)); M.x = nb - 3 * k; clawd.x = cb + 3 * k; });
+      yield* wait(.12, function(k){ F.neoAng = clawd.ang = lerp(-1.7, -.3, k); M.x = nb - 3 + 9 * k; clawd.x = cb + 3 - 9 * k; pose.liftR = 2; });
+      var mx = (M.x + clawd.x) / 2, my = gy() - 26;
+      sparks(mx, my, 16); bang(words[i], mx + (i - 1) * 6, my - 16, 8, null, .6);
+      yield* wait(.32, function(k){ M.x = nb + 6 - 6 * ease(k); clawd.x = cb - 6 + 6 * ease(k); pose.liftR = 0; F.neoAng = clawd.ang = lerp(-.3, -.8, k); });
+    }
+    pose.eyes = 'half'; clawd.eyes = 'half'; sweat();
+    yield* wait(.7);
+
+    // 5) Deux bugs débarquent : 2 contre 2 !
+    var b1 = { type:'bug', x:-30, y:gy(), k:2, flip:false, eyes:'open', walk:true, ph:0, dy:0, ang:-.9, sword:true, len:13, rot:0 };
+    var b2 = { type:'bug', x:W + 30, y:gy(), k:2, flip:true, eyes:'open', walk:true, ph:1, dy:0, ang:-.9, sword:true, len:13, rot:0 };
+    F.bugs = [b1, b2];
+    var bx1 = Math.max(16, M.x - 44), bx2 = Math.min(W - 16, clawd.x + 44);
+    yield* wait(1.2, function(k, t){
+      var ph = Math.floor(t * 10) % 2;
+      b1.ph = ph; b2.ph = 1 - ph; b1.dy = ph ? 0 : -1; b2.dy = ph ? -1 : 0;
+      b1.x = lerp(-30, bx1, ease(k)); b2.x = lerp(W + 30, bx2, ease(k)); b1.y = b2.y = gy();
+    });
+    b1.walk = b2.walk = false; b1.dy = b2.dy = 0;
+    o = mpos(13.5, -3); bangAbove(o.x, o.y); bangAbove(clawd.x, gy() - 30);
+    M.flip = true; clawd.flip = false; pose.eyes = 'wide'; clawd.eyes = 'wide';
+    yield* wait(.6);
+    M.flip = false; clawd.flip = true; pose.eyes = 'open'; clawd.eyes = 'open';      // ils se regardent…
+    say('On fait équipe ?', 1.4);
+    yield* wait(.8);
+    clawd.eyes = 'happy';
+    yield* wait(.5, function(k){ clawd.dy = Math.floor(k * 6) % 2 ? -1 : 0; });          // Clawd fait oui de la tête
+    clawd.dy = 0;
+    M.flip = true; clawd.flip = false; pose.eyes = 'squint'; clawd.eyes = 'squint'; F.neoAng = clawd.ang = -1.2;
+    bang('2 CONTRE 2 !', cx(), gy() - 62, 9, 0, 1.1);
+    yield* wait(1.1);
+
+    // 6) Mêlée générale : tout le monde fonce au milieu… nuage de bagarre !
+    var p0 = [M.x, clawd.x, b1.x, b2.x], c = cx();
+    M.flip = false; clawd.flip = true; b1.walk = b2.walk = true;
+    yield* wait(.35, function(k){
+      M.x = lerp(p0[0], c - 8, k); clawd.x = lerp(p0[1], c + 8, k); b1.x = lerp(p0[2], c - 12, k); b2.x = lerp(p0[3], c + 12, k);
+      var ph = Math.floor(k * 6) % 2; neoStep(ph, true); clawd.ph = b1.ph = b2.ph = ph;
+    });
+    neoStop();
+    F.cloud = makeCloud(c, gy() - 18, 36);
+    puff(c, gy() - 17, 26, C.dust, 70, 10);
+    M.visible = false; clawd.hide = b1.hide = b2.hide = true; F.neoSword = false;
+    bang('BAGARRE !', c, gy() - 62, 9, -.12, .9);
+    yield* wait(4.2, function(){ F.cloud.x = cx(); F.cloud.y = gy() - 18; });
+
+    // 7) Les bugs sont éjectés du nuage
+    b1.hide = false; b1.fly = true; b1.sword = false; b1.eyes = 'ko'; b1.walk = false; b1.x = c - 12; b1.y = gy() - 10; b1.vx = -150; b1.vy = -230; b1.vr = -11;
+    bang('BONK !', c - 22, gy() - 40, 8, -.25, .7);
+    yield* wait(.6);
+    b2.hide = false; b2.fly = true; b2.sword = false; b2.eyes = 'ko'; b2.walk = false; b2.x = c + 12; b2.y = gy() - 10; b2.vx = 160; b2.vy = -250; b2.vr = 12;
+    bang('VLAN !', c + 22, gy() - 40, 8, .25, .7);
+    yield* wait(.7);
+
+    // 8) Le nuage se dissipe : Neo et Clawd ressortent… bien amochés
+    F.cloud.active = false; F.cloud.limbs = [];
+    M.visible = true; M.x = c - 21; M.y = gy(); M.flip = false; M.hurt = 1;
+    pose.eyes = 'half'; pose.armL = 'down'; pose.armR = 'low';
+    F.neoSword = true; F.neoLen = 7; F.neoAng = 1.1;                                  // épée cassée
+    clawd.hide = false; clawd.walk = false; clawd.x = c + 23; clawd.y = gy(); clawd.flip = true; clawd.eyes = 'hurt'; clawd.hurt = 1; clawd.len = 6; clawd.ang = 1.1;
+    puff(c, gy() - 17, 18, C.dust, 60, 14);
+    yield* wait(.8, function(k){ F.cloud.alpha = 1 - k; F.cloud.R = 36 + 14 * k; });
+    F.cloud = null;
+    var st0 = 0;
+    yield* wait(1.6, function(k, t, dt){                                              // étoiles qui tournent au-dessus de leurs têtes
+      st0 -= dt; if (st0 > 0) return; st0 = .18;
+      var a = T * 6, h = mpos(13.5, -2);
+      spawn({ t:'g', g:'star', x:h.x + Math.cos(a) * 12, y:h.y + Math.sin(a) * 3, vx:0, vy:0, life:.35, age:0, col:C.star, k:1 });
+      spawn({ t:'g', g:'star', x:clawd.x + Math.cos(a + 2) * 13, y:gy() - 28 + Math.sin(a + 2) * 3, vx:0, vy:0, life:.35, age:0, col:C.star, k:1 });
+      M.rot = Math.sin(t * 7) * .05; clawd.rot = Math.sin(t * 7 + 1) * .05;
+    });
+    M.rot = 0; clawd.rot = 0;
+    sweat();
+    pose.eyes = 'happy'; clawd.eyes = 'happy';
+    say('On a gagné… aïe.', 1.8);
+    F.neoSword = false; clawd.sword = false;                                          // on range les épées cassées
+    var mb = M.x, cb2 = clawd.x;
+    yield* wait(.25, function(k){ M.x = mb + 3 * k; clawd.x = cb2 - 3 * k; pose.armR = 'out'; });   // check du poing
+    sparks((M.x + clawd.x) / 2, gy() - 14, 8); bang('TCHOK !', (M.x + clawd.x) / 2, gy() - 40, 6.5, 0, .6);
+    yield* wait(.9);
+    pose.armR = 'down';
+
+    // 9) Clawd repart en boitant à droite, Neo rentre chez lui en boitant
+    clawd.flip = false; clawd.eyes = 'hurt';
+    var tt = 0, guard = 0, neoDone = false;
+    while (guard++ < 1500) {
+      var dt = yield; tt += dt;
+      var ph = Math.floor(tt * 4) % 2;
+      if (!clawd.hide) {
+        clawd.x += (ph ? 34 : 10) * dt; clawd.y = gy(); clawd.walk = true; clawd.ph = ph; clawd.dy = ph ? 0 : -1; clawd.rot = ph ? .09 : -.03;
+        if (clawd.x > W + 40) clawd.hide = true;
+      }
+      if (!neoDone) {
+        var d = homeSpot().x - M.x;
+        if (Math.abs(d) > 1.2) { M.x += Math.sign(d) * Math.min(Math.abs(d), (ph ? 28 : 9) * dt); M.flip = d < 0; neoStep(ph); M.rot = (ph ? .08 : -.03) * (M.flip ? -1 : 1); }
+        else { neoDone = true; M.x = homeSpot().x; M.rot = 0; M.flip = false; neoStop(); pose.armL = pose.armR = 'down'; }
+        M.y = gy();
+      }
+      if (clawd.hide && neoDone) break;
+    }
+    M.rot = 0; M.flip = false; neoStop();
+    if (fight === F) fight = null;
+    yield* face('half', null, .6);
+    sweat();
+    pose.eyes = 'open'; M.anchored = true;
+  }
   function* photoShot(){
     M.prop = null; pose.sit = false;
     pose.armL = 'face'; pose.armR = 'face'; pose.eyes = 'wink';          // cadre avec les doigts
@@ -2895,15 +3380,15 @@ window.NXMascot = (function(){
   // VIE DE TOUS LES JOURS
   // =====================================================================
   var POOLS = {
-    zephyr:  { home:[talk, wave, hops, dance, expressions, walkPhrase, barTrip, cigarShort, gust, soapBubbles, yoyoPlay, wheelChase, logoDrop, boomerang],
+    zephyr:  { home:[talk, wave, hops, dance, expressions, walkPhrase, barTrip, cigarShort, gust, soapBubbles, yoyoPlay, wheelChase, logoDrop, boomerang, swordFight],
                perch:[talk, wave, expressions, soapBubbles, yoyoPlay, cigarShort] },
-    oxygene: { home:[coffee, cigarShort, stunt, hammerHole, bugSquash, expressions, walkPhrase, barTrip, hops, laptopBoom, duckDebug, hotKeys, wheelChase, logoDrop, boomerang],
+    oxygene: { home:[coffee, cigarShort, stunt, hammerHole, bugSquash, expressions, walkPhrase, barTrip, hops, laptopBoom, duckDebug, hotKeys, wheelChase, logoDrop, boomerang, swordFight],
                perch:[coffee, expressions, duckDebug, hotKeys] },
-    elisa:   { home:[paintWall, tagWall, oops, expressions, walkPhrase, barTrip, wave, hops, paintLogo, baguetteDuel, photoShot, wheelChase, logoDrop, boomerang],
+    elisa:   { home:[paintWall, tagWall, oops, expressions, walkPhrase, barTrip, wave, hops, paintLogo, baguetteDuel, photoShot, wheelChase, logoDrop, boomerang, swordFight],
                perch:[expressions, wave, photoShot] }
   };
-  var BIG = [stunt, hammerHole, barTrip, tagWall, paintWall, bugSquash, gust, wheelChase, laptopBoom, paintLogo, boomerang, logoDrop];
-  var MOVING = [stunt, hammerHole, barTrip, tagWall, paintWall, bugSquash, walkPhrase, oops, gust, wheelChase, paintLogo, baguetteDuel, boomerang, logoDrop];
+  var BIG = [swordFight, stunt, hammerHole, barTrip, tagWall, paintWall, bugSquash, gust, wheelChase, laptopBoom, paintLogo, boomerang, logoDrop];
+  var MOVING = [swordFight, stunt, hammerHole, barTrip, tagWall, paintWall, bugSquash, walkPhrase, oops, gust, wheelChase, paintLogo, baguetteDuel, boomerang, logoDrop];
   function* base(sec){
     if (cfg.model === 'oxygene') yield* codeFor(sec);
     else if (cfg.model === 'elisa') yield* paintEasel(sec);
@@ -2930,6 +3415,7 @@ window.NXMascot = (function(){
       if (cfg.calm) list = list.filter(function(f){ return BIG.indexOf(f) < 0; });
       if (!list.length) continue;
       var f = choose(list, cfg.model + (isHome() ? 'H' : 'P') + (cfg.calm ? 'c' : ''));
+      if (fightFirst && isHome() && list.indexOf(swordFight) >= 0) { fightFirst = false; f = swordFight; }   // la bagarre arrive vite la première fois
       if (MOVING.indexOf(f) >= 0) putAwayEasel();
       M.prop = null;
       yield* f();
@@ -3176,7 +3662,7 @@ window.NXMascot = (function(){
   var PLAY = { talk:talk, wave:wave, hops:hops, dance:dance, expressions:expressions, walkPhrase:walkPhrase, letterHop:letterHop, barTrip:barTrip,
     wheelChase:wheelChase, logoDrop:logoDrop, boomerang:boomerang, gust:gust, soapBubbles:soapBubbles, yoyoPlay:yoyoPlay,
     laptopBoom:laptopBoom, duckDebug:duckDebug, hotKeys:hotKeys, paintLogo:paintLogo, baguetteDuel:baguetteDuel, photoShot:photoShot,
-    stunt:stunt, hammerHole:hammerHole, bugSquash:bugSquash, coffee:coffee, cigar:cigarShort, paintWall:paintWall, tagWall:tagWall, oops:oops };
+    swordFight:swordFight, stunt:stunt, hammerHole:hammerHole, bugSquash:bugSquash, coffee:coffee, cigar:cigarShort, paintWall:paintWall, tagWall:tagWall, oops:oops };
   return { configure: configure, think: think, release: release, poke: poke, pause: pause, resume: resume, tap: tap,
     _debug: function(){ return { kind: kind, M: M, pose: pose, logo: !!logo, hole: !!hole, paints: paints.length, tag: !!tag, easel: !!easel, parts: parts.length, W: W, H: H }; },
     _sleepNow: function(){ sleepAfter = 0; lastActivity = 0; },
@@ -3572,6 +4058,21 @@ window.NXAuthScene = (function(){
   //       return jsonify(ok=True)
   const ACCOUNT_SYNC = false;
   const API_ACCOUNT = API_BASE + "/account";
+
+  // ---------- MÉMOIRE -> server.py (ROUTE TEMPORAIRE) ----------
+  // « Informations personnelles » (Paramètres > Mémoire) : 300 caractères max, un petit
+  // bout de prompt système sur l'utilisateur (ex. « Je m'appelle Lubin, j'aime les IA »).
+  // Elles partent aussi avec chaque message dans le champ « user_info ».
+  // Passe MEMOIRE_SYNC à true quand la route existe dans server.py.
+  //   POST /memoire  { session_id, user_info }
+  // Exemple Flask :
+  //   @app.route('/memoire', methods=['POST'])
+  //   def memoire():
+  //       d = request.get_json(force=True)
+  //       infos[d['session_id']] = str(d.get('user_info', ''))[:300]
+  //       return jsonify(ok=True)
+  const MEMOIRE_SYNC = false;
+  const API_MEMOIRE = API_BASE + "/memoire";
   // ============================================
 
   const $id = id => document.getElementById(id);
@@ -3726,7 +4227,10 @@ window.NXAuthScene = (function(){
 
   let conversations = loadConversations();
   let currentChatId = null;
-  let draftChat = null;   // discussion pas encore sauvegardée (aucun message envoyé)
+  let draftChat = null;   // discussion pas encore sauvegardée (aucun message envoyé) — un chat éphémère reste ici, jamais sauvegardé
+  let unlockedId = null;  // chat verrouillé ouvert avec le bon code (se reverrouille dès qu'on le quitte)
+  const EPH_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7.4 5.1A8 8 0 0 1 11.2 4"/><path d="M14.4 4.4a8 8 0 0 1 4.3 3.6"/><path d="M19.9 11.2a8 8 0 0 1-1.2 4.9"/><path d="M16.4 18.7a8 8 0 0 1-6.6 1.2L4.5 21l1.3-4.3A8 8 0 0 1 4.1 13"/><path d="M4.4 9.4a8 8 0 0 1 .9-1.8"/></svg>';
+  const LOCK_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4.8" y="10.2" width="14.4" height="10.3" rx="2.8"/><path d="M8.2 10.2V7.8a3.8 3.8 0 0 1 7.6 0v2.4"/><path d="M12 14.2v2.4"/></svg>';
   function loadConversations(){
     try {
       const raw = lsGet(STORAGE_KEY);
@@ -3812,10 +4316,15 @@ window.NXAuthScene = (function(){
   })();
 
   function haltForNav(){ if (isSending) { stopGeneration(); showTopNotice('Réponse interrompue', null, 2200); } }
-  function createNewChat(){
+  // opts.ephemeral : chat éphémère (jamais sauvegardé) — opts.lock : { salt, hash } chat verrouillé
+  function createNewChat(opts){
     haltForNav();
+    opts = opts || {};
     draftChat = { id: 'chat_' + Date.now(), title: 'Nouvelle conversation', messages: [], createdAt: Date.now() };
+    if (opts.ephemeral) draftChat.ephemeral = true;
+    if (opts.lock) { draftChat.locked = true; draftChat.pinSalt = opts.lock.salt; draftChat.pinHash = opts.lock.hash; }
     currentChatId = draftChat.id;
+    unlockedId = draftChat.locked ? draftChat.id : null;
     renderChatList(); renderMessages(); closeSidebar();
   }
   function deleteChats(ids){
@@ -3825,11 +4334,20 @@ window.NXAuthScene = (function(){
     renderChatList(); renderMessages();
   }
   function selectChat(id){
-    if (id !== currentChatId) haltForNav();
+    const target = conversations.find(c => c.id === id);
+    if (target && target.locked && id !== unlockedId) { unlockChat(target); return; }
+    if (id !== currentChatId) { haltForNav(); unlockedId = target && target.locked ? id : null; }
     currentChatId = id; draftChat = null;
     renderChatList(); renderMessages(); closeSidebar();
   }
-  $id('new-chat-btn').addEventListener('click', createNewChat);
+  $id('new-chat-btn').addEventListener('click', () => createNewChat());
+  async function unlockChat(chat){
+    const pin = await askPin({ title: 'Chat verrouillé', text: 'Entre le code à 4 chiffres pour ouvrir ce chat.',
+      check: async p => (await pinHash(chat.pinSalt, p)) === chat.pinHash });
+    if (pin === null || !conversations.includes(chat)) return;
+    unlockedId = chat.id;
+    selectChat(chat.id);
+  }
 
   const selected = new Set();
   function toggleSel(id){ selected.has(id) ? selected.delete(id) : selected.add(id); renderChatList(); }
@@ -3840,7 +4358,12 @@ window.NXAuthScene = (function(){
     const addItem = chat => {
       const item = document.createElement('div');
       item.className = 'chat-item' + (chat.id === currentChatId ? ' active' : '') + (selected.has(chat.id) ? ' selected' : '');
-      const t = document.createElement('span'); t.className = 'chat-item-title'; t.textContent = chat.title; item.appendChild(t);
+      const t = document.createElement('span'); t.className = 'chat-item-title';
+      if (chat.locked) {
+        item.classList.add('locked'); t.innerHTML = LOCK_SVG;
+        const tt = document.createElement('span'); tt.textContent = chat.id === unlockedId ? chat.title : 'Chat verrouillé'; t.appendChild(tt);
+      } else t.textContent = chat.title;
+      item.appendChild(t);
       let timer = null, long = false, sx = 0, sy = 0;
       const cancel = () => clearTimeout(timer);
       item.addEventListener('pointerdown', e => { long = false; sx = e.clientX; sy = e.clientY; timer = setTimeout(() => { long = true; if (navigator.vibrate) try { navigator.vibrate(12); } catch(_){} toggleSel(chat.id); }, 480); });
@@ -3896,11 +4419,14 @@ window.NXAuthScene = (function(){
       const logo = document.createElement('div'); logo.className = 'home-logo' + (mascotOn() ? ' ghost' : ''); logo.setAttribute('data-mascot', '');
       const h1 = document.createElement('h1');
       fillGreeting(h1, nxWelcome(chat));
-      es.append(logo, h1); messagesEl.appendChild(es);
+      es.append(logo, h1);
+      const note = chatModeNote(chat); if (note) es.appendChild(note);
+      messagesEl.appendChild(es);
       NX_PIXEL.fill(es);
       mascotSync();
       return;
     }
+    const note = chatModeNote(chat); if (note) messagesEl.appendChild(note);
     chat.messages.forEach((m, idx) => {
       const b = appendBubble(m.role, m.content, false, m.image_url || null, m.attachment || null, idx);
       if (m.role !== 'user') renderExtras(b, m);
@@ -3910,6 +4436,14 @@ window.NXAuthScene = (function(){
     mascotSync();
   }
 
+  function chatModeNote(chat){
+    if (!chat || !(chat.ephemeral || chat.locked)) return null;
+    const d = document.createElement('div'); d.className = 'chat-mode';
+    d.innerHTML = chat.ephemeral ? EPH_SVG : LOCK_SVG;
+    const t = document.createElement('span'); t.textContent = chat.ephemeral ? 'Chat éphémère · supprimé dès que tu le quittes' : 'Chat verrouillé';
+    d.appendChild(t);
+    return d;
+  }
   function makeRow(role){
     const row = document.createElement('div');
     row.className = 'msg-row ' + (role === 'user' ? 'user' : 'ia');
@@ -4558,16 +5092,23 @@ window.NXAuthScene = (function(){
   const settingsModal = $id('settings-modal');
   document.querySelectorAll('.opt[data-sheet]').forEach(r => r.addEventListener('click', () => openSheet(r.dataset.sheet)));
   $id('account-row').addEventListener('click', () => { closeSidebar(); settingsModal.classList.add('active'); });
-  $id('settings-close-btn').addEventListener('click', () => { closeSheet(); settingsModal.classList.remove('active'); });
+  $id('settings-close-btn').addEventListener('click', () => { closeSheet(); closeSecurity(); settingsModal.classList.remove('active'); });
+  const privacyPage = $id('privacy-page');
+  function openPrivacy(){ privacyPage.classList.add('active'); privacyPage.setAttribute('aria-hidden', 'false'); const b = privacyPage.querySelector('.page-body'); if (b) b.scrollTop = 0; }
+  function closePrivacy(){ privacyPage.classList.remove('active'); privacyPage.setAttribute('aria-hidden', 'true'); }
+  document.querySelectorAll('[data-privacy]').forEach(b => b.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); openPrivacy(); }));
+  $id('privacy-close-btn').addEventListener('click', closePrivacy);
   document.addEventListener('keydown', e => {
     if (e.key !== 'Escape') return;
-    if ($id('confirm-overlay').classList.contains('show') || $id('annonce').classList.contains('show') || camOverlay.classList.contains('open')) return;
+    if ($id('confirm-overlay').classList.contains('show') || $id('pin-dlg').classList.contains('show') || $id('annonce').classList.contains('show') || camOverlay.classList.contains('open')) return;
+    if (privacyPage.classList.contains('active')) { closePrivacy(); return; }
     if ($id('nx-chat').classList.contains('show')) { closeChat(); return; }
     if ($id('nx-help').classList.contains('show')) { closeHelp(); return; }
     if (msgMenu.classList.contains('show')) { closeMsgMenu(); return; }
     if ($id('img-lightbox').classList.contains('show')) { $id('img-lightbox').classList.remove('show'); return; }
     if (openSheetEl) { closeSheet(); return; }
     if ($id('codex-viewer').classList.contains('active')) { closeFile(); return; }
+    if (securityPage.classList.contains('active')) { closeSecurity(); return; }
     if (settingsModal.classList.contains('active')) { settingsModal.classList.remove('active'); return; }
     if (sidebar.classList.contains('open')) closeSidebar();
   });
@@ -4606,17 +5147,8 @@ window.NXAuthScene = (function(){
   });
   refreshProfile();
 
-  // -- Animation : 3 niveaux --
-  const ANIMS = { none:'Sans animation', small:'Petite animation', full:'Site animé' };
-  let curAnim = lsGet('nexo_anim');
-  if (!ANIMS[curAnim]) curAnim = 'full';
-  function applyAnim(){
-    root.dataset.anim = curAnim;
-    $id('val-anim').textContent = ANIMS[curAnim];
-    document.querySelectorAll('.anim-opt').forEach(b => { const on = b.dataset.anim === curAnim; b.classList.toggle('selected', on); b.setAttribute('aria-checked', String(on)); });
-    const c = getCurrentChat(); if (c && !c.messages.length && messagesEl.querySelector('#empty-state')) renderMessages(); else mascotSync();
-  }
-  document.querySelectorAll('.anim-opt').forEach(b => b.addEventListener('click', () => { curAnim = b.dataset.anim; lsSet('nexo_anim', curAnim); applyAnim(); }));
+  // -- Animation : toujours au maximum (« Site animé ») --
+  function applyAnim(){ root.dataset.anim = 'full'; }
 
   // -- Mémoire --
   let maxMemoryValue = lsGet(MEMORY_STORAGE_KEY) === 'off' ? 0 : 6;
@@ -4645,6 +5177,150 @@ window.NXAuthScene = (function(){
   setMemory(maxMemoryValue !== 0);
   setCrossMemory(crossMemory);
   const personality = 'defaut';
+
+  // -- Informations personnelles (Mémoire) : 300 caractères max --
+  const USER_INFO_KEY = 'nexo_user_info';
+  let userInfo = String(lsGet(USER_INFO_KEY) || '').slice(0, 300);
+  const persoText = $id('perso-text');
+  function persoLabel(){ $id('val-perso').textContent = userInfo ? 'Ajoutées' : 'Aucune'; }
+  function persoCount(){ $id('perso-count').textContent = persoText.value.length + ' / 300'; }
+  async function memoireToServer(){
+    if (!MEMOIRE_SYNC) return;
+    try { await fetch(API_MEMOIRE, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ session_id: NEXO_SESSION_ID, user_info: userInfo }) }); } catch(e){}
+  }
+  sheetHooks.perso = { open: () => { persoText.value = userInfo; persoCount(); $id('perso-status').textContent = ''; } };
+  persoText.addEventListener('input', () => { persoCount(); $id('perso-status').textContent = ''; });
+  $id('perso-save').addEventListener('click', () => {
+    userInfo = persoText.value.trim().slice(0, 300);
+    lsSet(USER_INFO_KEY, userInfo); persoLabel(); memoireToServer();
+    $id('perso-status').textContent = userInfo ? 'Enregistré' : 'Informations effacées';
+    setTimeout(() => { if (openSheetEl && openSheetEl.id === 'sheet-perso') openSheet('memoire'); }, 650);
+  });
+  persoLabel();
+
+  // -- Confidentialité et sécurité --
+  const securityPage = $id('security-page');
+  function openSecurity(){ closeSheet(); securityPage.classList.add('active'); securityPage.setAttribute('aria-hidden', 'false'); const b = securityPage.querySelector('.page-body'); if (b) b.scrollTop = 0; }
+  function closeSecurity(){ if (!securityPage.classList.contains('active')) return; closeSheet(); securityPage.classList.remove('active'); securityPage.setAttribute('aria-hidden', 'true'); }
+  function leaveSettings(){ closeSheet(true); closeSecurity(); settingsModal.classList.remove('active'); }
+  $id('security-row').addEventListener('click', openSecurity);
+  $id('security-close-btn').addEventListener('click', closeSecurity);
+
+  // Chat éphémère : jamais sauvegardé, supprimé dès qu'on va sur une autre discussion ou un nouveau chat
+  $id('eph-start').addEventListener('click', () => {
+    leaveSettings();
+    createNewChat({ ephemeral: true });
+    showTopNotice('Chat éphémère lancé : il sera supprimé dès que tu le quittes.', null, 3500, 'Chat éphémère');
+  });
+
+  // Code à 4 chiffres (clavier à l'écran + clavier physique)
+  const pinDlg = $id('pin-dlg'), pinDots = $id('pin-dots'), pinErr = $id('pin-err');
+  let pinState = null;
+  function pinRender(){ const n = pinState ? pinState.val.length : 0; pinDots.querySelectorAll('i').forEach((d, i) => d.classList.toggle('on', i < n)); }
+  function askPin(o){
+    return new Promise(resolve => {
+      if (pinState) pinState.resolve(null);
+      $id('pin-title').textContent = o.title || 'Code';
+      $id('pin-text').textContent = o.text || '';
+      pinErr.textContent = ''; pinDots.classList.remove('bad');
+      pinState = { val: '', o, resolve, busy: false };
+      pinRender();
+      pinDlg.classList.add('show'); pinDlg.setAttribute('aria-hidden', 'false');
+      if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+    });
+  }
+  function pinClose(val){
+    const st = pinState; if (!st) return;
+    pinState = null;
+    if (val === null || !st.o.stay) { pinDlg.classList.remove('show'); pinDlg.setAttribute('aria-hidden', 'true'); }
+    st.resolve(val);
+  }
+  async function pinKey(k){
+    const st = pinState; if (!st || st.busy) return;
+    if (k === 'x') { pinClose(null); return; }
+    if (k === 'b') { st.val = st.val.slice(0, -1); pinRender(); return; }
+    if (!/^\d$/.test(k) || st.val.length >= 4) return;
+    st.val += k; pinErr.textContent = ''; pinDots.classList.remove('bad'); pinRender();
+    if (st.val.length < 4) return;
+    st.busy = true;
+    await sleep(150);
+    const ok = st.o.check ? await st.o.check(st.val) : true;
+    if (pinState !== st) return;
+    st.busy = false;
+    if (ok) { pinClose(st.val); return; }
+    pinErr.textContent = st.o.bad || 'Code incorrect.';
+    void pinDots.offsetWidth; pinDots.classList.add('bad');
+    if (navigator.vibrate) try { navigator.vibrate(60); } catch(_){}
+    st.val = ''; setTimeout(() => { if (pinState === st) pinRender(); }, 180);
+  }
+  $id('pin-pad').addEventListener('click', e => { const b = e.target.closest('button[data-k]'); if (b) pinKey(b.dataset.k); });
+  pinDlg.addEventListener('click', e => { if (e.target === pinDlg) pinKey('x'); });
+  document.addEventListener('keydown', e => {
+    if (!pinState) return;
+    if (/^\d$/.test(e.key)) { e.preventDefault(); pinKey(e.key); }
+    else if (e.key === 'Backspace') { e.preventDefault(); pinKey('b'); }
+    else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); pinKey('x'); }
+  }, true);
+  async function pinHash(salt, pin){
+    const h = await hashPass(pin, 'pin:' + salt);
+    if (h) return h;
+    let x = 5381; const str = salt + ':' + pin;   // secours si le navigateur n'a pas crypto.subtle
+    for (let i = 0; i < str.length; i++) x = ((x << 5) + x + str.charCodeAt(i)) >>> 0;
+    return 'd' + x.toString(16);
+  }
+
+  // Chats verrouillés : on choisit le code avant de créer le chat
+  sheetHooks.verrou = { open: () => {
+    const n = conversations.filter(c => c.locked).length;
+    $id('lock-count').textContent = n ? (n + (n > 1 ? ' chats verrouillés pour le moment.' : ' chat verrouillé pour le moment.')) : '';
+  } };
+  $id('lock-start').addEventListener('click', async () => {
+    const first = await askPin({ title: 'Choisis un code', text: '4 chiffres pour protéger ce chat.', stay: true });
+    if (first === null) return;
+    const again = await askPin({ title: 'Confirme le code', text: 'Entre à nouveau les 4 chiffres.', check: p => p === first, bad: 'Les codes ne correspondent pas.' });
+    if (again === null) return;
+    const salt = randHex(8), hash = await pinHash(salt, first);
+    leaveSettings();
+    createNewChat({ lock: { salt, hash } });
+    showTopNotice('Chat verrouillé créé. Le code sera demandé pour le rouvrir.', null, 3500, 'Chat verrouillé');
+  });
+
+  // Mes données : exporter tous les chats / nettoyer le compte
+  function exportChats(){
+    const list = conversations.filter(c => !c.locked && c.messages.length);
+    if (!list.length) { showTopNotice(conversations.length ? "Tu n'as que des chats verrouillés : rien à exporter." : 'Aucune discussion à exporter.', null, 3200); return; }
+    const fmt = t => { try { return new Date(t).toLocaleString('fr-FR', { dateStyle: 'long', timeStyle: 'short' }); } catch(e){ return new Date(t).toLocaleString(); } };
+    const me = (lsGet(USERNAME_STORAGE_KEY) || '').trim() || 'Toi';
+    const line = '────────────────────────────────────────', big = '════════════════════════════════════════';
+    const L = ['NEXO — Export des discussions', 'Exporté le ' + fmt(Date.now()), list.length + (list.length > 1 ? ' discussions' : ' discussion'), ''];
+    list.forEach((c, i) => {
+      L.push(big, (i + 1) + '. ' + (c.title || 'Sans titre'), 'Créée le ' + fmt(c.createdAt || c.updatedAt || Date.now()) + (c.pinned ? ' · épinglée' : ''), line, '');
+      c.messages.forEach(m => {
+        let txt = String(m.content || '');
+        if (m.attachment) txt = '[' + (m.attachment.kind === 'image' ? 'Image' : 'Fichier') + ' : ' + (m.attachment.name || '') + ']' + (txt ? '\n' + txt : '');
+        if (m.image_url) txt += (txt ? '\n' : '') + (/^data:/.test(m.image_url) ? '[Image générée]' : '[Image : ' + m.image_url + ']');
+        L.push((m.role === 'user' ? me : 'NEXO') + ' :', txt, '');
+      });
+    });
+    const d = new Date(), pad = n => String(n).padStart(2, '0');
+    const url = URL.createObjectURL(new Blob([L.join('\n')], { type: 'text/plain;charset=utf-8' }));
+    const a = document.createElement('a'); a.href = url; a.download = 'nexo-discussions-' + d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()) + '.txt';
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 5000);
+    showTopNotice('Export téléchargé : ' + list.length + (list.length > 1 ? ' discussions.' : ' discussion.'), null, 3200);
+  }
+  $id('data-export').addEventListener('click', exportChats);
+  $id('data-clean').addEventListener('click', async () => {
+    const ok = await nexoConfirm({ title: 'Nettoyer ton compte ?', text: "Toutes tes discussions (même verrouillées), tes images et ton historique seront supprimés de cet appareil. Ton compte et tes réglages sont conservés.", okLabel: 'Nettoyer', danger: true });
+    if (!ok) return;
+    haltForNav();
+    conversations = []; selected.clear(); saveConversations();
+    await Promise.all([IDB.clear('images'), IDB.clear('files')]);
+    closeSheet();
+    currentChatId = null; draftChat = null; unlockedId = null;
+    createNewChat();
+    showTopNotice('Compte nettoyé : discussions, images et historique supprimés.', null, 3500);
+  });
 
   // -- Compte : création au premier lancement, modification, suppression --
   const ACCOUNT_KEY = "nexo_account";
@@ -4981,7 +5657,8 @@ window.NXAuthScene = (function(){
     return {
       put: (s, v) => tx(s, 'readwrite', o => o.put(v)).catch(() => null),
       get: (s, id) => tx(s, 'readonly', o => o.get(id)).catch(() => null),
-      all: s => tx(s, 'readonly', o => o.getAll()).then(a => a || []).catch(() => [])
+      all: s => tx(s, 'readonly', o => o.getAll()).then(a => a || []).catch(() => []),
+      clear: s => tx(s, 'readwrite', o => o.clear()).catch(() => null)
     };
   })();
   function saveImage(url, prompt){ return IDB.put('images', {id: 'i_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6), url, prompt: String(prompt || '').slice(0, 200), ts: Date.now()}); }
@@ -5161,10 +5838,11 @@ window.NXAuthScene = (function(){
 
     if (chat.messages.length === 0) {
       messagesEl.innerHTML = '';
+      const note = chatModeNote(chat); if (note) messagesEl.appendChild(note);
       disclaimerEl.classList.remove('hide');
       const titleSrc = text || (att ? att.name : '');
       chat.title = titleSrc.length > 30 ? titleSrc.slice(0, 30) + '…' : titleSrc;
-      if (draftChat && draftChat.id === chat.id) {
+      if (draftChat && draftChat.id === chat.id && !chat.ephemeral) {
         conversations.unshift(chat); draftChat = null;
         if (conversations.length > MAX_CHATS_BEFORE_AUTODELETE) conversations.pop();
       }
@@ -5198,7 +5876,9 @@ window.NXAuthScene = (function(){
         attachment: att ? (att.kind === 'image' ? { type: 'image', name: att.name, data: att.data } : { type: 'file', name: att.name, text: att.text, truncated: att.truncated }) : undefined,
         history: chat.messages.slice(-41).map(m => ({ role: m.role, content: String(m.content || '').slice(0, 3000) })),
         max_memory: parseInt(maxMemoryValue, 10),
-        cross_memory: crossMemory,
+        cross_memory: crossMemory && !chat.ephemeral,
+        ephemeral: chat.ephemeral ? true : undefined,
+        user_info: userInfo || undefined,
         personality: personality,
         session_id: NEXO_SESSION_ID + ':' + chat.id,
         effort: sendEffort,
@@ -5235,7 +5915,7 @@ window.NXAuthScene = (function(){
       const savedFiles = await saveFiles(sp.files);
       addFileCards(iaBubbleEl, savedFiles);
       addTime(iaBubbleEl, ms);
-      if (imageUrl) saveImage(imageUrl, text);
+      if (imageUrl && !chat.ephemeral) saveImage(imageUrl, text);
       if (!elisa && data.reaction) { attachReactionBadge(userBubbleEl, data.reaction); if (chat.messages[userMsgIndex]) chat.messages[userMsgIndex].reaction = data.reaction; }
       if (data.ok === true) incrementSentMessageCount(text);
       const iaMessage = { role: 'ia', content: finalReply, ms };
