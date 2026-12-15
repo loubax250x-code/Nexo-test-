@@ -3018,13 +3018,11 @@ window.NXMascot = (function(){
     blade:'#e8eef2', hilt:'#7a4e2d', guard:'#c9a14a', cloud:'#f3ead8', cloudDark:'#e2d6bf', bandage:'#ecd3a8', burst:'#f2c14e',
     banana:'#f6d23c', bananaEdge:'#c98f12', bananaLight:'#fff3a6', stem:'#6b4a2b', gptWhite:'#fffdf8', ferrule:'#b9c0c7' };
   // Nano Banana : une banane debout (D = contour, Y = jaune, L = reflet, S = queue, T = bout)
-  var BANANA_G = ["......SS....", ".....SS.....", ".....DSD....", "....DDDD....", "...DYYYYD...", "..DLYYYYD...", "..DLYYYYD...", ".DLYYYYYD...",
-                  ".DLYYYYYD...", "DLYYYYYYD...", "DLYYYYYYD...", "DLYYYYYYYD..", ".DLYYYYYYD..", ".DLYYYYYYD..", "..DLYYYYYYD.", "...DLYYYYYD.",
-                  "....DDYYYYD.", "......DDYYD.", "........DDD.", ".........TT."];
+  var BANANA_G = ["........SS..", ".......SS...", "......DSD...", ".....DYYD...", "....DYYYD...", "...DLYYYD...", "..DLYYYYD...", "..DLYYYYYD..", ".DLYYYYYYD..",
+                  ".DLYYYYYYD..", ".DLYYYYYYD..", ".DLYYYYYYD..", ".DLYYYYYYD..", ".DLYYYYYYD..", "..DLYYYYYD..", "..DLYYYYYD..", "..TDYYYYD...", "...TDDDDD..."];
   var BANANA_COL = { D:'#c98f12', Y:'#f6d23c', L:'#fff3a6', S:'#6b4a2b', T:'#6b4a2b' };
-  // GPT : le logo (image détourée), on lui dessine des yeux par-dessus
-  var GPT_IMG = new Image();
-  GPT_IMG.src = 'data:image/png;base64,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';
+  // GPT : le logo en pixel art (# = contour, w = blanc)
+  var GPT_G = [".........###............", ".......#######..........", "......##wwwww######.....", "......#wwwww########....", ".....##wwww###wwwww##...", "...###www###wwwwwwww##..", "..##w#ww##wwww###wwww#..", ".##ww#ww#wwww##w###ww#..", ".#www#ww#ww##wwww###w#..", ".#www#ww###ww##wwww###..", ".#www#ww##wwww###wwww##.", ".#www#ww#wwwwww###www##.", ".##www###wwwwww#ww#www#.", "..#wwwww##wwww##ww#www##", "..###wwww##ww###ww#www##", "..#w###wwww##ww#ww#www#.", "..#www##w##wwww#ww#ww##.", "..#wwww###wwww##ww#w##..", "..##wwwwwwww###www###...", "...##wwwww###wwww##.....", "....########wwwww#......", "......#####wwwww##......", "..........#######.......", "............###........."];
   var CLAWD_G = ["..############..", "..############..", "..############..", "..############..",
                  "################", "################", "..############..", "..############.."];
   var BUG_G = ["..#......#..", "...#....#...", "..########..", ".##########.", ".##########.", "############", ".##########."];
@@ -3084,46 +3082,27 @@ window.NXMascot = (function(){
     ctx.restore(); snap = true;
   }
 
-  // GPT : le logo + petites jambes + yeux expressifs (x = milieu, y = pieds)
-  function drawGpt(a){
-    var k = a.k, D = 17 * k, u = D / 17, dir = a.flip ? -1 : 1, by = (a.dy || 0) * k, legH = 2 * k;
-    var cy = a.y - legH - D / 2 + by, I = C.ink, W8 = FC.gptWhite;
-    ctx.save(); snap = false; ctx.setTransform(Q, 0, 0, Q, 0, 0);
-    ctx.translate(a.x, cy); if (a.rot) ctx.rotate(a.rot); ctx.scale(dir, 1);
-    // jambes (une sur deux se lève en marchant)
-    [-3.2, 1.6].forEach(function(lx, i){
-      var lift = a.walk && (i % 2) === a.ph ? 1 : 0;
-      ctx.fillStyle = I; ctx.fillRect(lx * u, D / 2 - u * .8, 1.6 * u, legH + u * .8 - by - lift * k);
+  // GPT : deux yeux pixel (contour noir, blanc, pupille qui regarde devant)
+  function gptEyes(put, e, by){
+    var I = C.ink, Wt = FC.gptWhite, y = 9 + by;
+    put(5.6, y - 1.6, Wt, 12.8, 8.2);                      // halo blanc : les yeux ressortent sur le motif du logo
+    [7, 13].forEach(function(x, i){
+      if (e === 'wide') { put(x - .3, y - .6, I, 4.6, 6.2); put(x + .7, y + .4, Wt, 2.6, 4.2); put(x + 2, y + 1.9, I, .9, .9); return; }
+      if (e === 'happy') { put(x + .5, y + 2.4, I, 1, 1); put(x + 1.5, y + 1.4, I, 1, 1); put(x + 2.5, y + 2.4, I, 1, 1); return; }   // yeux plissés de joie
+      if (e === 'ko' || (e === 'hurt' && i === 0)) { [[.5, 1], [2.5, 1], [1.5, 2], [.5, 3], [2.5, 3]].forEach(function(q){ put(x + q[0], y + q[1], I, 1, 1); }); return; }   // X
+      put(x, y, I, 4, 5);
+      if (e === 'half') { put(x + 1, y + 2, Wt, 2, 2); put(x + 2, y + 2.6, I, 1, 1.4); return; }
+      if (e === 'squint') { put(x + 1, y + 2, Wt, 2, 2); put(x + 2, y + 2.4, I, 1, 1.6); return; }
+      put(x + 1, y + 1, Wt, 2, 3);
+      if (e === 'hurt') { put(x + 1, y + 2.2, I, 2, .7); return; }
+      put(x + 2, y + 2, I, 1, 2);
     });
-    ctx.rotate((a.spin || 0) * dir);
-    if (GPT_IMG.complete && GPT_IMG.naturalWidth) ctx.drawImage(GPT_IMG, -D / 2, -D / 2, D, D);
-    ctx.rotate(-(a.spin || 0) * dir);
-    // yeux : deux pastilles blanches cerclées, puis l'expression
-    var e = a.eyes, ex = 2.5 * u, ey = -.2 * u, R = (e === 'wide' ? 2.35 : 2.05) * u;
-    function eye(sx){ var x0 = sx * ex; ctx.beginPath(); ctx.ellipse(x0, ey, R + .7 * u, R * 1.12 + .7 * u, 0, 0, Math.PI * 2); ctx.fillStyle = I; ctx.fill();
-      ctx.beginPath(); ctx.ellipse(x0, ey, R, R * 1.12, 0, 0, Math.PI * 2); ctx.fillStyle = W8; ctx.fill(); }
-    function bar(x0, y0, x1, y1, w){ ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.lineWidth = w || .9 * u; ctx.lineCap = 'round'; ctx.strokeStyle = I; ctx.stroke(); }
-    function pupil(sx, dx, dy, w, h){ ctx.fillStyle = I; ctx.fillRect(sx * ex + dx * u - w * u / 2, ey + dy * u - h * u / 2, w * u, h * u); }
-    function cross(sx){ var x0 = sx * ex, r = 1.1 * u; bar(x0 - r, ey - r, x0 + r, ey + r); bar(x0 + r, ey - r, x0 - r, ey + r); }
-    eye(-1); eye(1);
-    if (e === 'happy') { [-1, 1].forEach(function(sx){ var x0 = sx * ex; bar(x0 - 1.2 * u, ey + .5 * u, x0, ey - .7 * u); bar(x0, ey - .7 * u, x0 + 1.2 * u, ey + .5 * u); }); }
-    else if (e === 'ko') { cross(-1); cross(1); }
-    else if (e === 'hurt') { cross(-1); pupil(1, 0, .4, 1.6, .8); }
-    else if (e === 'half') { pupil(-1, .4, .7, 1.2, 1.2); pupil(1, .4, .7, 1.2, 1.2);
-      [-1, 1].forEach(function(sx){ ctx.fillStyle = I; ctx.fillRect(sx * ex - R, ey - R * 1.15, R * 2, R * 1.05); }); }
-    else if (e === 'wide') { pupil(-1, .2, 0, .9, .9); pupil(1, .2, 0, .9, .9); }
-    else {
-      pupil(-1, .5, .2, 1.3, 2); pupil(1, .5, .2, 1.3, 2);
-      if (e === 'squint') {   // sourcils froncés : il est prêt à se battre
-        bar(-ex - 2 * u, ey - 2.7 * u, -ex + 1.5 * u, ey - 1.5 * u, 1.1 * u); bar(ex + 2 * u, ey - 2.7 * u, ex - 1.5 * u, ey - 1.5 * u, 1.1 * u);
-      }
-    }
-    ctx.restore(); snap = true;
-    if (a.sword && !a.rot) { var hx = a.x + dir * (D / 2 + .5 * u), hy = cy + 2.5 * u; drawWeapon(hx, hy, dir > 0 ? a.ang : Math.PI - a.ang, a.len, PAINT[2]); }
+    if (e === 'happy') { put(9.2, y + 4.4, I, 1, 1); put(10.2, y + 5.2, I, 3.6, 1); put(13.8, y + 4.4, I, 1, 1); }   // sourire
+    if (e === 'squint') { put(6.2, y - 1.5, I, 2, .9); put(8.1, y - .8, I, 2, .9); put(15.8, y - 1.5, I, 2, .9); put(13.9, y - .8, I, 2, .9); }   // sourcils froncés
   }
   // Nano Banana : yeux et expressions en pixels
   function bananaEyes(put, e, by){
-    var I = C.ink, a = 3, b = 6, y = 9 + by;   // colonnes des yeux, ligne du haut
+    var I = C.ink, a = 4, b = 7, y = 9 + by;   // colonnes des yeux, ligne du haut
     if (e === 'squint') { put(a, y + .5, I, 1, 1.2); put(b, y + .5, I, 1, 1.2); put(a - .6, y - .9, I, .7, .6); put(a, y - .5, I, .8, .6); put(b + .9, y - .9, I, .7, .6); put(b, y - .5, I, .8, .6); }
     else if (e === 'happy') { [a - .5, b - .5].forEach(function(x){ put(x, y + .6, I, .6, .6); put(x + .6, y, I, .8, .6); put(x + 1.4, y + .6, I, .6, .6); }); put(a + 1, y + 2.6, I, 2, .6); put(a + .5, y + 2.1, I, .6, .6); put(b - .1, y + 2.1, I, .6, .6); }
     else if (e === 'wide') { put(a, y - .5, I, 1, 2.6); put(b, y - .5, I, 1, 2.6); put(a, y - .5, '#ffffff', .5, .5); put(b, y - .5, '#ffffff', .5, .5); put(a + 1.2, y + 2.8, I, 1.6, 1.2); }
@@ -3137,8 +3116,7 @@ window.NXMascot = (function(){
   // Clawd, les bugs et Nano Banana : petits personnages pixel (x = milieu, y = pieds)
   function drawActor(a){
     if (!a || a.hide) return;
-    if (a.type === 'gpt') { drawGpt(a); return; }
-    if (a.type === 'banana') { drawBananaActor(a); return; }
+    if (PIX[a.type]) { drawPix(a); return; }
     var clawd = a.type === 'clawd', g = clawd ? CLAWD_G : BUG_G, gw = g[0].length, gh = g.length, legH = 2, tot = gh + legH;
     var k = a.k, dir = a.flip ? -1 : 1, by = a.dy || 0, rot = a.rot || 0, ox = a.x, oy = a.y;
     var body = clawd ? FC.clawd : FC.bugBody;
@@ -3184,23 +3162,50 @@ window.NXMascot = (function(){
     if (rot) { ctx.restore(); snap = true; return; }
     if (a.sword) { var h = clawd ? pt(16, 5) : pt(12, 5.5); drawWeapon(h.x, h.y, dir > 0 ? a.ang : Math.PI - a.ang, a.len); }
   }
-  function drawBananaActor(a){
-    var g = BANANA_G, gw = g[0].length, gh = g.length, legH = 2, tot = gh + legH;
-    var k = a.k, dir = a.flip ? -1 : 1, by = a.dy || 0, rot = a.rot || 0, ox = a.x, oy = a.y;
+  // GPT et Nano Banana : corps pixel + bras (celui de devant tient l'arme) + jambes posées au sol
+  var PIX = {
+    gpt:    { g:GPT_G,    col:{ '#':'#24201b', w:'#fffdf8' }, legs:[10, 15], front:[22.4, 13], back:[1.6, 13], eyes:gptEyes, paint:PAINT[2] },
+    banana: { g:BANANA_G, col:BANANA_COL,                    legs:[4, 7],   front:[9.6, 11.5], back:[1.4, 11.5], eyes:bananaEyes, paint:FC.banana }
+  };
+  function drawPix(a){
+    var S = PIX[a.type], g = S.g, gw = g[0].length, gh = g.length, legH = 3, tot = gh + legH;
+    var k = a.k, dir = a.flip ? -1 : 1, by = a.dy || 0, rot = a.rot || 0, ox = a.x, oy = a.y, I = C.ink;
+    function P(c, r){ var lx = (dir > 0 ? c - gw / 2 : gw / 2 - c) * k, ly = (r - tot) * k; return rot ? { x:lx, y:ly + tot * k / 2 } : { x:ox + lx, y:oy + ly }; }
     function put(c, r, col, w, h){
       w = w || 1; h = h || 1;
-      var lx = (dir > 0 ? (c - gw / 2) : (gw / 2 - c - w)) * k, ly = (r - tot) * k;
+      var q = P(dir > 0 ? c : c + w, r);
       ctx.fillStyle = col;
-      if (!rot) ctx.fillRect(ox + lx, oy + ly, w * k, h * k);
-      else ctx.fillRect(lx - .12, ly + tot * k / 2 - .12, w * k + .24, h * k + .24);
+      if (!rot) ctx.fillRect(q.x, q.y, w * k, h * k);
+      else ctx.fillRect(q.x - .12, q.y - .12, w * k + .24, h * k + .24);   // léger chevauchement quand il tourne
     }
-    function pt(c, r){ return { x:ox + (dir > 0 ? (c - gw / 2) : (gw / 2 - c)) * k, y:oy + (r + by - tot) * k }; }
+    function arm(s0, h, fist){
+      var p0 = P(s0[0], s0[1] + by), p1 = P(h[0], h[1] + by);
+      thick(p0.x, p0.y, p1.x, p1.y, .95 * k, I);
+      if (fist) { ctx.fillStyle = I; ctx.fillRect(p1.x - .9 * k, p1.y - .9 * k, 1.8 * k, 1.8 * k); }
+      return p1;
+    }
     if (rot) { ctx.save(); snap = false; ctx.setTransform(Q, 0, 0, Q, 0, 0); ctx.translate(ox, oy - tot * k / 2); ctx.rotate(rot); }
-    [7.6, 9.8].forEach(function(c, i){ var lift = a.walk && (i % 2) === a.ph ? 1 : 0; put(c, gh + by - 1.5, C.ink, 1, legH - by - lift + 1.5); });
-    for (var r = 0; r < gh; r++) for (var c = 0; c < gw; c++) { var ch = g[r][c]; if (ch !== '.') put(c, r + by, BANANA_COL[ch]); }
-    bananaEyes(put, a.eyes, by);
-    if (rot) { ctx.restore(); snap = true; return; }
-    if (a.sword) { var h = pt(9.6, 12); drawWeapon(h.x, h.y, dir > 0 ? a.ang : Math.PI - a.ang, a.len, FC.banana); }
+    var armed = a.sword && !rot, sw = a.walk ? (a.ph ? 1 : -1) : 0, sf = S.front, sb = S.back, hf, hb;
+    if (rot || a.fly) { hf = [sf[0] + 2.2, sf[1] - 4.5]; hb = [sb[0] - 2.2, sb[1] - 4.5]; }        // il s'envole : bras en l'air
+    else if (armed) { hf = [sf[0] + 3.2, sf[1] - .6]; hb = [sb[0] - 2.4, sb[1] - 3]; }          // garde d'escrime
+    else { hf = [sf[0] + 1 + sw, sf[1] + 4]; hb = [sb[0] - 1 - sw, sb[1] + 4]; }                // bras le long du corps (balancent en marchant)
+    arm(sb, hb, true);                                                                           // bras de derrière
+    // jambes : du bas du corps jusqu'au sol, avec un petit pied vers l'avant
+    S.legs.forEach(function(c, i){
+      var bot = gh - 1; while (bot > 0 && g[bot][c] === '.') bot--;
+      var lift = a.walk && (i % 2) === a.ph ? 1 : 0, top = bot + 1 + by, foot = tot - lift;
+      if (rot || a.fly) foot = top + legH - .4 - i * .7;
+      put(c, top - .3, I, 1, Math.max(.6, foot - top + .3));
+      put(c, foot - 1, I, 2, 1);
+    });
+    for (var r = 0; r < gh; r++) for (var c = 0; c < gw; c++) { var ch = g[r][c]; if (ch !== '.') put(c, r + by, S.col[ch]); }
+    S.eyes(put, a.eyes, by);
+    var hand = arm(sf, hf, !armed);                                                              // bras de devant
+    if (armed) {
+      drawWeapon(hand.x, hand.y, dir > 0 ? a.ang : Math.PI - a.ang, a.len, S.paint);
+      ctx.fillStyle = I; ctx.fillRect(hand.x - .9 * k, hand.y - .9 * k, 1.8 * k, 1.8 * k);       // le poing par-dessus le manche
+    }
+    if (rot) { ctx.restore(); snap = true; }
   }
   // Hachures + pansement sur Neo (dessinés avec lui, donc ils suivent ses rotations)
   function drawHurt(hc){
@@ -3314,7 +3319,7 @@ window.NXMascot = (function(){
     yield* wait(3.6, function(){ F.cloud.x = cx(); F.cloud.y = gy() - 18; });
 
     // 6) L'adversaire est éjecté du nuage
-    rv.hide = false; rv.fly = true; rv.sword = false; rv.eyes = 'ko'; rv.walk = false; rv.spin = 0;
+    rv.hide = false; rv.fly = true; rv.sword = false; rv.eyes = 'ko'; rv.walk = false;
     rv.x = c + 10; rv.y = gy() - 10; rv.vx = 170; rv.vy = -260; rv.vr = 11;
     bang(rk === 'gpt' ? 'BONK !' : 'SPLATCH !', c + 22, gy() - 40, 8.5, .25, .8);
     if (F.brush) paintSparks(c + 12, gy() - 20, 18);
@@ -3368,14 +3373,13 @@ window.NXMascot = (function(){
     yield* wait(.6);
 
     // 2) Neo arrive par la gauche, Clawd par la droite
-    var clawd = F.clawd = { type:rk, x:W + 34, y:gy(), k:rk === 'gpt' ? 1.75 : rk === 'banana' ? 1.7 : 2.2, flip:true, eyes:'squint', walk:true, ph:0, dy:0, ang:-1.3, sword:false, len:22, hurt:0, rot:0 };
+    var clawd = F.clawd = { type:rk, x:W + 34, y:gy(), k:rk === 'gpt' ? 1.4 : rk === 'banana' ? 1.75 : 2.2, flip:true, eyes:'squint', walk:true, ph:0, dy:0, ang:-1.3, sword:false, len:22, hurt:0, rot:0 };
     M.flip = false; M.x = -34; M.y = gy(); pose.eyes = 'squint';
     var nx0 = M.x, cx0 = clawd.x;
     yield* wait(1.8, function(k, t){
       var ph = Math.floor(t * 8) % 2;
       M.x = lerp(nx0, cx() - 36, ease(k)); M.y = gy(); neoStep(ph);
       clawd.x = lerp(cx0, cx() + 36, ease(k)); clawd.y = gy(); clawd.ph = ph; clawd.dy = ph ? 0 : -1;
-      if (rk === 'gpt') clawd.spin = t * 2.2;                                                // le logo tourne en marchant
     });
     neoStop(); pose.armL = pose.armR = 'down'; clawd.walk = false; clawd.dy = 0;
     yield* wait(.5);
@@ -3385,7 +3389,7 @@ window.NXMascot = (function(){
 
     // 3) Ils dégainent
     pose.armR = 'out'; pose.armL = 'up'; F.neoSword = true; clawd.sword = true;
-    bang(F.brush ? 'PINCEAUX !' : 'SHING !', cx(), gy() - 54, 7, 0, .8);
+    bang(F.brush ? 'PINCEAUX !' : 'SHING !', cx() + 18, gy() - 66, 7, 0, .8);
     var hn = mpos(HAND_R.out[0], HAND_R.out[1]); clashSparks(hn.x + 6, hn.y - 18, 6); clashSparks(clawd.x - 24, hn.y - 18, 6);
     yield* wait(.8);
 
