@@ -702,6 +702,33 @@ html.no-account #auth{ display:flex; }
 .pin-pad .pk-fn{ background:transparent; font-size:14.5px; font-weight:600; color:var(--ink-2); }
 .pin-pad svg{ width:23px; height:23px; }
 
+/* ---------- Images / Projets : épingler et supprimer ---------- */
+.lib-hint{ flex:none; margin:10px 18px 0; text-align:center; color:var(--muted); font-size:12.5px; }
+.lib-hint[hidden]{ display:none; }
+.lib-sel{ flex:none; display:none; align-items:center; gap:6px; padding:10px 18px 0; }
+.sheet.lib-selecting .lib-sel{ display:flex; }
+.sheet.lib-selecting .lib-hint{ display:none; }
+.lib-count{ min-width:28px; height:28px; border-radius:50%; background:var(--btn); color:var(--btn-ink); display:grid; place-items:center; font-size:13px; font-weight:700; }
+.lib-sel .lib-x{ width:36px; padding:0; display:grid; place-items:center; margin-left:auto; }
+.lib-sel .lib-x svg{ width:16px; height:16px; }
+.lib-img{ position:relative; border-radius:14px; overflow:hidden; cursor:zoom-in; -webkit-touch-callout:none; user-select:none; -webkit-user-select:none; transition:transform .2s var(--ease); }
+.img-grid .lib-img img{ border-radius:0; pointer-events:none; }
+.lib-selecting .lib-img{ cursor:pointer; }
+.lib-img.sel{ transform:scale(.93); }
+.lib-img.sel::after{ content:""; position:absolute; inset:0; border:3px solid var(--btn); border-radius:14px; pointer-events:none; }
+.lib-check{ position:absolute; top:8px; right:8px; width:24px; height:24px; border-radius:50%; background:rgba(251,248,241,.85); border:1.5px solid rgba(36,32,27,.25); display:none; place-items:center; color:var(--btn-ink); }
+.lib-check svg{ width:14px; height:14px; opacity:0; }
+.lib-selecting .lib-check{ display:grid; }
+.sel .lib-check{ background:var(--btn); border-color:var(--btn); }
+.sel .lib-check svg{ opacity:1; }
+.lib-pin{ position:absolute; top:8px; left:8px; width:24px; height:24px; border-radius:50%; background:rgba(251,248,241,.92); display:grid; place-items:center; }
+.lib-pin svg{ width:13px; height:13px; fill:var(--accent); }
+.cx-file.lib-file{ -webkit-touch-callout:none; user-select:none; -webkit-user-select:none; }
+.cx-file.lib-file .cx-file-tx{ flex:1; }
+.cx-file.lib-file .lib-pin{ position:static; background:none; width:auto; height:auto; flex:none; }
+.cx-file.lib-file .lib-check{ position:static; flex:none; }
+.cx-file.lib-file.sel{ background:var(--bg-3); }
+
 /* ---------- Ordinateur ---------- */
 @media (min-width: 900px){
   #messages{ padding-left:28px; padding-right:28px; }
@@ -711,7 +738,7 @@ html.no-account #auth{ display:flex; }
 </head>
 <body>
 <div id="app">
-  <div id="top-notice" role="status" aria-live="polite"><span class="tn-ic" data-logo></span><span class="tn-tx"><span class="tn-top"><span class="tn-title" id="top-notice-title">NEXO</span><span class="tn-time">maintenant</span></span><span id="top-notice-text"></span></span></div>
+  <div id="top-notice" role="status" aria-live="polite"><span class="tn-ic" data-logo></span><span class="tn-tx"><span class="tn-top"><span class="tn-title" id="top-notice-title">NEXO</span></span><span id="top-notice-text"></span></span></div>
 
 
   <div id="main">
@@ -773,16 +800,16 @@ html.no-account #auth{ display:flex; }
   <section class="page" id="security-page" aria-label="Confidentialité et sécurité" aria-hidden="true">
     <div class="page-head"><button class="round-btn" id="security-close-btn" type="button" aria-label="Retour"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></button></div>
     <div class="page-body">
-      <div class="sec-hero"><span class="sec-hero-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.8l7.2 2.9v5.6c0 4.7-3.1 8.3-7.2 9.9-4.1-1.6-7.2-5.2-7.2-9.9V5.7z"/><path d="M8.7 12.1l2.3 2.3 4.3-4.6"/></svg></span><h1>Confidentialité et sécurité</h1><p>Contrôle la manière dont tes chats sont enregistrés, protégés et conservés.</p></div>
+      <div class="sec-hero"><span class="sec-hero-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.8l7.2 2.9v5.6c0 4.7-3.1 8.3-7.2 9.9-4.1-1.6-7.2-5.2-7.2-9.9V5.7z"/><path d="M8.7 12.1l2.3 2.3 4.3-4.6"/></svg></span><h1>Confidentialité et sécurité</h1><p>Gère comment tes chats sont enregistrés et protégés.</p></div>
       <div class="grp-label">Chats</div>
       <div class="grp">
-        <button class="opt" type="button" data-sheet="ephemere"><span class="opt-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7.4 5.1A8 8 0 0 1 11.2 4"/><path d="M14.4 4.4a8 8 0 0 1 4.3 3.6"/><path d="M19.9 11.2a8 8 0 0 1-1.2 4.9"/><path d="M16.4 18.7a8 8 0 0 1-6.6 1.2L4.5 21l1.3-4.3A8 8 0 0 1 4.1 13"/><path d="M4.4 9.4a8 8 0 0 1 .9-1.8"/></svg></span><span class="opt-tx"><b>Chat éphémère</b><small>Un chat qui disparaît dès que tu le quittes.</small></span><svg class="opt-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button>
-        <button class="opt" type="button" data-sheet="verrou"><span class="opt-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4.8" y="10.2" width="14.4" height="10.3" rx="2.8"/><path d="M8.2 10.2V7.8a3.8 3.8 0 0 1 7.6 0v2.4"/><path d="M12 14.2v2.4"/></svg></span><span class="opt-tx"><b>Chats verrouillés</b><small>Protège un chat avec un code à 4 chiffres.</small></span><svg class="opt-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button>
+        <button class="opt" type="button" data-sheet="ephemere"><span class="opt-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7.4 5.1A8 8 0 0 1 11.2 4"/><path d="M14.4 4.4a8 8 0 0 1 4.3 3.6"/><path d="M19.9 11.2a8 8 0 0 1-1.2 4.9"/><path d="M16.4 18.7a8 8 0 0 1-6.6 1.2L4.5 21l1.3-4.3A8 8 0 0 1 4.1 13"/><path d="M4.4 9.4a8 8 0 0 1 .9-1.8"/></svg></span><span class="opt-tx"><b>Chat éphémère</b></span><svg class="opt-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button>
+        <button class="opt" type="button" data-sheet="verrou"><span class="opt-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4.8" y="10.2" width="14.4" height="10.3" rx="2.8"/><path d="M8.2 10.2V7.8a3.8 3.8 0 0 1 7.6 0v2.4"/><path d="M12 14.2v2.4"/></svg></span><span class="opt-tx"><b>Chats verrouillés</b><small>Code à 4 chiffres</small></span><svg class="opt-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button>
       </div>
       <div class="grp-label">Données</div>
       <div class="grp">
-        <button class="opt" type="button" data-sheet="donnees"><span class="opt-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="7.6" r="3.6"/><path d="M3.6 20.2a6.6 6.6 0 0 1 8.6-6.1"/><rect x="14.2" y="15.4" width="6.8" height="5.4" rx="1.4"/><path d="M15.9 15.4v-1.3a1.7 1.7 0 0 1 3.4 0v1.3"/></svg></span><span class="opt-tx"><b>Mes données</b><small>Exporte tes chats ou nettoie ton compte.</small></span><svg class="opt-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button>
-        <button class="opt" type="button" data-privacy><span class="opt-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7.5A2.5 2.5 0 0 0 5 5.5v13A2.5 2.5 0 0 0 7.5 21h9a2.5 2.5 0 0 0 2.5-2.5V8z"/><path d="M14 3v4a1 1 0 0 0 1 1h4"/><path d="M8.8 12.5h6.4M8.8 16h4.2"/></svg></span><span class="opt-tx"><b>Politique de confidentialité</b><small>Comment NEXO traite tes données.</small></span><svg class="opt-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button>
+        <button class="opt" type="button" data-sheet="donnees"><span class="opt-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="7.6" r="3.6"/><path d="M3.6 20.2a6.6 6.6 0 0 1 8.6-6.1"/><rect x="14.2" y="15.4" width="6.8" height="5.4" rx="1.4"/><path d="M15.9 15.4v-1.3a1.7 1.7 0 0 1 3.4 0v1.3"/></svg></span><span class="opt-tx"><b>Mes données</b><small>Exporter ou nettoyer</small></span><svg class="opt-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button>
+        <button class="opt" type="button" data-privacy><span class="opt-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7.5A2.5 2.5 0 0 0 5 5.5v13A2.5 2.5 0 0 0 7.5 21h9a2.5 2.5 0 0 0 2.5-2.5V8z"/><path d="M14 3v4a1 1 0 0 0 1 1h4"/><path d="M8.8 12.5h6.4M8.8 16h4.2"/></svg></span><span class="opt-tx"><b>Politique de confidentialité</b><small>Comment NEXO traite tes données</small></span><svg class="opt-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button>
       </div>
     </div>
   </section>
@@ -891,8 +918,8 @@ Quelques bugs mineurs peuvent encore subsister dans cette version. Ils feront l'
 
 NEXO TERRA 2.6.1
 Disponible depuis le 5 novembre 2026.</p></div></div>
-  <div class="sheet" id="sheet-images" role="dialog" aria-label="Images"><div class="sheet-grip"></div><div class="sheet-head"><button class="sheet-close" type="button" aria-label="Fermer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button><h3>Images</h3></div><div class="sheet-body"><div class="img-grid" id="images-grid"></div></div></div>
-  <div class="sheet" id="sheet-projects" role="dialog" aria-label="Projets"><div class="sheet-grip"></div><div class="sheet-head"><button class="sheet-close" type="button" aria-label="Fermer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button><h3>Projets</h3></div><div class="sheet-body"><div class="proj-list" id="projects-list"></div></div></div>
+  <div class="sheet" id="sheet-images" role="dialog" aria-label="Images"><div class="sheet-grip"></div><div class="sheet-head"><button class="sheet-close" type="button" aria-label="Fermer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button><h3>Images</h3></div><div class="sheet-body"><div class="img-grid" id="images-grid"></div></div><p class="lib-hint" id="lib-hint-images">Appuie longtemps pour épingler ou supprimer</p><div class="lib-sel" id="lib-sel-images"><span class="lib-count"></span><button class="sel-btn" type="button" data-act="pin">Épingler</button><button class="sel-btn danger" type="button" data-act="del">Supprimer</button><button class="sel-btn lib-x" type="button" data-act="x" aria-label="Annuler"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div></div>
+  <div class="sheet" id="sheet-projects" role="dialog" aria-label="Projets"><div class="sheet-grip"></div><div class="sheet-head"><button class="sheet-close" type="button" aria-label="Fermer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button><h3>Projets</h3></div><div class="sheet-body"><div class="proj-list" id="projects-list"></div></div><p class="lib-hint" id="lib-hint-projects">Appuie longtemps pour épingler ou supprimer</p><div class="lib-sel" id="lib-sel-projects"><span class="lib-count"></span><button class="sel-btn" type="button" data-act="pin">Épingler</button><button class="sel-btn danger" type="button" data-act="del">Supprimer</button><button class="sel-btn lib-x" type="button" data-act="x" aria-label="Annuler"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div></div>
   <div class="sheet" id="sheet-histoire" role="dialog" aria-label="Histoire de NEXO"><div class="sheet-grip"></div><div class="sheet-head"><button class="sheet-close" type="button" aria-label="Fermer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button><h3>Histoire de NEXO</h3></div><div class="sheet-body"><div class="story" id="story-text">NEXO AGI — L'histoire d'une intelligence artificielle
 
 De Neo.3 aux premières grandes générations de NEXO 
@@ -1233,12 +1260,12 @@ NEXO AGI — Une histoire en cours d'écriture.</div></div></div>
   <div class="sheet" id="sheet-memoire" role="dialog" aria-label="Mémoire"><div class="sheet-grip"></div><div class="sheet-head"><button class="sheet-close" type="button" aria-label="Fermer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button><h3>Mémoire</h3></div><div class="sheet-body"><div class="grp">
 <div class="switch-row flat"><b>Mémoire de discussion</b><button class="switch" id="memory-switch" type="button" role="switch" aria-checked="true" aria-label="Mémoire de discussion"></button></div>
 <div class="switch-row flat"><b>Mémoire inter-discussion</b><button class="switch" id="memory-cross-switch" type="button" role="switch" aria-checked="false" aria-label="Mémoire inter-discussion"></button></div>
-</div><p class="sheet-foot">Les mémoires inter-discussion permettent à NEXO de se souvenir de détails entre deux discussions.</p>
+</div><p class="sheet-foot">Inter-discussion : permet à NEXO de se souvenir du contexte principal entre 2 chats.</p>
 <div class="grp mem-perso"><button class="opt" type="button" data-sheet="perso"><span class="opt-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="9" cy="10.6" r="2.2"/><path d="M5.8 15.8a3.4 3.4 0 0 1 6.4 0"/><path d="M14.6 10h3.8M14.6 13.6h2.8"/></svg></span><span class="opt-tx"><b>Informations personnelles</b></span><span class="opt-val" id="val-perso">Aucune</span><svg class="opt-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button></div></div></div>
-  <div class="sheet" id="sheet-ephemere" role="dialog" aria-label="Chat éphémère"><div class="sheet-grip"></div><div class="sheet-head"><button class="sheet-close" type="button" aria-label="Fermer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button><h3>Chat éphémère</h3></div><div class="sheet-body"><div class="sh-hero"><span class="sh-hero-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7.4 5.1A8 8 0 0 1 11.2 4"/><path d="M14.4 4.4a8 8 0 0 1 4.3 3.6"/><path d="M19.9 11.2a8 8 0 0 1-1.2 4.9"/><path d="M16.4 18.7a8 8 0 0 1-6.6 1.2L4.5 21l1.3-4.3A8 8 0 0 1 4.1 13"/><path d="M4.4 9.4a8 8 0 0 1 .9-1.8"/></svg></span><p>Démarre une conversation qui ne sera enregistrée ni dans l'historique des chats ni dans la mémoire. Dès que tu le quittes (autre discussion ou nouveau chat), il est supprimé automatiquement.</p></div><button class="primary-btn full" id="eph-start" type="button">Lancer un chat éphémère</button></div></div>
-  <div class="sheet" id="sheet-verrou" role="dialog" aria-label="Chats verrouillés"><div class="sheet-grip"></div><div class="sheet-head"><button class="sheet-close" type="button" aria-label="Fermer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button><h3>Chats verrouillés</h3></div><div class="sheet-body"><div class="sh-hero"><span class="sh-hero-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4.8" y="10.2" width="14.4" height="10.3" rx="2.8"/><path d="M8.2 10.2V7.8a3.8 3.8 0 0 1 7.6 0v2.4"/><path d="M12 14.2v2.4"/></svg></span><p>Crée un chat protégé par un code à 4 chiffres. Le code sera demandé à chaque fois que tu voudras l'ouvrir.</p></div><button class="primary-btn full" id="lock-start" type="button">Créer un chat verrouillé</button><p class="sheet-foot center" id="lock-count"></p></div></div>
-  <div class="sheet" id="sheet-donnees" role="dialog" aria-label="Mes données"><div class="sheet-grip"></div><div class="sheet-head"><button class="sheet-close" type="button" aria-label="Fermer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button><h3>Mes données</h3></div><div class="sheet-body"><div class="sh-hero"><span class="sh-hero-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="7.6" r="3.6"/><path d="M3.6 20.2a6.6 6.6 0 0 1 8.6-6.1"/><rect x="14.2" y="15.4" width="6.8" height="5.4" rx="1.4"/><path d="M15.9 15.4v-1.3a1.7 1.7 0 0 1 3.4 0v1.3"/></svg></span><p>Télécharge une copie de tes discussions ou efface tout ce que NEXO garde sur cet appareil.</p></div><div class="grp"><button class="opt" type="button" id="data-export"><span class="opt-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.8v11"/><path d="M7.6 10.6L12 15l4.4-4.4"/><path d="M4.5 15.5v1.8a2.7 2.7 0 0 0 2.7 2.7h9.6a2.7 2.7 0 0 0 2.7-2.7v-1.8"/></svg></span><span class="opt-tx"><b>Exporter tous les chats</b><small>Télécharge toutes tes discussions.</small></span><svg class="opt-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button><button class="opt danger" type="button" id="data-clean"><span class="opt-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 6.5h15"/><path d="M9.5 6.5V5a1.5 1.5 0 0 1 1.5-1.5h2A1.5 1.5 0 0 1 14.5 5v1.5"/><path d="M6.5 6.5l.8 12a2 2 0 0 0 2 1.9h5.4a2 2 0 0 0 2-1.9l.8-12"/><path d="M10.2 10.5v6M13.8 10.5v6"/></svg></span><span class="opt-tx"><b>Nettoyer mon compte</b><small>Supprime tous les chats, les images et l'historique.</small></span><svg class="opt-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button></div><p class="sheet-foot">Les chats verrouillés ne sont pas exportés.</p></div></div>
-  <div class="sheet" id="sheet-perso" role="dialog" aria-label="Informations personnelles"><div class="sheet-grip"></div><div class="sheet-head"><button class="sheet-close" type="button" aria-label="Fermer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button><h3>Informations personnelles</h3></div><div class="sheet-body"><p class="sheet-p">Ce que NEXO doit savoir sur toi. Ces informations sont ajoutées à ses instructions pour personnaliser ses réponses.</p><textarea id="perso-text" maxlength="300" placeholder="Ex. : Je m'appelle Lubin, j'aime les IA."></textarea><div class="report-meta"><span id="perso-status"></span><span id="perso-count">0 / 300</span></div><button class="primary-btn full" id="perso-save" type="button">Enregistrer</button></div></div>
+  <div class="sheet" id="sheet-ephemere" role="dialog" aria-label="Chat éphémère"><div class="sheet-grip"></div><div class="sheet-head"><button class="sheet-close" type="button" aria-label="Fermer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button><h3>Chat éphémère</h3></div><div class="sheet-body"><div class="sh-hero"><span class="sh-hero-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7.4 5.1A8 8 0 0 1 11.2 4"/><path d="M14.4 4.4a8 8 0 0 1 4.3 3.6"/><path d="M19.9 11.2a8 8 0 0 1-1.2 4.9"/><path d="M16.4 18.7a8 8 0 0 1-6.6 1.2L4.5 21l1.3-4.3A8 8 0 0 1 4.1 13"/><path d="M4.4 9.4a8 8 0 0 1 .9-1.8"/></svg></span><p>Un chat qui n'est enregistré ni dans l'historique ni dans la mémoire.</p></div><button class="primary-btn full" id="eph-start" type="button">Lancer un chat éphémère</button></div></div>
+  <div class="sheet" id="sheet-verrou" role="dialog" aria-label="Chats verrouillés"><div class="sheet-grip"></div><div class="sheet-head"><button class="sheet-close" type="button" aria-label="Fermer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button><h3>Chats verrouillés</h3></div><div class="sheet-body"><div class="sh-hero"><span class="sh-hero-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4.8" y="10.2" width="14.4" height="10.3" rx="2.8"/><path d="M8.2 10.2V7.8a3.8 3.8 0 0 1 7.6 0v2.4"/><path d="M12 14.2v2.4"/></svg></span><p>Un chat protégé par un code à 4 chiffres, demandé à chaque ouverture.</p></div><button class="primary-btn full" id="lock-start" type="button">Créer un chat verrouillé</button><p class="sheet-foot center" id="lock-count"></p></div></div>
+  <div class="sheet" id="sheet-donnees" role="dialog" aria-label="Mes données"><div class="sheet-grip"></div><div class="sheet-head"><button class="sheet-close" type="button" aria-label="Fermer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button><h3>Mes données</h3></div><div class="sheet-body"><div class="sh-hero"><span class="sh-hero-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="7.6" r="3.6"/><path d="M3.6 20.2a6.6 6.6 0 0 1 8.6-6.1"/><rect x="14.2" y="15.4" width="6.8" height="5.4" rx="1.4"/><path d="M15.9 15.4v-1.3a1.7 1.7 0 0 1 3.4 0v1.3"/></svg></span><p>Télécharge tes discussions ou efface tes données.</p></div><div class="grp"><button class="opt" type="button" id="data-export"><span class="opt-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.8v11"/><path d="M7.6 10.6L12 15l4.4-4.4"/><path d="M4.5 15.5v1.8a2.7 2.7 0 0 0 2.7 2.7h9.6a2.7 2.7 0 0 0 2.7-2.7v-1.8"/></svg></span><span class="opt-tx"><b>Exporter tous les chats</b><small>Exporte tes discussions</small></span><svg class="opt-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button><button class="opt danger" type="button" id="data-clean"><span class="opt-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 6.5h15"/><path d="M9.5 6.5V5a1.5 1.5 0 0 1 1.5-1.5h2A1.5 1.5 0 0 1 14.5 5v1.5"/><path d="M6.5 6.5l.8 12a2 2 0 0 0 2 1.9h5.4a2 2 0 0 0 2-1.9l.8-12"/><path d="M10.2 10.5v6M13.8 10.5v6"/></svg></span><span class="opt-tx"><b>Nettoyer mon compte</b><small>Supprime toutes les données en laissant ton compte propre</small></span><svg class="opt-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button></div><p class="sheet-foot">Les chats verrouillés ne sont pas exportés.</p></div></div>
+  <div class="sheet" id="sheet-perso" role="dialog" aria-label="Informations personnelles"><div class="sheet-grip"></div><div class="sheet-head"><button class="sheet-close" type="button" aria-label="Fermer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button><h3>Informations personnelles</h3></div><div class="sheet-body"><p class="sheet-p">Ce que NEXO doit savoir sur toi pour mieux te répondre.</p><textarea id="perso-text" maxlength="300" placeholder="Ex. : Je m'appelle Lubin, j'aime les IA."></textarea><div class="report-meta"><span id="perso-status"></span><span id="perso-count">0 / 300</span></div><button class="primary-btn full" id="perso-save" type="button">Enregistrer</button></div></div>
   <div class="sheet" id="sheet-compte" role="dialog" aria-label="Compte"><div class="sheet-grip"></div><div class="sheet-head"><button class="sheet-close" type="button" aria-label="Fermer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button><h3>Compte</h3></div><div class="sheet-body">
       <div class="prof">
         <button class="avatar" id="avatar-btn" type="button" aria-label="Changer la photo de profil"><span id="avatar-letter" data-logo></span><img id="avatar-img" alt="" hidden><span class="avatar-edit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4z"/></svg></span></button>
@@ -4342,7 +4369,7 @@ window.NXAuthScene = (function(){
   }
   $id('new-chat-btn').addEventListener('click', () => createNewChat());
   async function unlockChat(chat){
-    const pin = await askPin({ title: 'Chat verrouillé', text: 'Entre le code à 4 chiffres pour ouvrir ce chat.',
+    const pin = await askPin({ title: 'Chat verrouillé', text: 'Entre le code à 4 chiffres',
       check: async p => (await pinHash(chat.pinSalt, p)) === chat.pinHash });
     if (pin === null || !conversations.includes(chat)) return;
     unlockedId = chat.id;
@@ -4440,7 +4467,7 @@ window.NXAuthScene = (function(){
     if (!chat || !(chat.ephemeral || chat.locked)) return null;
     const d = document.createElement('div'); d.className = 'chat-mode';
     d.innerHTML = chat.ephemeral ? EPH_SVG : LOCK_SVG;
-    const t = document.createElement('span'); t.textContent = chat.ephemeral ? 'Chat éphémère · supprimé dès que tu le quittes' : 'Chat verrouillé';
+    const t = document.createElement('span'); t.textContent = chat.ephemeral ? 'Chat éphémère' : 'Chat verrouillé';
     d.appendChild(t);
     return d;
   }
@@ -5210,7 +5237,7 @@ window.NXAuthScene = (function(){
   $id('eph-start').addEventListener('click', () => {
     leaveSettings();
     createNewChat({ ephemeral: true });
-    showTopNotice('Chat éphémère lancé : il sera supprimé dès que tu le quittes.', null, 3500, 'Chat éphémère');
+    showTopNotice('Chat éphémère lancé.', null, 2500, 'Chat éphémère');
   });
 
   // Code à 4 chiffres (clavier à l'écran + clavier physique)
@@ -5275,14 +5302,14 @@ window.NXAuthScene = (function(){
     $id('lock-count').textContent = n ? (n + (n > 1 ? ' chats verrouillés pour le moment.' : ' chat verrouillé pour le moment.')) : '';
   } };
   $id('lock-start').addEventListener('click', async () => {
-    const first = await askPin({ title: 'Choisis un code', text: '4 chiffres pour protéger ce chat.', stay: true });
+    const first = await askPin({ title: 'Choisis un code', text: '4 chiffres', stay: true });
     if (first === null) return;
-    const again = await askPin({ title: 'Confirme le code', text: 'Entre à nouveau les 4 chiffres.', check: p => p === first, bad: 'Les codes ne correspondent pas.' });
+    const again = await askPin({ title: 'Confirme le code', text: 'Entre-le une 2e fois', check: p => p === first, bad: 'Les codes ne correspondent pas.' });
     if (again === null) return;
     const salt = randHex(8), hash = await pinHash(salt, first);
     leaveSettings();
     createNewChat({ lock: { salt, hash } });
-    showTopNotice('Chat verrouillé créé. Le code sera demandé pour le rouvrir.', null, 3500, 'Chat verrouillé');
+    showTopNotice('Chat verrouillé créé.', null, 2500, 'Chat verrouillé');
   });
 
   // Mes données : exporter tous les chats / nettoyer le compte
@@ -5311,7 +5338,7 @@ window.NXAuthScene = (function(){
   }
   $id('data-export').addEventListener('click', exportChats);
   $id('data-clean').addEventListener('click', async () => {
-    const ok = await nexoConfirm({ title: 'Nettoyer ton compte ?', text: "Toutes tes discussions (même verrouillées), tes images et ton historique seront supprimés de cet appareil. Ton compte et tes réglages sont conservés.", okLabel: 'Nettoyer', danger: true });
+    const ok = await nexoConfirm({ title: 'Nettoyer ton compte ?', text: "Tes discussions, images et ton historique seront supprimés. Ton compte reste.", okLabel: 'Nettoyer', danger: true });
     if (!ok) return;
     haltForNav();
     conversations = []; selected.clear(); saveConversations();
@@ -5319,7 +5346,7 @@ window.NXAuthScene = (function(){
     closeSheet();
     currentChatId = null; draftChat = null; unlockedId = null;
     createNewChat();
-    showTopNotice('Compte nettoyé : discussions, images et historique supprimés.', null, 3500);
+    showTopNotice('Compte nettoyé.', null, 2500);
   });
 
   // -- Compte : création au premier lancement, modification, suppression --
@@ -5658,7 +5685,8 @@ window.NXAuthScene = (function(){
       put: (s, v) => tx(s, 'readwrite', o => o.put(v)).catch(() => null),
       get: (s, id) => tx(s, 'readonly', o => o.get(id)).catch(() => null),
       all: s => tx(s, 'readonly', o => o.getAll()).then(a => a || []).catch(() => []),
-      clear: s => tx(s, 'readwrite', o => o.clear()).catch(() => null)
+      clear: s => tx(s, 'readwrite', o => o.clear()).catch(() => null),
+      del: (s, id) => tx(s, 'readwrite', o => o.delete(id)).catch(() => null)
     };
   })();
   function saveImage(url, prompt){ return IDB.put('images', {id: 'i_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6), url, prompt: String(prompt || '').slice(0, 200), ts: Date.now()}); }
@@ -5692,11 +5720,11 @@ window.NXAuthScene = (function(){
     return {text: out.replace(/\n{3,}/g, '\n\n').trim(), files};
   }
   const IC_FILE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7.5A2.5 2.5 0 0 0 5 5.5v13A2.5 2.5 0 0 0 7.5 21h9a2.5 2.5 0 0 0 2.5-2.5V8z"/><path d="M14 3v4a1 1 0 0 0 1 1h4"/><path d="M9 13l-2 2 2 2M15 13l2 2-2 2"/></svg>';
-  function fileCard(f, sub){
+  function fileCard(f, sub, onClick){
     const c = document.createElement('button'); c.type = 'button'; c.className = 'cx-file';
     c.innerHTML = '<span class="cx-file-ic">' + IC_FILE + '</span><span class="cx-file-tx"><b></b><small></small></span>';
     c.querySelector('b').textContent = f.name; c.querySelector('small').textContent = sub;
-    c.addEventListener('click', () => openFileById(f.id));
+    c.addEventListener('click', onClick || (() => openFileById(f.id)));
     return c;
   }
   function addFileCards(bubble, files){
@@ -5748,25 +5776,88 @@ window.NXAuthScene = (function(){
   }
   $id('cx-viewer-dl').addEventListener('click', () => { if (curFile) downloadFile(curFile); });
   $id('cx-viewer-close').addEventListener('click', closeFile);
-  async function openImages(){
-    const g = $id('images-grid'); g.innerHTML = '';
-    const all = (await IDB.all('images')).sort((a, b) => b.ts - a.ts);
-    if (!all.length) g.innerHTML = '<div class="empty-note">Les images créées avec ELISA apparaîtront ici.</div>';
-    all.forEach(im => {
-      const i = document.createElement('img'); i.src = im.url; i.loading = 'lazy'; i.alt = im.prompt || 'Image';
-      i.addEventListener('click', () => openLightbox(im.url));
-      i.addEventListener('error', () => i.remove());
-      g.appendChild(i);
+  // Images & Projets : appui long pour sélectionner, puis épingler / supprimer (les épinglés restent en haut)
+  const PIN_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3 6.1 20.6l1.3-6.6-4.9-4.6 6.6-.8z"/></svg>';
+  const CHECK_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+  const LIB = {
+    images:   { store: 'images', box: 'images-grid',   items: [], sel: new Set(), empty: 'Les images créées avec ELISA apparaîtront ici.', one: 'image', many: 'images' },
+    projects: { store: 'files',  box: 'projects-list', items: [], sel: new Set(), empty: 'Les fichiers donnés par OXYGÈNE apparaîtront ici.', one: 'fichier', many: 'fichiers' }
+  };
+  function libToggle(k, id){ const L = LIB[k]; L.sel.has(id) ? L.sel.delete(id) : L.sel.add(id); libRender(k); }
+  function libRender(k){
+    const L = LIB[k], box = $id(L.box), sh = $id('sheet-' + k);
+    box.innerHTML = '';
+    const list = L.items.slice().sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0) || (b.pinned ? (b.pinnedAt || 0) - (a.pinnedAt || 0) : 0) || b.ts - a.ts);
+    if (!list.length) box.innerHTML = '<div class="empty-note">' + L.empty + '</div>';
+    list.forEach(it => {
+      let el;
+      if (k === 'images') {
+        el = document.createElement('div'); el.className = 'lib-img';
+        const i = document.createElement('img'); i.src = it.url; i.loading = 'lazy'; i.alt = it.prompt || 'Image';
+        i.addEventListener('error', () => el.remove());
+        el.appendChild(i);
+        if (it.pinned) el.insertAdjacentHTML('beforeend', '<span class="lib-pin">' + PIN_SVG + '</span>');
+        el.insertAdjacentHTML('beforeend', '<span class="lib-check">' + CHECK_SVG + '</span>');
+      } else {
+        el = fileCard(it, String(it.ext || '').toUpperCase() + ' · ' + String(it.code || '').split('\n').length + ' lignes · ' + new Date(it.ts).toLocaleDateString('fr-FR'), () => {});
+        el.classList.add('lib-file');
+        if (it.pinned) el.insertAdjacentHTML('beforeend', '<span class="lib-pin">' + PIN_SVG + '</span>');
+        el.insertAdjacentHTML('beforeend', '<span class="lib-check">' + CHECK_SVG + '</span>');
+      }
+      el.classList.toggle('sel', L.sel.has(it.id));
+      let timer = null, long = false, sx = 0, sy = 0;
+      const cancel = () => clearTimeout(timer);
+      el.addEventListener('pointerdown', e => { long = false; sx = e.clientX; sy = e.clientY; cancel(); timer = setTimeout(() => { long = true; if (navigator.vibrate) try { navigator.vibrate(12); } catch(_){} libToggle(k, it.id); }, 480); });
+      el.addEventListener('pointermove', e => { if (Math.abs(e.clientX - sx) > 8 || Math.abs(e.clientY - sy) > 8) cancel(); });
+      ['pointerup', 'pointercancel', 'pointerleave'].forEach(ev => el.addEventListener(ev, cancel));
+      el.addEventListener('contextmenu', e => e.preventDefault());
+      el.addEventListener('click', () => {
+        if (long) { long = false; return; }
+        if (L.sel.size) { libToggle(k, it.id); return; }
+        if (k === 'images') openLightbox(it.url); else openFileById(it.id);
+      });
+      box.appendChild(el);
     });
-    openSheet('images');
+    const n = L.sel.size;
+    sh.classList.toggle('lib-selecting', n > 0);
+    $id('lib-hint-' + k).hidden = !list.length;
+    const bar = $id('lib-sel-' + k);
+    bar.querySelector('.lib-count').textContent = n;
+    const allPinned = n > 0 && L.items.filter(x => L.sel.has(x.id)).every(x => x.pinned);
+    bar.querySelector('[data-act="pin"]').textContent = allPinned ? 'Désépingler' : 'Épingler';
+    requestAnimationFrame(() => refreshSheetScroll(sh));
   }
-  async function openProjects(){
-    const l = $id('projects-list'); l.innerHTML = '';
-    const all = (await IDB.all('files')).sort((a, b) => b.ts - a.ts);
-    if (!all.length) l.innerHTML = '<div class="empty-note">Les fichiers donnés par OXYGÈNE apparaîtront ici.</div>';
-    all.forEach(f => l.appendChild(fileCard(f, String(f.ext || '').toUpperCase() + ' · ' + String(f.code || '').split('\n').length + ' lignes · ' + new Date(f.ts).toLocaleDateString('fr-FR'))));
-    openSheet('projects');
+  async function libOpen(k){
+    const L = LIB[k];
+    L.items = await IDB.all(L.store); L.sel.clear();
+    libRender(k);
+    openSheet(k);
   }
+  Object.keys(LIB).forEach(k => {
+    const L = LIB[k];
+    sheetHooks[k] = { close: () => { if (L.sel.size) { L.sel.clear(); libRender(k); } } };
+    $id('lib-sel-' + k).addEventListener('click', async e => {
+      const b = e.target.closest('button[data-act]'); if (!b) return;
+      const picked = L.items.filter(x => L.sel.has(x.id));
+      if (b.dataset.act === 'x') { L.sel.clear(); libRender(k); return; }
+      if (!picked.length) return;
+      if (b.dataset.act === 'pin') {
+        const allPinned = picked.every(x => x.pinned), now = Date.now();
+        await Promise.all(picked.map(x => { if (allPinned) { delete x.pinned; delete x.pinnedAt; } else if (!x.pinned) { x.pinned = true; x.pinnedAt = now; } return IDB.put(L.store, x); }));
+        L.sel.clear(); libRender(k);
+        showTopNotice(allPinned ? 'Désépinglé.' : 'Épinglé.', null, 1800);
+      } else if (b.dataset.act === 'del') {
+        const n = picked.length, word = n > 1 ? L.many : L.one;
+        const ok = await nexoConfirm({ title: 'Supprimer ' + (n > 1 ? 'ces ' + n + ' ' + word : (k === 'images' ? 'cette image' : 'ce fichier')) + ' ?', text: 'Cette action est définitive.', okLabel: 'Supprimer', danger: true });
+        if (!ok) return;
+        await Promise.all(picked.map(x => IDB.del(L.store, x.id)));
+        L.items = L.items.filter(x => !L.sel.has(x.id)); L.sel.clear(); libRender(k);
+        showTopNotice(n > 1 ? n + ' ' + word + ' supprimés.' : (k === 'images' ? 'Image supprimée.' : 'Fichier supprimé.'), null, 1800);
+      }
+    });
+  });
+  const openImages = () => libOpen('images');
+  const openProjects = () => libOpen('projects');
   $id('images-btn').addEventListener('click', () => { closeSidebar(); openImages(); });
   $id('projects-btn').addEventListener('click', () => { closeSidebar(); openProjects(); });
   $id('history-btn').addEventListener('click', () => { closeSidebar(); openSheet('histoire'); });
