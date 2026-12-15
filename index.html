@@ -3002,7 +3002,11 @@ window.NXMascot = (function(){
     pose.eyes = 'open';
   }
   // =====================================================================
-  // BAGARRE À L'ÉPÉE (tous les modèles)
+  // BAGARRE (tous les modèles, chacun son adversaire)
+  //   OXYGÈNE : Neo contre Clawd, puis 2 contre 2 face à deux bugs (ci-dessous)
+  //   ZÉPHYR  : Neo contre GPT, en duel à l'épée (pas de bugs)
+  //   ELISA   : Neo contre Nano Banana, en duel au pinceau (pas de bugs)
+  //   Version OXYGÈNE :
   //   Neo file à gauche, puis Neo et Clawd (la mascotte de Claude Code)
   //   arrivent chacun d'un côté, dégainent et croisent le fer.
   //   Deux bugs débarquent : 2 contre 2 ! Tout le monde disparaît dans un
@@ -3011,11 +3015,21 @@ window.NXMascot = (function(){
   // =====================================================================
   var fight = null, fightFirst = true;
   var FC = { clawd:'#d97757', bugBody:'#6b3fa0', bugDark:'#4a2a73', bugEye:'#ffd23f',
-    blade:'#e8eef2', hilt:'#7a4e2d', guard:'#c9a14a', cloud:'#f3ead8', cloudDark:'#e2d6bf', bandage:'#ecd3a8', burst:'#f2c14e' };
+    blade:'#e8eef2', hilt:'#7a4e2d', guard:'#c9a14a', cloud:'#f3ead8', cloudDark:'#e2d6bf', bandage:'#ecd3a8', burst:'#f2c14e',
+    banana:'#f6d23c', bananaEdge:'#c98f12', bananaLight:'#fff3a6', stem:'#6b4a2b', gptWhite:'#fffdf8', ferrule:'#b9c0c7' };
+  // Nano Banana : une banane debout (D = contour, Y = jaune, L = reflet, S = queue, T = bout)
+  var BANANA_G = ["......SS....", ".....SS.....", ".....DSD....", "....DDDD....", "...DYYYYD...", "..DLYYYYD...", "..DLYYYYD...", ".DLYYYYYD...",
+                  ".DLYYYYYD...", "DLYYYYYYD...", "DLYYYYYYD...", "DLYYYYYYYD..", ".DLYYYYYYD..", ".DLYYYYYYD..", "..DLYYYYYYD.", "...DLYYYYYD.",
+                  "....DDYYYYD.", "......DDYYD.", "........DDD.", ".........TT."];
+  var BANANA_COL = { D:'#c98f12', Y:'#f6d23c', L:'#fff3a6', S:'#6b4a2b', T:'#6b4a2b' };
+  // GPT : le logo (image détourée), on lui dessine des yeux par-dessus
+  var GPT_IMG = new Image();
+  GPT_IMG.src = 'data:image/png;base64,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';
   var CLAWD_G = ["..############..", "..############..", "..############..", "..############..",
                  "################", "################", "..############..", "..############.."];
   var BUG_G = ["..#......#..", "...#....#...", "..########..", ".##########.", ".##########.", "############", ".##########."];
   var BANGS = ['POW !', 'BAM !', 'PAF !', 'CLANG !', 'BONK !', 'ZBAF !', 'AÏE !', 'SBLAM !', 'TCHAK !', 'VLAN !'];
+  var BANGS_BRUSH = ['SPLASH !', 'SPLAT !', 'FLOC !', 'POW !', 'PAF !', 'BAM !', 'AÏE !', 'SCHLAK !', 'PLOUF !'];
 
   function blk(x, y, w, h, col){ if (col) ctx.fillStyle = col; ctx.fillRect(x, y, w, h); }
   // trait épais fait de petits carrés (bras, lames)
@@ -3031,6 +3045,21 @@ window.NXMascot = (function(){
     thick(x - cx * 3, y - sy * 3, x, y, 1.2, FC.hilt);                                      // poignée
     thick(x + cx * 1.2 - px * 3, y + sy * 1.2 - py * 3, x + cx * 1.2 + px * 3, y + sy * 1.2 + py * 3, 1.2, FC.guard);   // garde
   }
+  // Pinceau (bataille d'ELISA) : manche en bois, virole en métal, poils trempés dans la peinture
+  function drawBrush(x, y, ang, len, paint){
+    var cx = Math.cos(ang), sy = Math.sin(ang), at = function(t){ return { x:x + cx * len * t, y:y + sy * len * t }; };
+    var h0 = { x:x - cx * 3, y:y - sy * 3 }, f0 = at(.56), f1 = at(.7), b1 = at(.94), tip = at(1);
+    thick(h0.x, h0.y, f0.x, f0.y, 2.4, C.ink); thick(h0.x + cx * .4, h0.y + sy * .4, f0.x, f0.y, 1.2, FC.hilt);
+    thick(f0.x, f0.y, f1.x, f1.y, 3, C.ink); thick(f0.x + cx * .3, f0.y + sy * .3, f1.x - cx * .3, f1.y - sy * .3, 1.8, FC.ferrule);
+    thick(f1.x, f1.y, b1.x, b1.y, 3.6, C.ink); thick(b1.x, b1.y, tip.x, tip.y, 2, C.ink);
+    thick(f1.x + cx * .5, f1.y + sy * .5, b1.x - cx * .2, b1.y - sy * .2, 2.4, paint || PAINT[0]);
+    thick(b1.x - cx * .2, b1.y - sy * .2, tip.x - cx * .5, tip.y - sy * .5, .9, paint || PAINT[0]);
+  }
+  function drawWeapon(x, y, ang, len, paint){ if (fight && fight.brush) drawBrush(x, y, ang, len, paint); else drawSword(x, y, ang, len); }
+  function paintSparks(x, y, n){
+    for (var i = 0; i < n; i++) spawn({ t:'sq', x:x, y:y, vx:rnd(-80, 80), vy:rnd(-90, 10), g:240, life:rnd(.35, .7), age:0, size:1 + (Math.random() < .6 ? 1 : 0), col:pick(PAINT) });
+  }
+  function clashSparks(x, y, n){ if (fight && fight.brush) paintSparks(x, y, n); else sparks(x, y, n); }
   function bang(txt, x, y, size, rot, life){
     if (!fight) return;
     size = size || 8;
@@ -3055,9 +3084,61 @@ window.NXMascot = (function(){
     ctx.restore(); snap = true;
   }
 
-  // Clawd et les bugs : petits personnages pixel (x = milieu, y = pieds)
+  // GPT : le logo + petites jambes + yeux expressifs (x = milieu, y = pieds)
+  function drawGpt(a){
+    var k = a.k, D = 17 * k, u = D / 17, dir = a.flip ? -1 : 1, by = (a.dy || 0) * k, legH = 2 * k;
+    var cy = a.y - legH - D / 2 + by, I = C.ink, W8 = FC.gptWhite;
+    ctx.save(); snap = false; ctx.setTransform(Q, 0, 0, Q, 0, 0);
+    ctx.translate(a.x, cy); if (a.rot) ctx.rotate(a.rot); ctx.scale(dir, 1);
+    // jambes (une sur deux se lève en marchant)
+    [-3.2, 1.6].forEach(function(lx, i){
+      var lift = a.walk && (i % 2) === a.ph ? 1 : 0;
+      ctx.fillStyle = I; ctx.fillRect(lx * u, D / 2 - u * .8, 1.6 * u, legH + u * .8 - by - lift * k);
+    });
+    ctx.rotate((a.spin || 0) * dir);
+    if (GPT_IMG.complete && GPT_IMG.naturalWidth) ctx.drawImage(GPT_IMG, -D / 2, -D / 2, D, D);
+    ctx.rotate(-(a.spin || 0) * dir);
+    // yeux : deux pastilles blanches cerclées, puis l'expression
+    var e = a.eyes, ex = 2.5 * u, ey = -.2 * u, R = (e === 'wide' ? 2.35 : 2.05) * u;
+    function eye(sx){ var x0 = sx * ex; ctx.beginPath(); ctx.ellipse(x0, ey, R + .7 * u, R * 1.12 + .7 * u, 0, 0, Math.PI * 2); ctx.fillStyle = I; ctx.fill();
+      ctx.beginPath(); ctx.ellipse(x0, ey, R, R * 1.12, 0, 0, Math.PI * 2); ctx.fillStyle = W8; ctx.fill(); }
+    function bar(x0, y0, x1, y1, w){ ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.lineWidth = w || .9 * u; ctx.lineCap = 'round'; ctx.strokeStyle = I; ctx.stroke(); }
+    function pupil(sx, dx, dy, w, h){ ctx.fillStyle = I; ctx.fillRect(sx * ex + dx * u - w * u / 2, ey + dy * u - h * u / 2, w * u, h * u); }
+    function cross(sx){ var x0 = sx * ex, r = 1.1 * u; bar(x0 - r, ey - r, x0 + r, ey + r); bar(x0 + r, ey - r, x0 - r, ey + r); }
+    eye(-1); eye(1);
+    if (e === 'happy') { [-1, 1].forEach(function(sx){ var x0 = sx * ex; bar(x0 - 1.2 * u, ey + .5 * u, x0, ey - .7 * u); bar(x0, ey - .7 * u, x0 + 1.2 * u, ey + .5 * u); }); }
+    else if (e === 'ko') { cross(-1); cross(1); }
+    else if (e === 'hurt') { cross(-1); pupil(1, 0, .4, 1.6, .8); }
+    else if (e === 'half') { pupil(-1, .4, .7, 1.2, 1.2); pupil(1, .4, .7, 1.2, 1.2);
+      [-1, 1].forEach(function(sx){ ctx.fillStyle = I; ctx.fillRect(sx * ex - R, ey - R * 1.15, R * 2, R * 1.05); }); }
+    else if (e === 'wide') { pupil(-1, .2, 0, .9, .9); pupil(1, .2, 0, .9, .9); }
+    else {
+      pupil(-1, .5, .2, 1.3, 2); pupil(1, .5, .2, 1.3, 2);
+      if (e === 'squint') {   // sourcils froncés : il est prêt à se battre
+        bar(-ex - 2 * u, ey - 2.7 * u, -ex + 1.5 * u, ey - 1.5 * u, 1.1 * u); bar(ex + 2 * u, ey - 2.7 * u, ex - 1.5 * u, ey - 1.5 * u, 1.1 * u);
+      }
+    }
+    ctx.restore(); snap = true;
+    if (a.sword && !a.rot) { var hx = a.x + dir * (D / 2 + .5 * u), hy = cy + 2.5 * u; drawWeapon(hx, hy, dir > 0 ? a.ang : Math.PI - a.ang, a.len, PAINT[2]); }
+  }
+  // Nano Banana : yeux et expressions en pixels
+  function bananaEyes(put, e, by){
+    var I = C.ink, a = 3, b = 6, y = 9 + by;   // colonnes des yeux, ligne du haut
+    if (e === 'squint') { put(a, y + .5, I, 1, 1.2); put(b, y + .5, I, 1, 1.2); put(a - .6, y - .9, I, .7, .6); put(a, y - .5, I, .8, .6); put(b + .9, y - .9, I, .7, .6); put(b, y - .5, I, .8, .6); }
+    else if (e === 'happy') { [a - .5, b - .5].forEach(function(x){ put(x, y + .6, I, .6, .6); put(x + .6, y, I, .8, .6); put(x + 1.4, y + .6, I, .6, .6); }); put(a + 1, y + 2.6, I, 2, .6); put(a + .5, y + 2.1, I, .6, .6); put(b - .1, y + 2.1, I, .6, .6); }
+    else if (e === 'wide') { put(a, y - .5, I, 1, 2.6); put(b, y - .5, I, 1, 2.6); put(a, y - .5, '#ffffff', .5, .5); put(b, y - .5, '#ffffff', .5, .5); put(a + 1.2, y + 2.8, I, 1.6, 1.2); }
+    else if (e === 'half') { put(a, y + .8, I, 1, 1); put(b, y + .8, I, 1, 1); put(a - .3, y + .3, FC.bananaEdge, 1.6, .5); put(b - .3, y + .3, FC.bananaEdge, 1.6, .5); }
+    else if (e === 'ko' || e === 'hurt') {
+      [a - .5, b - .5].forEach(function(x, i){ if (e === 'hurt' && i) { put(x + .2, y + .8, I, 1.6, .6); return; } put(x, y, I, .6, .6); put(x + 1.4, y, I, .6, .6); put(x + .7, y + .7, I, .6, .6); put(x, y + 1.4, I, .6, .6); put(x + 1.4, y + 1.4, I, .6, .6); });
+      put(a + 1, y + 2.8, I, 2, .6);
+    }
+    else { put(a, y, I, 1, 2); put(b, y, I, 1, 2); put(a, y, '#ffffff', .5, .5); put(b, y, '#ffffff', .5, .5); }
+  }
+  // Clawd, les bugs et Nano Banana : petits personnages pixel (x = milieu, y = pieds)
   function drawActor(a){
     if (!a || a.hide) return;
+    if (a.type === 'gpt') { drawGpt(a); return; }
+    if (a.type === 'banana') { drawBananaActor(a); return; }
     var clawd = a.type === 'clawd', g = clawd ? CLAWD_G : BUG_G, gw = g[0].length, gh = g.length, legH = 2, tot = gh + legH;
     var k = a.k, dir = a.flip ? -1 : 1, by = a.dy || 0, rot = a.rot || 0, ox = a.x, oy = a.y;
     var body = clawd ? FC.clawd : FC.bugBody;
@@ -3101,7 +3182,25 @@ window.NXMascot = (function(){
       ctx.globalAlpha = 1;
     }
     if (rot) { ctx.restore(); snap = true; return; }
-    if (a.sword) { var h = clawd ? pt(16, 5) : pt(12, 5.5); drawSword(h.x, h.y, dir > 0 ? a.ang : Math.PI - a.ang, a.len); }
+    if (a.sword) { var h = clawd ? pt(16, 5) : pt(12, 5.5); drawWeapon(h.x, h.y, dir > 0 ? a.ang : Math.PI - a.ang, a.len); }
+  }
+  function drawBananaActor(a){
+    var g = BANANA_G, gw = g[0].length, gh = g.length, legH = 2, tot = gh + legH;
+    var k = a.k, dir = a.flip ? -1 : 1, by = a.dy || 0, rot = a.rot || 0, ox = a.x, oy = a.y;
+    function put(c, r, col, w, h){
+      w = w || 1; h = h || 1;
+      var lx = (dir > 0 ? (c - gw / 2) : (gw / 2 - c - w)) * k, ly = (r - tot) * k;
+      ctx.fillStyle = col;
+      if (!rot) ctx.fillRect(ox + lx, oy + ly, w * k, h * k);
+      else ctx.fillRect(lx - .12, ly + tot * k / 2 - .12, w * k + .24, h * k + .24);
+    }
+    function pt(c, r){ return { x:ox + (dir > 0 ? (c - gw / 2) : (gw / 2 - c)) * k, y:oy + (r + by - tot) * k }; }
+    if (rot) { ctx.save(); snap = false; ctx.setTransform(Q, 0, 0, Q, 0, 0); ctx.translate(ox, oy - tot * k / 2); ctx.rotate(rot); }
+    [7.6, 9.8].forEach(function(c, i){ var lift = a.walk && (i % 2) === a.ph ? 1 : 0; put(c, gh + by - 1.5, C.ink, 1, legH - by - lift + 1.5); });
+    for (var r = 0; r < gh; r++) for (var c = 0; c < gw; c++) { var ch = g[r][c]; if (ch !== '.') put(c, r + by, BANANA_COL[ch]); }
+    bananaEyes(put, a.eyes, by);
+    if (rot) { ctx.restore(); snap = true; return; }
+    if (a.sword) { var h = pt(9.6, 12); drawWeapon(h.x, h.y, dir > 0 ? a.ang : Math.PI - a.ang, a.len, FC.banana); }
   }
   // Hachures + pansement sur Neo (dessinés avec lui, donc ils suivent ses rotations)
   function drawHurt(hc){
@@ -3120,8 +3219,8 @@ window.NXMascot = (function(){
     return cl;
   }
   function addLimb(cl){
-    var owner = pick(['neo', 'clawd', 'bug', 'neo', 'clawd', 'bug']);
-    var kind = owner === 'bug' ? pick(['dagger', 'fist', 'foot']) : pick(['sword', 'sword', 'fist', 'foot']);
+    var owner = pick(fight && fight.owners ? fight.owners : ['neo', 'clawd', 'bug']);
+    var kind = owner === 'bug' ? pick(['dagger', 'fist', 'foot']) : pick([fight && fight.brush ? 'brush' : 'sword', fight && fight.brush ? 'brush' : 'sword', 'fist', 'foot']);
     var ang = rnd(0, Math.PI * 2); if (Math.sin(ang) > .45) ang = -ang;   // pas dans le sol
     cl.limbs.push({ owner:owner, kind:kind, ang:ang, age:0, life:rnd(.22, .4), len:kind === 'foot' ? 8 : 11 });
   }
@@ -3133,11 +3232,12 @@ window.NXMascot = (function(){
       var ext = Math.sin(Math.PI * Math.min(1, l.age / l.life)), cx = Math.cos(l.ang), sy = Math.sin(l.ang);
       var b0 = cl.R * .35, b1 = cl.R * .62 + ext * (cl.R * .35 + l.len);
       var x0 = ox + cx * b0, y0 = oy + sy * b0 * .7, x1 = ox + cx * b1, y1 = oy + sy * b1 * .7;
-      var col = l.owner === 'neo' ? C.ink : l.owner === 'clawd' ? FC.clawd : FC.bugBody;
+      var col = l.owner === 'neo' ? C.ink : l.owner === 'clawd' ? FC.clawd : l.owner === 'gpt' ? FC.gptWhite : l.owner === 'banana' ? FC.banana : FC.bugBody;
       if (l.owner !== 'neo') thick(x0, y0, x1, y1, 4.4, C.ink);
       thick(x0, y0, x1, y1, 3, col);
       var wa = Math.atan2(y1 - y0, x1 - x0);
-      if (l.kind === 'sword' || l.kind === 'dagger') drawSword(x1, y1, wa, l.kind === 'sword' ? 17 : 10);
+      if (l.kind === 'brush') drawBrush(x1, y1, wa, 17, l.owner === 'neo' ? PAINT[2] : FC.banana);
+      else if (l.kind === 'sword' || l.kind === 'dagger') drawSword(x1, y1, wa, l.kind === 'sword' ? 17 : 10);
       else { var r = l.kind === 'foot' ? 3.2 : 2.6; drawBlob(x1, y1, r + 1, C.ink); drawBlob(x1, y1, r, col); }
     });
     cl.puffs.forEach(function(p, i){ drawBlob(ox + p.dx + Math.sin(T * 23 + i * 1.7) * 1.4 * jit, oy + p.dy + Math.cos(T * 19 + i) * 1.1 * jit, p.r * (1 + .07 * Math.sin(T * 17 + i)) + 1.3, C.ink); });
@@ -3158,7 +3258,7 @@ window.NXMascot = (function(){
     drawActor(fight.clawd);
     if (fight.neoSword && M.visible && !M.ball) {
       var h = HAND_R[pose.armR] || HAND_R.out, hp = mpos(h[0], h[1]);
-      drawSword(hp.x, hp.y, M.flip ? Math.PI - fight.neoAng : fight.neoAng, fight.neoLen);
+      drawWeapon(hp.x, hp.y, M.flip ? Math.PI - fight.neoAng : fight.neoAng, fight.neoLen, PAINT[2]);
     }
     if (fight.cloud) drawCloud(fight.cloud);
     fight.texts.forEach(drawBang);
@@ -3173,7 +3273,8 @@ window.NXMascot = (function(){
       cl.limbs = cl.limbs.filter(function(l){ return l.age < l.life; });
       if (cl.active) {
         cl.next -= dt; if (cl.next <= 0) { cl.next = rnd(.08, .2); addLimb(cl); }
-        cl.tn -= dt; if (cl.tn <= 0) { cl.tn = rnd(.3, .5); bang(pick(BANGS), cl.x + rnd(-cl.R, cl.R), cl.y + rnd(-cl.R * .9, cl.R * .2) - 6, rnd(6.5, 9.5), null, .55); }
+        cl.tn -= dt; if (cl.tn <= 0) { cl.tn = rnd(.3, .5); bang(pick(f.brush ? BANGS_BRUSH : BANGS), cl.x + rnd(-cl.R, cl.R), cl.y + rnd(-cl.R * .9, cl.R * .2) - 6, rnd(6.5, 9.5), null, .55); }
+        if (f.brush && Math.random() < dt * 6) paintSparks(cl.x + rnd(-cl.R * .6, cl.R * .6), cl.y + rnd(-cl.R * .5, 0), 3);
         cl.sn -= dt; if (cl.sn <= 0) { cl.sn = rnd(.1, .25); var a = rnd(-Math.PI, 0);
           spawn({ t:'g', g:'star', x:cl.x + Math.cos(a) * cl.R * .7, y:cl.y + Math.sin(a) * cl.R * .5, vx:Math.cos(a) * 60, vy:Math.sin(a) * 50 - 20, life:.7, age:0, col:pick([C.star, C.bang, C.ink]), k:1 }); }
       }
@@ -3194,11 +3295,67 @@ window.NXMascot = (function(){
   function neoStop(){ pose.liftL = pose.liftR = 0; pose.dy = 0; }
   function bangAbove(x, y){ spawn({ t:'g', g:'!', x:x - 1, y:y - 6, vx:0, vy:-8, life:.8, age:0, col:C.bang, k:2 }); }
 
+  function* soloBrawl(F, rv, rk, gy, cx){
+    // 5) Plus d'épées en l'air : ils foncent l'un sur l'autre
+    pose.eyes = 'squint'; rv.eyes = 'squint'; F.neoAng = rv.ang = -1.2;
+    say(rk === 'gpt' ? 'Tu vas voir, GPT !' : 'À nous deux, la banane !', 1.4);
+    yield* wait(1.1);
+    var p0 = [M.x, rv.x], c = cx();
+    rv.walk = true;
+    yield* wait(.35, function(k){
+      M.x = lerp(p0[0], c - 8, k); rv.x = lerp(p0[1], c + 8, k);
+      var ph = Math.floor(k * 6) % 2; neoStep(ph, true); rv.ph = ph;
+    });
+    neoStop();
+    F.cloud = makeCloud(c, gy() - 18, 32);
+    puff(c, gy() - 17, 24, C.dust, 70, 10);
+    M.visible = false; rv.hide = true; F.neoSword = false;
+    bang('BAGARRE !', c, gy() - 62, 9, -.12, .9);
+    yield* wait(3.6, function(){ F.cloud.x = cx(); F.cloud.y = gy() - 18; });
+
+    // 6) L'adversaire est éjecté du nuage
+    rv.hide = false; rv.fly = true; rv.sword = false; rv.eyes = 'ko'; rv.walk = false; rv.spin = 0;
+    rv.x = c + 10; rv.y = gy() - 10; rv.vx = 170; rv.vy = -260; rv.vr = 11;
+    bang(rk === 'gpt' ? 'BONK !' : 'SPLATCH !', c + 22, gy() - 40, 8.5, .25, .8);
+    if (F.brush) paintSparks(c + 12, gy() - 20, 18);
+    yield* wait(.8);
+
+    // 7) Le nuage se dissipe : Neo a gagné… mais il est bien amoché
+    F.cloud.active = false; F.cloud.limbs = [];
+    M.visible = true; M.x = c - 6; M.y = gy(); M.flip = false; M.hurt = 1;
+    pose.eyes = 'half'; pose.armL = 'down'; pose.armR = 'low';
+    F.neoSword = true; F.neoLen = 7; F.neoAng = 1.1;                                   // arme cassée
+    puff(c, gy() - 17, 18, C.dust, 60, 14);
+    yield* wait(.8, function(k){ F.cloud.alpha = 1 - k; F.cloud.R = 32 + 14 * k; });
+    F.cloud = null;
+    yield* dazed(1.4);
+    sweat();
+    F.neoSword = false;
+    pose.eyes = 'happy'; pose.armR = 'up';
+    bang('VICTOIRE !', M.x, gy() - 56, 8, -.08, 1);
+    say(rk === 'gpt' ? 'GPT au tapis… aïe.' : 'Nano Banana en compote… aïe.', 1.9);
+    yield* wait(1.4);
+    pose.armR = 'down';
+
+    // 8) Neo rentre chez lui en boitant
+    var tt = 0, guard = 0;
+    while (guard++ < 1500) {
+      var dt = yield; tt += dt;
+      var ph = Math.floor(tt * 4) % 2, d = homeSpot().x - M.x;
+      if (Math.abs(d) > 1.2) { M.x += Math.sign(d) * Math.min(Math.abs(d), (ph ? 28 : 9) * dt); M.flip = d < 0; neoStep(ph); M.rot = (ph ? .08 : -.03) * (M.flip ? -1 : 1); M.y = gy(); }
+      else { M.x = homeSpot().x; M.y = gy(); break; }
+    }
+    M.rot = 0; M.flip = false; neoStop(); pose.armL = pose.armR = 'down';
+  }
+
   function* swordFight(){
     if (!stillHome() || W < 150) return;
     putAwayEasel(); hush(); M.prop = null; M.tool = null; M.toolL = null; pose.sit = false; M.rot = 0;
     var gy = function(){ return homeSpot().y; }, cx = function(){ return clamp(homeSpot().x, 72, W - 72); };
-    fight = { clawd:null, bugs:[], cloud:null, texts:[], neoSword:false, neoAng:-1.3, neoLen:22 };
+    var rk = cfg.model === 'zephyr' ? 'gpt' : cfg.model === 'elisa' ? 'banana' : 'clawd';   // l'adversaire dépend du modèle
+    var duo = rk === 'clawd';                                                                // les bugs ne viennent que pour OXYGÈNE
+    fight = { clawd:null, bugs:[], cloud:null, texts:[], neoSword:false, neoAng:-1.3, neoLen:22, brush:rk === 'banana',
+              owners:duo ? ['neo', 'clawd', 'bug'] : ['neo', rk] };
     var F = fight;
     M.anchored = false; M.hurt = 0;
 
@@ -3211,129 +3368,134 @@ window.NXMascot = (function(){
     yield* wait(.6);
 
     // 2) Neo arrive par la gauche, Clawd par la droite
-    var clawd = F.clawd = { type:'clawd', x:W + 34, y:gy(), k:2.2, flip:true, eyes:'squint', walk:true, ph:0, dy:0, ang:-1.3, sword:false, len:22, hurt:0, rot:0 };
+    var clawd = F.clawd = { type:rk, x:W + 34, y:gy(), k:rk === 'gpt' ? 1.75 : rk === 'banana' ? 1.7 : 2.2, flip:true, eyes:'squint', walk:true, ph:0, dy:0, ang:-1.3, sword:false, len:22, hurt:0, rot:0 };
     M.flip = false; M.x = -34; M.y = gy(); pose.eyes = 'squint';
     var nx0 = M.x, cx0 = clawd.x;
     yield* wait(1.8, function(k, t){
       var ph = Math.floor(t * 8) % 2;
       M.x = lerp(nx0, cx() - 36, ease(k)); M.y = gy(); neoStep(ph);
       clawd.x = lerp(cx0, cx() + 36, ease(k)); clawd.y = gy(); clawd.ph = ph; clawd.dy = ph ? 0 : -1;
+      if (rk === 'gpt') clawd.spin = t * 2.2;                                                // le logo tourne en marchant
     });
     neoStop(); pose.armL = pose.armR = 'down'; clawd.walk = false; clawd.dy = 0;
     yield* wait(.5);
-    say('En garde !', 1.3);
+    say(rk === 'gpt' ? 'En garde GPT !' : rk === 'banana' ? 'En garde Nano Banana !' : 'En garde !', 1.5);
     yield* wait(.6);
+    if (!duo) { clawd.eyes = 'happy'; yield* wait(.5, function(k){ clawd.dy = Math.floor(k * 6) % 2 ? -1 : 0; }); clawd.dy = 0; clawd.eyes = 'squint'; }   // il accepte le duel
 
     // 3) Ils dégainent
     pose.armR = 'out'; pose.armL = 'up'; F.neoSword = true; clawd.sword = true;
-    bang('SHING !', cx(), gy() - 54, 7, 0, .8);
-    var hn = mpos(HAND_R.out[0], HAND_R.out[1]); sparks(hn.x + 6, hn.y - 18, 6); sparks(clawd.x - 24, hn.y - 18, 6);
+    bang(F.brush ? 'PINCEAUX !' : 'SHING !', cx(), gy() - 54, 7, 0, .8);
+    var hn = mpos(HAND_R.out[0], HAND_R.out[1]); clashSparks(hn.x + 6, hn.y - 18, 6); clashSparks(clawd.x - 24, hn.y - 18, 6);
     yield* wait(.8);
 
     // 4) Duel : trois coups d'épée
-    var words = ['CLANG !', 'TCHAK !', 'CLING !'];
+    var words = F.brush ? ['SPLASH !', 'SPLAT !', 'FLOC !'] : ['CLANG !', 'TCHAK !', 'CLING !'];
     for (var i = 0; i < 3; i++) {
       var nb = M.x, cb = clawd.x;
       yield* wait(.24, function(k){ F.neoAng = clawd.ang = lerp(-.7, -1.7, ease(k)); M.x = nb - 3 * k; clawd.x = cb + 3 * k; });
       yield* wait(.12, function(k){ F.neoAng = clawd.ang = lerp(-1.7, -.3, k); M.x = nb - 3 + 9 * k; clawd.x = cb + 3 - 9 * k; pose.liftR = 2; });
       var mx = (M.x + clawd.x) / 2, my = gy() - 26;
-      sparks(mx, my, 16); bang(words[i], mx + (i - 1) * 6, my - 16, 8, null, .6);
+      clashSparks(mx, my, 16); bang(words[i], mx + (i - 1) * 6, my - 16, 8, null, .6);
       yield* wait(.32, function(k){ M.x = nb + 6 - 6 * ease(k); clawd.x = cb - 6 + 6 * ease(k); pose.liftR = 0; F.neoAng = clawd.ang = lerp(-.3, -.8, k); });
     }
     pose.eyes = 'half'; clawd.eyes = 'half'; sweat();
     yield* wait(.7);
 
-    // 5) Deux bugs débarquent : 2 contre 2 !
-    var b1 = { type:'bug', x:-30, y:gy(), k:2, flip:false, eyes:'open', walk:true, ph:0, dy:0, ang:-.9, sword:true, len:13, rot:0 };
-    var b2 = { type:'bug', x:W + 30, y:gy(), k:2, flip:true, eyes:'open', walk:true, ph:1, dy:0, ang:-.9, sword:true, len:13, rot:0 };
-    F.bugs = [b1, b2];
-    var bx1 = Math.max(16, M.x - 44), bx2 = Math.min(W - 16, clawd.x + 44);
-    yield* wait(1.2, function(k, t){
-      var ph = Math.floor(t * 10) % 2;
-      b1.ph = ph; b2.ph = 1 - ph; b1.dy = ph ? 0 : -1; b2.dy = ph ? -1 : 0;
-      b1.x = lerp(-30, bx1, ease(k)); b2.x = lerp(W + 30, bx2, ease(k)); b1.y = b2.y = gy();
-    });
-    b1.walk = b2.walk = false; b1.dy = b2.dy = 0;
-    o = mpos(13.5, -3); bangAbove(o.x, o.y); bangAbove(clawd.x, gy() - 30);
-    M.flip = true; clawd.flip = false; pose.eyes = 'wide'; clawd.eyes = 'wide';
-    yield* wait(.6);
-    M.flip = false; clawd.flip = true; pose.eyes = 'open'; clawd.eyes = 'open';      // ils se regardent…
-    say('On fait équipe ?', 1.4);
-    yield* wait(.8);
-    clawd.eyes = 'happy';
-    yield* wait(.5, function(k){ clawd.dy = Math.floor(k * 6) % 2 ? -1 : 0; });          // Clawd fait oui de la tête
-    clawd.dy = 0;
-    M.flip = true; clawd.flip = false; pose.eyes = 'squint'; clawd.eyes = 'squint'; F.neoAng = clawd.ang = -1.2;
-    bang('2 CONTRE 2 !', cx(), gy() - 62, 9, 0, 1.1);
-    yield* wait(1.1);
+    if (!duo) { yield* soloBrawl(F, clawd, rk, gy, cx); }
+    else {
+      // 5) Deux bugs débarquent : 2 contre 2 !
+      var b1 = { type:'bug', x:-30, y:gy(), k:2, flip:false, eyes:'open', walk:true, ph:0, dy:0, ang:-.9, sword:true, len:13, rot:0 };
+      var b2 = { type:'bug', x:W + 30, y:gy(), k:2, flip:true, eyes:'open', walk:true, ph:1, dy:0, ang:-.9, sword:true, len:13, rot:0 };
+      F.bugs = [b1, b2];
+      var bx1 = Math.max(16, M.x - 44), bx2 = Math.min(W - 16, clawd.x + 44);
+      yield* wait(1.2, function(k, t){
+        var ph = Math.floor(t * 10) % 2;
+        b1.ph = ph; b2.ph = 1 - ph; b1.dy = ph ? 0 : -1; b2.dy = ph ? -1 : 0;
+        b1.x = lerp(-30, bx1, ease(k)); b2.x = lerp(W + 30, bx2, ease(k)); b1.y = b2.y = gy();
+      });
+      b1.walk = b2.walk = false; b1.dy = b2.dy = 0;
+      o = mpos(13.5, -3); bangAbove(o.x, o.y); bangAbove(clawd.x, gy() - 30);
+      M.flip = true; clawd.flip = false; pose.eyes = 'wide'; clawd.eyes = 'wide';
+      yield* wait(.6);
+      M.flip = false; clawd.flip = true; pose.eyes = 'open'; clawd.eyes = 'open';      // ils se regardent…
+      say('On fait équipe ?', 1.4);
+      yield* wait(.8);
+      clawd.eyes = 'happy';
+      yield* wait(.5, function(k){ clawd.dy = Math.floor(k * 6) % 2 ? -1 : 0; });          // Clawd fait oui de la tête
+      clawd.dy = 0;
+      M.flip = true; clawd.flip = false; pose.eyes = 'squint'; clawd.eyes = 'squint'; F.neoAng = clawd.ang = -1.2;
+      bang('2 CONTRE 2 !', cx(), gy() - 62, 9, 0, 1.1);
+      yield* wait(1.1);
 
-    // 6) Mêlée générale : tout le monde fonce au milieu… nuage de bagarre !
-    var p0 = [M.x, clawd.x, b1.x, b2.x], c = cx();
-    M.flip = false; clawd.flip = true; b1.walk = b2.walk = true;
-    yield* wait(.35, function(k){
-      M.x = lerp(p0[0], c - 8, k); clawd.x = lerp(p0[1], c + 8, k); b1.x = lerp(p0[2], c - 12, k); b2.x = lerp(p0[3], c + 12, k);
-      var ph = Math.floor(k * 6) % 2; neoStep(ph, true); clawd.ph = b1.ph = b2.ph = ph;
-    });
-    neoStop();
-    F.cloud = makeCloud(c, gy() - 18, 36);
-    puff(c, gy() - 17, 26, C.dust, 70, 10);
-    M.visible = false; clawd.hide = b1.hide = b2.hide = true; F.neoSword = false;
-    bang('BAGARRE !', c, gy() - 62, 9, -.12, .9);
-    yield* wait(4.2, function(){ F.cloud.x = cx(); F.cloud.y = gy() - 18; });
+      // 6) Mêlée générale : tout le monde fonce au milieu… nuage de bagarre !
+      var p0 = [M.x, clawd.x, b1.x, b2.x], c = cx();
+      M.flip = false; clawd.flip = true; b1.walk = b2.walk = true;
+      yield* wait(.35, function(k){
+        M.x = lerp(p0[0], c - 8, k); clawd.x = lerp(p0[1], c + 8, k); b1.x = lerp(p0[2], c - 12, k); b2.x = lerp(p0[3], c + 12, k);
+        var ph = Math.floor(k * 6) % 2; neoStep(ph, true); clawd.ph = b1.ph = b2.ph = ph;
+      });
+      neoStop();
+      F.cloud = makeCloud(c, gy() - 18, 36);
+      puff(c, gy() - 17, 26, C.dust, 70, 10);
+      M.visible = false; clawd.hide = b1.hide = b2.hide = true; F.neoSword = false;
+      bang('BAGARRE !', c, gy() - 62, 9, -.12, .9);
+      yield* wait(4.2, function(){ F.cloud.x = cx(); F.cloud.y = gy() - 18; });
 
-    // 7) Les bugs sont éjectés du nuage
-    b1.hide = false; b1.fly = true; b1.sword = false; b1.eyes = 'ko'; b1.walk = false; b1.x = c - 12; b1.y = gy() - 10; b1.vx = -150; b1.vy = -230; b1.vr = -11;
-    bang('BONK !', c - 22, gy() - 40, 8, -.25, .7);
-    yield* wait(.6);
-    b2.hide = false; b2.fly = true; b2.sword = false; b2.eyes = 'ko'; b2.walk = false; b2.x = c + 12; b2.y = gy() - 10; b2.vx = 160; b2.vy = -250; b2.vr = 12;
-    bang('VLAN !', c + 22, gy() - 40, 8, .25, .7);
-    yield* wait(.7);
+      // 7) Les bugs sont éjectés du nuage
+      b1.hide = false; b1.fly = true; b1.sword = false; b1.eyes = 'ko'; b1.walk = false; b1.x = c - 12; b1.y = gy() - 10; b1.vx = -150; b1.vy = -230; b1.vr = -11;
+      bang('BONK !', c - 22, gy() - 40, 8, -.25, .7);
+      yield* wait(.6);
+      b2.hide = false; b2.fly = true; b2.sword = false; b2.eyes = 'ko'; b2.walk = false; b2.x = c + 12; b2.y = gy() - 10; b2.vx = 160; b2.vy = -250; b2.vr = 12;
+      bang('VLAN !', c + 22, gy() - 40, 8, .25, .7);
+      yield* wait(.7);
 
-    // 8) Le nuage se dissipe : Neo et Clawd ressortent… bien amochés
-    F.cloud.active = false; F.cloud.limbs = [];
-    M.visible = true; M.x = c - 21; M.y = gy(); M.flip = false; M.hurt = 1;
-    pose.eyes = 'half'; pose.armL = 'down'; pose.armR = 'low';
-    F.neoSword = true; F.neoLen = 7; F.neoAng = 1.1;                                  // épée cassée
-    clawd.hide = false; clawd.walk = false; clawd.x = c + 23; clawd.y = gy(); clawd.flip = true; clawd.eyes = 'hurt'; clawd.hurt = 1; clawd.len = 6; clawd.ang = 1.1;
-    puff(c, gy() - 17, 18, C.dust, 60, 14);
-    yield* wait(.8, function(k){ F.cloud.alpha = 1 - k; F.cloud.R = 36 + 14 * k; });
-    F.cloud = null;
-    var st0 = 0;
-    yield* wait(1.6, function(k, t, dt){                                              // étoiles qui tournent au-dessus de leurs têtes
-      st0 -= dt; if (st0 > 0) return; st0 = .18;
-      var a = T * 6, h = mpos(13.5, -2);
-      spawn({ t:'g', g:'star', x:h.x + Math.cos(a) * 12, y:h.y + Math.sin(a) * 3, vx:0, vy:0, life:.35, age:0, col:C.star, k:1 });
-      spawn({ t:'g', g:'star', x:clawd.x + Math.cos(a + 2) * 13, y:gy() - 28 + Math.sin(a + 2) * 3, vx:0, vy:0, life:.35, age:0, col:C.star, k:1 });
-      M.rot = Math.sin(t * 7) * .05; clawd.rot = Math.sin(t * 7 + 1) * .05;
-    });
-    M.rot = 0; clawd.rot = 0;
-    sweat();
-    pose.eyes = 'happy'; clawd.eyes = 'happy';
-    say('On a gagné… aïe.', 1.8);
-    F.neoSword = false; clawd.sword = false;                                          // on range les épées cassées
-    var mb = M.x, cb2 = clawd.x;
-    yield* wait(.25, function(k){ M.x = mb + 3 * k; clawd.x = cb2 - 3 * k; pose.armR = 'out'; });   // check du poing
-    sparks((M.x + clawd.x) / 2, gy() - 14, 8); bang('TCHOK !', (M.x + clawd.x) / 2, gy() - 40, 6.5, 0, .6);
-    yield* wait(.9);
-    pose.armR = 'down';
+      // 8) Le nuage se dissipe : Neo et Clawd ressortent… bien amochés
+      F.cloud.active = false; F.cloud.limbs = [];
+      M.visible = true; M.x = c - 21; M.y = gy(); M.flip = false; M.hurt = 1;
+      pose.eyes = 'half'; pose.armL = 'down'; pose.armR = 'low';
+      F.neoSword = true; F.neoLen = 7; F.neoAng = 1.1;                                  // épée cassée
+      clawd.hide = false; clawd.walk = false; clawd.x = c + 23; clawd.y = gy(); clawd.flip = true; clawd.eyes = 'hurt'; clawd.hurt = 1; clawd.len = 6; clawd.ang = 1.1;
+      puff(c, gy() - 17, 18, C.dust, 60, 14);
+      yield* wait(.8, function(k){ F.cloud.alpha = 1 - k; F.cloud.R = 36 + 14 * k; });
+      F.cloud = null;
+      var st0 = 0;
+      yield* wait(1.6, function(k, t, dt){                                              // étoiles qui tournent au-dessus de leurs têtes
+        st0 -= dt; if (st0 > 0) return; st0 = .18;
+        var a = T * 6, h = mpos(13.5, -2);
+        spawn({ t:'g', g:'star', x:h.x + Math.cos(a) * 12, y:h.y + Math.sin(a) * 3, vx:0, vy:0, life:.35, age:0, col:C.star, k:1 });
+        spawn({ t:'g', g:'star', x:clawd.x + Math.cos(a + 2) * 13, y:gy() - 28 + Math.sin(a + 2) * 3, vx:0, vy:0, life:.35, age:0, col:C.star, k:1 });
+        M.rot = Math.sin(t * 7) * .05; clawd.rot = Math.sin(t * 7 + 1) * .05;
+      });
+      M.rot = 0; clawd.rot = 0;
+      sweat();
+      pose.eyes = 'happy'; clawd.eyes = 'happy';
+      say('On a gagné… aïe.', 1.8);
+      F.neoSword = false; clawd.sword = false;                                          // on range les épées cassées
+      var mb = M.x, cb2 = clawd.x;
+      yield* wait(.25, function(k){ M.x = mb + 3 * k; clawd.x = cb2 - 3 * k; pose.armR = 'out'; });   // check du poing
+      sparks((M.x + clawd.x) / 2, gy() - 14, 8); bang('TCHOK !', (M.x + clawd.x) / 2, gy() - 40, 6.5, 0, .6);
+      yield* wait(.9);
+      pose.armR = 'down';
 
-    // 9) Clawd repart en boitant à droite, Neo rentre chez lui en boitant
-    clawd.flip = false; clawd.eyes = 'hurt';
-    var tt = 0, guard = 0, neoDone = false;
-    while (guard++ < 1500) {
-      var dt = yield; tt += dt;
-      var ph = Math.floor(tt * 4) % 2;
-      if (!clawd.hide) {
-        clawd.x += (ph ? 34 : 10) * dt; clawd.y = gy(); clawd.walk = true; clawd.ph = ph; clawd.dy = ph ? 0 : -1; clawd.rot = ph ? .09 : -.03;
-        if (clawd.x > W + 40) clawd.hide = true;
+      // 9) Clawd repart en boitant à droite, Neo rentre chez lui en boitant
+      clawd.flip = false; clawd.eyes = 'hurt';
+      var tt = 0, guard = 0, neoDone = false;
+      while (guard++ < 1500) {
+        var dt = yield; tt += dt;
+        var ph = Math.floor(tt * 4) % 2;
+        if (!clawd.hide) {
+          clawd.x += (ph ? 34 : 10) * dt; clawd.y = gy(); clawd.walk = true; clawd.ph = ph; clawd.dy = ph ? 0 : -1; clawd.rot = ph ? .09 : -.03;
+          if (clawd.x > W + 40) clawd.hide = true;
+        }
+        if (!neoDone) {
+          var d = homeSpot().x - M.x;
+          if (Math.abs(d) > 1.2) { M.x += Math.sign(d) * Math.min(Math.abs(d), (ph ? 28 : 9) * dt); M.flip = d < 0; neoStep(ph); M.rot = (ph ? .08 : -.03) * (M.flip ? -1 : 1); }
+          else { neoDone = true; M.x = homeSpot().x; M.rot = 0; M.flip = false; neoStop(); pose.armL = pose.armR = 'down'; }
+          M.y = gy();
+        }
+        if (clawd.hide && neoDone) break;
       }
-      if (!neoDone) {
-        var d = homeSpot().x - M.x;
-        if (Math.abs(d) > 1.2) { M.x += Math.sign(d) * Math.min(Math.abs(d), (ph ? 28 : 9) * dt); M.flip = d < 0; neoStep(ph); M.rot = (ph ? .08 : -.03) * (M.flip ? -1 : 1); }
-        else { neoDone = true; M.x = homeSpot().x; M.rot = 0; M.flip = false; neoStop(); pose.armL = pose.armR = 'down'; }
-        M.y = gy();
-      }
-      if (clawd.hide && neoDone) break;
     }
     M.rot = 0; M.flip = false; neoStop();
     if (fight === F) fight = null;
