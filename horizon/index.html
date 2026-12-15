@@ -1,0 +1,949 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Horizon — est-ce visible d'ici ?</title>
+<meta name="description" content="Choisissez votre position et un sommet ou une ville : l'app calcule sur le vrai relief du monde si on peut le voir, en tenant compte de la courbure de la Terre, de la réfraction et des montagnes, avec une vue 3D à 1,75 m du sol.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://unpkg.com/maplibre-gl@5.24.1/dist/maplibre-gl.css" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0a2540;--bg2:#0f2f52;--bg3:#143a63;--ink:#eef6ff;--mut:#9fb7d0;--sky:#8fd3ff;--pink:#ff5c8a;--ok:#5be0a6;--amb:#ffd166;--org:#ffa24c;--line:rgba(143,211,255,.18)}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Hanken Grotesk",system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip;display:flex;flex-direction:column}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--sky);outline-offset:2px}
+header{padding:12px 16px 10px;background:var(--bg);border-bottom:1px solid var(--line);position:relative;z-index:20}
+.row{display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap}
+.brand{font-weight:300;font-size:30px;line-height:1.05;letter-spacing:-.02em;margin:0 8px 4px 0;white-space:nowrap}
+.brand b{font-weight:700;color:var(--sky)}
+.field{position:relative;flex:1 1 240px}
+.field label,.opt label{display:block;font-size:13px;color:var(--mut);margin:0 0 3px 2px}
+.inp{display:flex;background:var(--bg2);border:1px solid var(--line);border-radius:12px;align-items:center}
+.inp:focus-within{border-color:var(--sky)}
+.inp input{flex:1;background:none;border:0;outline:0;padding:11px 12px;font-size:16px;height:46px}
+.dot{width:12px;height:12px;border-radius:50%;margin-left:12px;flex:none}
+.dot.a{background:var(--sky)}.dot.b{background:#fff;border:3px solid var(--pink)}
+.ib{background:none;border:0;width:44px;height:44px;display:grid;place-items:center;color:var(--mut);border-radius:10px}
+.ib:hover{color:var(--sky)}
+.go{height:46px;padding:0 22px;border-radius:12px;border:0;background:var(--pink);color:#fff;font-weight:700;font-size:16px}
+.go:disabled{opacity:.6;cursor:wait}
+.sug{position:absolute;left:0;right:0;top:100%;margin:4px 0 0;padding:4px;list-style:none;background:#0d2a4a;border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 30px rgba(0,0,0,.4);z-index:60;max-height:340px;overflow:auto}
+.sug:empty{display:none}
+.sug li{padding:9px 10px;border-radius:8px;cursor:pointer;line-height:1.25}
+.sug li small{display:block;color:var(--mut);font-size:13px}
+.sug li.on,.sug li:hover{background:var(--bg3)}
+.sug .kind{float:right;font-size:12px;color:var(--sky);margin-left:8px}
+.opts{display:flex;gap:10px;flex-wrap:wrap;margin-top:8px;align-items:flex-end}
+.opt input,.opt select{background:var(--bg2);border:1px solid var(--line);border-radius:10px;height:40px;padding:0 10px;font-size:16px}
+.opt input{width:96px}
+.opt select{max-width:260px}
+.hint{font-size:13px;color:var(--mut);margin-left:auto;align-self:center}
+main{flex:1;display:grid;grid-template-columns:minmax(0,1.65fr) minmax(330px,1fr);min-height:0}
+.stage{position:relative;min-height:0;background:#06192c}
+.view{position:absolute;inset:0;display:none}
+.view.on{display:block}
+#map{position:absolute;inset:0}
+.tabs{position:absolute;top:10px;left:10px;z-index:10;display:flex;background:rgba(10,37,64,.88);border:1px solid var(--line);border-radius:12px;padding:3px;backdrop-filter:blur(6px)}
+.tabs button{border:0;background:none;padding:8px 13px;border-radius:9px;font-size:14px;font-weight:600;color:var(--mut);min-height:38px}
+.tabs button.on{background:var(--sky);color:#0a2540}
+.tools{position:absolute;left:10px;bottom:30px;z-index:5;display:flex;gap:6px;flex-wrap:wrap}
+.tools button,.pbar button,.pbar select{background:rgba(10,37,64,.9);border:1px solid var(--line);border-radius:10px;padding:0 12px;min-height:40px;font-size:14px;font-weight:600}
+.tools button.on{background:var(--sky);color:#0a2540}
+#pano{background:#081c31}
+#pc{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}
+#pc:active{cursor:grabbing}
+.pbar{position:absolute;right:10px;bottom:12px;display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;z-index:4}
+.pbar button{min-width:40px}
+.ptip{position:absolute;pointer-events:none;background:rgba(6,25,44,.92);border:1px solid var(--line);border-radius:8px;padding:5px 8px;font-size:13px;display:none;z-index:5;white-space:nowrap}
+.pinfo{position:absolute;left:12px;bottom:12px;font-size:13px;color:#e6f0fa;text-shadow:0 1px 3px #000;z-index:3;max-width:55%}
+#prof{padding:56px 14px 14px;background:#081c31}
+#ps{width:100%;height:100%;display:block}
+.empty{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:24px;color:var(--mut);font-size:15px}
+#busy{position:absolute;left:50%;top:58px;transform:translateX(-50%);z-index:15;background:rgba(10,37,64,.94);border:1px solid var(--sky);border-radius:999px;padding:8px 16px;font-size:14px;display:none;white-space:nowrap}
+#busy.on{display:block}
+#busy i{display:inline-block;width:80px;height:5px;background:var(--bg3);border-radius:3px;vertical-align:middle;margin-left:10px;overflow:hidden}
+#busy i b{display:block;height:100%;width:0;background:var(--sky);transition:width .2s}
+aside{overflow:auto;padding:18px 18px 40px;border-left:1px solid var(--line)}
+h2{font-size:15px;font-weight:600;color:var(--mut);margin:26px 0 10px}
+.verdict{border-radius:18px;padding:18px 18px 16px;background:var(--bg2);border:1px solid var(--line)}
+.verdict .w{font-size:40px;line-height:1.05;font-weight:700;letter-spacing:-.02em}
+.verdict p{margin:8px 0 0;font-size:16px}
+.verdict .ab{font-size:14px;color:var(--mut);margin:0 0 6px}
+.v-vis{background:linear-gradient(160deg,rgba(91,224,166,.22),var(--bg2) 70%);border-color:rgba(91,224,166,.5)}.v-vis .w{color:var(--ok)}
+.v-clair{background:linear-gradient(160deg,rgba(255,209,102,.2),var(--bg2) 70%);border-color:rgba(255,209,102,.5)}.v-clair .w{color:var(--amb)}
+.v-rare{background:linear-gradient(160deg,rgba(255,162,76,.22),var(--bg2) 70%);border-color:rgba(255,162,76,.5)}.v-rare .w{color:var(--org)}
+.v-imp{background:linear-gradient(160deg,rgba(255,92,138,.22),var(--bg2) 70%);border-color:rgba(255,92,138,.5)}.v-imp .w{color:var(--pink)}
+.figs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.fig{background:var(--bg2);border-radius:12px;padding:10px 12px}
+.fig b{display:block;font-size:22px;font-weight:600;line-height:1.15}
+.fig span{font-size:13px;color:var(--mut)}
+.obs{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.obs li{background:var(--bg2);border-radius:14px;padding:12px 14px 12px 48px;position:relative}
+.obs .n{position:absolute;left:12px;top:12px;width:26px;height:26px;border-radius:50%;background:var(--pink);color:#fff;font-weight:700;font-size:14px;display:grid;place-items:center}
+.obs li.ok .n{background:var(--ok);color:#0a2540}
+.obs .t{font-weight:600;font-size:17px;line-height:1.25}
+.obs .t em{font-style:normal;color:var(--pink)}
+.obs li.ok .t em{color:var(--ok)}
+.obs .m{font-size:14px;color:var(--mut);margin-top:2px}
+.obs .bar{height:6px;border-radius:3px;background:var(--bg3);margin-top:8px;display:flex;overflow:hidden}
+.obs .bar i{display:block;height:100%}
+.obs .lg{font-size:12px;color:var(--mut);margin-top:4px;display:flex;gap:12px;flex-wrap:wrap}
+.obs .lg i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:4px}
+.cond{display:grid;gap:6px}
+.cond div{display:flex;align-items:center;gap:10px;background:var(--bg2);border-radius:10px;padding:8px 12px;font-size:15px}
+.cond div span:first-child{flex:1}
+.cond .st{font-weight:600}
+.st.y{color:var(--ok)}.st.n{color:var(--pink)}
+.cond div.sel{outline:1px solid var(--sky)}
+.txt{font-size:15px;margin:0 0 8px}
+.txt strong{color:var(--sky);font-weight:600}
+.note{font-size:13px;color:var(--mut);margin-top:22px;border-top:1px solid var(--line);padding-top:12px}
+.note a{color:var(--sky)}
+.ex{display:flex;flex-wrap:wrap;gap:8px}
+.ex button{background:var(--bg2);border:1px solid var(--line);border-radius:999px;padding:8px 14px;font-size:14px;min-height:40px;text-align:left}
+.ex button:hover{border-color:var(--sky)}
+.intro h1{font-weight:300;font-size:34px;line-height:1.08;margin:6px 0 12px;letter-spacing:-.02em}
+.intro h1 b{font-weight:700;color:var(--sky)}
+.steps{display:grid;gap:8px;margin:14px 0}
+.steps div{display:flex;gap:10px;align-items:baseline;font-size:15px}
+.steps b{color:var(--pink);flex:none}
+.err{background:rgba(255,92,138,.15);border:1px solid var(--pink);border-radius:12px;padding:10px 12px;margin-bottom:12px;font-size:15px}
+.mk{width:18px;height:18px;border-radius:50%;border:3px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.5)}
+.mk.a{background:var(--sky)}.mk.b{background:var(--pink)}
+.mk.o{width:22px;height:22px;background:var(--pink);color:#fff;font:700 12px/16px "Hanken Grotesk",sans-serif;text-align:center;border-width:2px}
+.pp{display:grid;gap:6px;font:14px "Hanken Grotesk",sans-serif;color:#0a2540}
+.pp button{border:0;border-radius:8px;padding:8px 10px;font-weight:600;background:#e8f4ff;color:#0a2540;min-height:36px}
+.pp button.b{background:var(--pink);color:#fff}
+.maplibregl-popup-content{border-radius:12px;padding:10px 12px}
+.maplibregl-ctrl-attrib{font-size:11px}
+@media(max-width:940px){
+ body{display:block;height:auto}
+ main{grid-template-columns:1fr}
+ .stage{height:64vh;min-height:380px}
+ aside{border-left:0;overflow:visible}
+ .hint{display:none}
+}
+@media(max-width:600px){
+ .pinfo{display:none}
+ .brand{font-size:24px;width:100%}
+ .go{width:100%}
+ .opt{flex:1 1 120px}.opt input,.opt select{width:100%}
+ .verdict .w{font-size:34px}
+ .tabs button{padding:8px 9px;font-size:13px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<header>
+ <form id="f" class="row" autocomplete="off">
+  <div class="brand">Horiz<b>on</b></div>
+  <div class="field">
+   <label for="qa">Je suis à</label>
+   <div class="inp"><span class="dot a"></span><input id="qa" placeholder="Adresse, ville, ou 45.76, 4.82" enterkeyhint="next">
+    <button type="button" class="ib" id="gps" title="Ma position" aria-label="Utiliser ma position"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg></button></div>
+   <ul class="sug" id="sa"></ul>
+  </div>
+  <div class="field">
+   <label for="qb">Je regarde vers</label>
+   <div class="inp"><span class="dot b"></span><input id="qb" placeholder="Une ville, un sommet…" enterkeyhint="go"></div>
+   <ul class="sug" id="sb"></ul>
+  </div>
+  <button class="go" id="go" type="submit">Calculer</button>
+ </form>
+ <div class="opts">
+  <div class="opt"><label for="he">Hauteur des yeux (m)</label><input id="he" type="number" step="0.05" min="0" value="1.75" inputmode="decimal"></div>
+  <div class="opt"><label for="ht">Hauteur visée (m)</label><input id="ht" type="number" step="1" min="0" value="0" inputmode="decimal"></div>
+  <div class="opt"><label for="rk">Réfraction de l'air</label>
+   <select id="rk">
+    <option value="0">Aucune (géométrie pure)</option>
+    <option value="0.13" selected>Standard (k = 0,13)</option>
+    <option value="0.2">Forte, air froid (k = 0,20)</option>
+    <option value="0.3">Inversion marquée (k = 0,30)</option>
+   </select></div>
+  <div class="hint">Astuce : cliquez sur la carte pour placer un point</div>
+ </div>
+</header>
+
+<main>
+ <section class="stage">
+  <nav class="tabs" role="tablist">
+   <button data-v="map" class="on" role="tab">Carte 3D</button>
+   <button data-v="pano" role="tab">Vue à 1,75 m</button>
+   <button data-v="prof" role="tab">Profil</button>
+  </nav>
+  <div id="busy"><span id="bt">Calcul…</span><i><b id="bp"></b></i></div>
+  <div class="view on" id="vmap">
+   <div id="map"></div>
+   <div class="tools">
+    <button id="st-sat" class="on">Satellite</button>
+    <button id="st-topo">Topo</button>
+    <button id="cam-all">Vue d'ensemble</button>
+    <button id="cam-eye">À hauteur d'yeux</button>
+   </div>
+  </div>
+  <div class="view" id="vpano">
+   <div id="pano" class="view on">
+    <canvas id="pc"></canvas>
+    <div class="ptip" id="ptip"></div>
+    <div class="pinfo" id="pinfo"></div>
+    <div class="pbar">
+     <select id="vx" aria-label="Exagération verticale"><option value="1">Relief ×1 (réel)</option><option value="2">Relief ×2</option><option value="4">Relief ×4</option></select>
+     <button id="zo" aria-label="Dézoomer">−</button>
+     <button id="zi" aria-label="Zoomer">+</button>
+     <button id="zc">Centrer la cible</button>
+    </div>
+    <div class="empty" id="pe">Choisissez deux lieux puis « Calculer » : la vue depuis vos yeux s'affichera ici, avec la courbure de la Terre.</div>
+   </div>
+  </div>
+  <div class="view" id="vprof">
+   <div id="prof" class="view on"><svg id="ps"></svg><div class="ptip" id="stip"></div>
+   <div class="empty" id="se">Le profil du terrain entre vous et la cible s'affichera ici.</div></div>
+  </div>
+ </section>
+
+ <aside id="res">
+  <div class="intro">
+   <h1>Peut-on le <b>voir</b> d'ici&nbsp;?</h1>
+   <p class="txt">Indiquez où vous êtes et ce que vous voulez apercevoir. Horizon trace la ligne de vue sur le relief réel du monde, à hauteur de vos yeux, et vous dit ce qui la bloque.</p>
+   <div class="steps">
+    <div><b>1</b><span>Votre adresse, ou le bouton de position, ou un clic sur la carte.</span></div>
+    <div><b>2</b><span>Une ville ou un sommet à regarder.</span></div>
+    <div><b>3</b><span>Le verdict : <strong>Visible</strong>, <strong>Visible par temps clair</strong> ou <strong>Impossible</strong>, avec ce qui cache : courbure de la Terre, montagne, crête…</span></div>
+   </div>
+   <h2>Essayez</h2>
+   <div class="ex" id="ex"></div>
+  </div>
+ </aside>
+</main>
+
+<script src="https://unpkg.com/maplibre-gl@5.24.1/dist/maplibre-gl.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const D2R=Math.PI/180, R=6371008.8;
+const clamp=(v,a,b)=>v<a?a:v>b?b:v;
+const fmt=(n,d=0)=>Number(n).toLocaleString('fr-FR',{maximumFractionDigits:d,minimumFractionDigits:d});
+const km=m=>{m=Math.abs(m);return m<1000?fmt(m)+' m':fmt(m/1000,m<10000?2:m<100000?1:0)+' km'};
+const mm=m=>fmt(Math.round(m))+' m';
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const DIRS=['N','NNE','NE','ENE','E','ESE','SE','SSE','S','SSO','SO','OSO','O','ONO','NO','NNO'];
+const dirName=a=>DIRS[Math.round(((a%360)+360)%360/22.5)%16];
+
+/* ---------- Relief : tuiles AWS Terrain (Terrarium) ---------- */
+const DEM_URL=(z,x,y)=>`https://s3.amazonaws.com/elevation-tiles-prod/terrarium/${z}/${x}/${y}.png`;
+const TILES=new Map(), PEND=new Map();
+const Z30=1073741824;
+const tkey=(z,x,y)=>z*Z30+x*32768+y;
+const tcv=document.createElement('canvas');tcv.width=tcv.height=256;
+const tcx=tcv.getContext('2d',{willReadFrequently:true});
+function elev(lat,lon,z,miss){
+ const s=Math.sin(lat*D2R), my=0.5-Math.log((1+s)/(1-s))/(4*Math.PI), mx=(lon+180)/360;
+ for(let zz=z;zz>=Math.max(2,z-6);zz--){
+  const n=2**zz, fx=mx*n, fy=my*n, ty=Math.floor(fy);
+  if(ty<0||ty>=n)return NaN;
+  let tx=Math.floor(fx);const k=tkey(zz,((tx%n)+n)%n,ty), t=TILES.get(k);
+  if(t){
+   let px=(fx-tx)*256-.5, py=(fy-ty)*256-.5;
+   px=px<0?0:px>255?255:px; py=py<0?0:py>255?255:py;
+   const x0=px|0,y0=py|0,x1=x0<255?x0+1:255,y1=y0<255?y0+1:255,dx=px-x0,dy=py-y0;
+   const v=(t[y0*256+x0]*(1-dx)+t[y0*256+x1]*dx)*(1-dy)+(t[y1*256+x0]*(1-dx)+t[y1*256+x1]*dx)*dy;
+   return v<0?0:v; // la surface de la mer est à 0 m
+  }
+  if(zz===z&&miss&&t===undefined)miss.add(k);
+ }
+ return NaN;
+}
+function loadKey(k){
+ if(TILES.has(k))return Promise.resolve();
+ if(PEND.has(k))return PEND.get(k);
+ const z=Math.floor(k/Z30), r=k-z*Z30, x=Math.floor(r/32768), y=r%32768;
+ const p=fetch(DEM_URL(z,x,y)).then(r=>{if(!r.ok)throw new Error(r.status);return r.blob()})
+  .then(b=>createImageBitmap(b)).then(bm=>{
+   tcx.clearRect(0,0,256,256);tcx.drawImage(bm,0,0);
+   const d=tcx.getImageData(0,0,256,256).data, a=new Float32Array(65536);
+   for(let i=0,j=0;i<65536;i++,j+=4)a[i]=d[j]*256+d[j+1]+d[j+2]/256-32768;
+   TILES.set(k,a);
+   if(TILES.size>700){for(const kk of TILES.keys()){TILES.delete(kk);if(TILES.size<=550)break}}
+  }).catch(()=>TILES.set(k,false)).finally(()=>PEND.delete(k));
+ PEND.set(k,p);return p;
+}
+async function loadKeys(keys,onp){
+ const q=[...keys], tot=q.length;let done=0;
+ const w=async()=>{while(q.length){await loadKey(q.shift());done++;onp&&onp(done,tot)}};
+ await Promise.all(Array.from({length:Math.min(10,tot)},w));
+}
+
+/* ---------- Géodésie ---------- */
+function vincenty(la1,lo1,la2,lo2){
+ const a=6378137,f=1/298.257223563,b=a*(1-f);
+ const L=(lo2-lo1)*D2R,U1=Math.atan((1-f)*Math.tan(la1*D2R)),U2=Math.atan((1-f)*Math.tan(la2*D2R));
+ const sU1=Math.sin(U1),cU1=Math.cos(U1),sU2=Math.sin(U2),cU2=Math.cos(U2);
+ let l=L,lp,it=0,sS,cS,sg,sA,c2A,c2M,C;
+ do{const sl=Math.sin(l),cl=Math.cos(l);
+  sS=Math.sqrt((cU2*sl)**2+(cU1*sU2-sU1*cU2*cl)**2);if(sS===0)return{d:0,az:0};
+  cS=sU1*sU2+cU1*cU2*cl;sg=Math.atan2(sS,cS);sA=cU1*cU2*sl/sS;c2A=1-sA*sA;
+  c2M=c2A?cS-2*sU1*sU2/c2A:0;C=f/16*c2A*(4+f*(4-3*c2A));lp=l;
+  l=L+(1-C)*f*sA*(sg+C*sS*(c2M+C*cS*(-1+2*c2M*c2M)));
+ }while(Math.abs(l-lp)>1e-12&&++it<200);
+ if(it>=200){const d=R*Math.acos(clamp(dot(vec(la1,lo1),vec(la2,lo2)),-1,1));return{d,az:bearing(la1,lo1,la2,lo2)}}
+ const u2=c2A*(a*a-b*b)/(b*b),A=1+u2/16384*(4096+u2*(-768+u2*(320-175*u2))),B=u2/1024*(256+u2*(-128+u2*(74-47*u2)));
+ const dS=B*sS*(c2M+B/4*(cS*(-1+2*c2M*c2M)-B/6*c2M*(-3+4*sS*sS)*(-3+4*c2M*c2M)));
+ const az=Math.atan2(cU2*Math.sin(l),cU1*sU2-sU1*cU2*Math.cos(l));
+ return{d:b*A*(sg-dS),az:(az/D2R+360)%360};
+}
+const vec=(la,lo)=>{const p=la*D2R,l=lo*D2R;return[Math.cos(p)*Math.cos(l),Math.cos(p)*Math.sin(l),Math.sin(p)]};
+const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
+function bearing(la1,lo1,la2,lo2){const p1=la1*D2R,p2=la2*D2R,dl=(lo2-lo1)*D2R;
+ return(Math.atan2(Math.sin(dl)*Math.cos(p2),Math.cos(p1)*Math.sin(p2)-Math.sin(p1)*Math.cos(p2)*Math.cos(dl))/D2R+360)%360}
+function tangent(la,lo,azr){const p=la*D2R,l=lo*D2R,ca=Math.cos(azr),sa=Math.sin(azr);
+ return[-Math.sin(p)*Math.cos(l)*ca-Math.sin(l)*sa,-Math.sin(p)*Math.sin(l)*ca+Math.cos(l)*sa,Math.cos(p)*ca]}
+
+/* ---------- État ---------- */
+const S={A:null,B:null,P:null,names:new Map(),htEdited:false};
+const K_STD=0.13;
+const kSel=()=>parseFloat($('#rk').value);
+const hEye=()=>Math.max(0,parseFloat(String($('#he').value).replace(',','.'))||0);
+const hTgt=()=>Math.max(0,parseFloat(String($('#ht').value).replace(',','.'))||0);
+function save(){try{localStorage.setItem('horizon1',JSON.stringify({A:S.A,B:S.B,he:$('#he').value,ht:$('#ht').value,rk:$('#rk').value}))}catch(e){}}
+
+/* ---------- Busy ---------- */
+function busy(t,p){const b=$('#busy');if(t==null){b.classList.remove('on');return}
+ b.classList.add('on');$('#bt').textContent=t;$('#bp').style.width=(p==null?15:Math.round(p*100))+'%'}
+
+/* ---------- Recherche de lieux (Photon / Nominatim, OpenStreetMap) ---------- */
+const PEAKS=['peak','volcano','hill','mountain_range','ridge','rock','saddle'];
+const PLACES=['city','town','village','hamlet','suburb','municipality','locality','quarter','neighbourhood','borough','island','county','state','region'];
+function kindOf(key,val){if(PEAKS.includes(val))return'peak';if(key==='place'||PLACES.includes(val)||val==='administrative')return'place';return'other'}
+function kindLabel(k,v){return k==='peak'?'Sommet':k==='place'?'Ville / lieu':v==='house'||v==='residential'||v==='street'?'Adresse':'Lieu'}
+function parseEle(v){if(v==null)return NaN;const n=parseFloat(String(v).replace(',','.'));return isFinite(n)&&n>-500&&n<9000?n:NaN}
+function parseCoord(q){const m=q.trim().match(/^(-?\d+(?:[.,]\d+)?)\s*[,;\s]\s*(-?\d+(?:[.,]\d+)?)$/);
+ if(!m)return null;const la=parseFloat(m[1].replace(',','.')),lo=parseFloat(m[2].replace(',','.'));
+ if(Math.abs(la)>85||Math.abs(lo)>180)return null;
+ return{lat:la,lon:lo,name:`${fmt(la,4)}, ${fmt(lo,4)}`,sub:'Coordonnées',kind:'other'}}
+async function photon(q){
+ const r=await fetch(`https://photon.komoot.io/api/?q=${encodeURIComponent(q)}&limit=7&lang=fr`);
+ if(!r.ok)throw new Error('photon');const j=await r.json();
+ return j.features.map(f=>{const p=f.properties,[lon,lat]=f.geometry.coordinates;
+  const nm=p.name||[p.housenumber,p.street].filter(Boolean).join(' ')||q;
+  const street=p.name&&p.street?[p.housenumber,p.street].filter(Boolean).join(' '):'';
+  return{lat,lon,name:nm,sub:[street,p.city&&p.city!==nm?p.city:'',p.state,p.country].filter(Boolean).join(', '),
+   kind:kindOf(p.osm_key,p.osm_value),type:p.osm_value,osm:p.osm_type&&p.osm_id?p.osm_type+p.osm_id:null,ele:parseEle(p.ele)}});
+}
+async function nominatim(q){
+ const r=await fetch(`https://nominatim.openstreetmap.org/search?format=jsonv2&limit=7&accept-language=fr&extratags=1&q=${encodeURIComponent(q)}`);
+ if(!r.ok)throw new Error('nominatim');const j=await r.json();
+ return j.map(x=>{const parts=(x.display_name||'').split(', ');
+  return{lat:+x.lat,lon:+x.lon,name:x.name||parts[0],sub:parts.slice(1,4).join(', '),kind:kindOf(x.category,x.type),type:x.type,
+   osm:x.osm_type?x.osm_type[0].toUpperCase()+x.osm_id:null,ele:parseEle(x.extratags&&x.extratags.ele)}});
+}
+async function geocode(q){const c=parseCoord(q);if(c)return[c];
+ try{const r=await photon(q);if(r.length)return r}catch(e){}
+ try{return await nominatim(q)}catch(e){return[]}}
+async function overpass(ql){
+ for(const u of['https://overpass-api.de/api/interpreter','https://overpass.kumi.systems/api/interpreter']){
+  try{const r=await fetch(u,{method:'POST',body:'data='+encodeURIComponent(ql),headers:{'Content-Type':'application/x-www-form-urlencoded'}});
+   if(r.ok)return await r.json()}catch(e){}}
+ throw new Error('overpass')}
+async function peakEle(item){
+ if(!item||item.kind!=='peak'||isFinite(item.ele)||!item.osm||item.osm[0]!=='N')return;
+ try{const j=await overpass(`[out:json][timeout:10];node(${item.osm.slice(1)});out tags;`);
+  const e=j.elements&&j.elements[0]&&parseEle(j.elements[0].tags&&j.elements[0].tags.ele);if(isFinite(e))item.ele=e}catch(e){}
+}
+async function reverseName(lat,lon){
+ try{const r=await fetch(`https://photon.komoot.io/reverse?lat=${lat}&lon=${lon}&lang=fr&limit=1`);const j=await r.json();
+  const p=j.features[0]&&j.features[0].properties;if(p)return p.city||p.name||p.county||p.state}catch(e){}
+ return null}
+
+function setupSearch(inp,list,which){
+ let timer=0,items=[],idx=-1,seq=0;
+ const render=()=>{list.innerHTML=items.map((it,i)=>`<li data-i="${i}" class="${i===idx?'on':''}"><span class="kind">${esc(kindLabel(it.kind,it.type))}</span>${esc(it.name)}<small>${esc(it.sub||'')}</small></li>`).join('')};
+ const hide=()=>{items=[];idx=-1;list.innerHTML=''};
+ const choose=it=>{S[which]=it;inp.value=it.name;hide();if(which==='B')autoHt(it);placeMarkers();save();peakEle(it)};
+ inp.addEventListener('input',()=>{S[which]=null;clearTimeout(timer);const q=inp.value.trim();
+  if(q.length<3){hide();return}
+  timer=setTimeout(async()=>{const my=++seq;const r=await geocode(q);if(my!==seq)return;items=r;idx=-1;render()},300)});
+ inp.addEventListener('keydown',e=>{
+  if(!items.length)return;
+  if(e.key==='ArrowDown'){idx=(idx+1)%items.length;render();e.preventDefault()}
+  else if(e.key==='ArrowUp'){idx=(idx-1+items.length)%items.length;render();e.preventDefault()}
+  else if(e.key==='Enter'){choose(items[Math.max(0,idx)]);e.preventDefault();if(which==='A')$('#qb').focus();else run()}
+  else if(e.key==='Escape')hide()});
+ list.addEventListener('pointerdown',e=>{const li=e.target.closest('li');if(li){e.preventDefault();choose(items[+li.dataset.i])}});
+ inp.addEventListener('blur',()=>setTimeout(hide,150));
+ return choose;
+}
+const chooseA=setupSearch($('#qa'),$('#sa'),'A');
+const chooseB=setupSearch($('#qb'),$('#sb'),'B');
+function autoHt(it){if(S.htEdited)return;$('#ht').value=it.kind==='place'?30:0}
+$('#ht').addEventListener('input',()=>{S.htEdited=true});
+
+$('#gps').addEventListener('click',()=>{
+ if(!navigator.geolocation){showErr('La géolocalisation n\'est pas disponible sur cet appareil.');return}
+ busy('Recherche de votre position…');
+ navigator.geolocation.getCurrentPosition(p=>{busy();
+  chooseA({lat:p.coords.latitude,lon:p.coords.longitude,name:'Ma position',sub:`${fmt(p.coords.latitude,4)}, ${fmt(p.coords.longitude,4)}`,kind:'other'});
+  if(map)map.flyTo({center:[p.coords.longitude,p.coords.latitude],zoom:12})},
+ ()=>{busy();showErr('Position refusée ou introuvable. Tapez votre adresse à la place.')},{enableHighAccuracy:true,timeout:15000});
+});
+
+/* ---------- Profil le long de la ligne de vue ---------- */
+async function buildProfile(A,B){
+ const g=vincenty(A.lat,A.lon,B.lat,B.lon), D=g.d;
+ if(D<30)throw new Error('Les deux points sont au même endroit.');
+ if(D>1500e3)throw new Error('Plus de 1 500 km : aucun relief terrestre n\'est assez haut pour être vu aussi loin.');
+ const n=Math.round(clamp(D/30,400,6000)), z=D<25e3?14:D<70e3?13:D<220e3?12:11;
+ const vA=vec(A.lat,A.lon),vB=vec(B.lat,B.lon),Om=Math.acos(clamp(dot(vA,vB),-1,1)),sO=Math.sin(Om)||1e-12;
+ const lat=new Float64Array(n+1),lon=new Float64Array(n+1),x=new Float64Array(n+1),e=new Float32Array(n+1);
+ for(let i=0;i<=n;i++){const t=i/n,a=Math.sin((1-t)*Om)/sO,b=Math.sin(t*Om)/sO;
+  const v=[a*vA[0]+b*vB[0],a*vA[1]+b*vB[1],a*vA[2]+b*vB[2]];
+  lat[i]=Math.asin(clamp(v[2]/Math.hypot(...v),-1,1))/D2R;lon[i]=Math.atan2(v[1],v[0])/D2R;x[i]=D*t}
+ // grille autour d'un sommet pour retrouver le point culminant
+ const grid=[];if(B.kind==='peak'){const r=180,dl=r/111320,dg=r/(111320*Math.cos(B.lat*D2R));
+  for(let i=-6;i<=6;i++)for(let j=-6;j<=6;j++)grid.push([B.lat+dl*i/6,B.lon+dg*j/6])}
+ for(let pass=0;pass<5;pass++){
+  const miss=new Set();
+  for(let i=0;i<=n;i++)e[i]=elev(lat[i],lon[i],z,miss);
+  elev(A.lat,A.lon,14,miss);elev(B.lat,B.lon,14,miss);for(const p of grid)elev(p[0],p[1],14,miss);
+  if(!miss.size)break;
+  busy('Chargement du relief réel…',0);
+  await loadKeys(miss,(d,t)=>busy(`Chargement du relief réel… ${d}/${t} tuiles`,d/t));
+ }
+ let bad=0;for(let i=0;i<=n;i++)if(e[i]!==e[i]){e[i]=0;bad++}
+ if(bad>n*.5)throw new Error('Impossible de charger le relief (connexion ?).');
+ const g0=elev(A.lat,A.lon,14)||0;
+ let gT=elev(B.lat,B.lon,14)||0,demTop=gT,src='dem';
+ for(const p of grid){const v=elev(p[0],p[1],14);if(v>demTop)demTop=v}
+ if(B.kind==='peak'){gT=demTop;if(isFinite(B.ele)){gT=B.ele;src='osm'}else src='demmax'}
+ e[0]=g0;e[n]=gT;
+ return{A,B,D,az:g.az,n,lat,lon,x,e,g0,gT,src};
+}
+
+/* ---------- Ligne de vue avec courbure + réfraction ---------- */
+function sight(P,H0,Ht,k){
+ const Re=R/(1-k),D=P.D,n=P.n,aT=(Ht-H0)/D-D/(2*Re);
+ const xmin=Math.min(40,D*.05),xmax=D-Math.max(60,D*.0025),xfg=P.xFg;
+ let aMax=-Infinity,iMax=-1,fMax=-Infinity,iFg=-1;const cl=new Float32Array(n+1);
+ for(let i=0;i<=n;i++){const x=P.x[i];
+  if(x<xmin||x>xmax){cl[i]=Infinity;continue}
+  cl[i]=H0+(Ht-H0)*x/D-x*(D-x)/(2*Re)-P.e[i];
+  const a=(P.e[i]-H0)/x-x/(2*Re);if(a>aMax){aMax=a;iMax=i}
+  if(x<=xfg&&a>fMax){fMax=a;iFg=i}}
+ const need=iMax<0?-Infinity:H0+D*(aMax+D/(2*Re));
+ // partie visible : on ignore les propres pentes de la cible (jusqu'au fond de vallée devant elle)
+ const needFg=iFg<0?-Infinity:H0+D*(fMax+D/(2*Re));
+ return{k,Re,aT,aMax,iMax,iFg,need,needFg,hidden:need-Ht,cl};
+}
+// fond de vallée devant la cible : au-delà, le relief fait partie de la cible elle-même
+function targetFoot(P){
+ const e=P.e,n=P.n;let mn=e[n],iv=n;
+ for(let i=n;i>0&&P.x[i]>P.D*.35;i--){
+  if(e[i]<mn){mn=e[i];iv=i}
+  else if(e[i]>mn+Math.max(150,(e[n]-mn)*.3))break;
+ }
+ return P.x[iv];
+}
+function segmentsOf(P,s,H0,Ht){
+ const segs=[];let cur=null;
+ for(let i=0;i<=P.n;i++){const c=s.cl[i];
+  if(c<0){if(!cur)cur={i0:i,i1:i,w:i,def:-c};else{cur.i1=i;if(-c>cur.def){cur.def=-c;cur.w=i}}}
+  else if(cur){segs.push(cur);cur=null}}
+ if(cur)segs.push(cur);
+ // fusionne les morceaux d'une même crête
+ const out=[];for(const g of segs){const l=out[out.length-1];
+  if(l&&P.x[g.i0]-P.x[l.i1]<Math.max(400,P.D*.004)){l.i1=g.i1;if(g.def>l.def){l.def=g.def;l.w=g.w}}else out.push({...g})}
+ for(const g of out)annotate(P,s,H0,Ht,g);
+ return out;
+}
+function annotate(P,s,H0,Ht,g){
+ const D=P.D,x=P.x[g.w];g.x=x;g.lat=P.lat[g.w];g.lon=P.lon[g.w];g.ele=P.e[g.w];
+ g.bulge=x*(D-x)/(2*s.Re);g.bulge0=x*(D-x)/(2*R);
+ g.flat=P.e[g.w]-(H0+(Ht-H0)*x/D); // dépassement sur une Terre plate
+ g.len=P.x[g.i1]-P.x[g.i0];g.cause=g.flat>0?'relief':'courbure';
+ let lo=Infinity;for(let i=g.i0;i<=g.i1;i++)lo=Math.min(lo,P.e[i]);g.low=lo;
+ g.az=bearing(P.A.lat,P.A.lon,g.lat,g.lon);
+ g.hide=H0+D*((g.ele-H0)/x-x/(2*s.Re)+D/(2*s.Re))-Ht; // hauteur de cible masquée par ce seul obstacle
+}
+function needEyeHeight(P,Ht,k){
+ const f=h=>sight(P,P.g0+h,Ht,k).hidden;
+ if(f(hEye())<=0)return 0;if(f(9000)>0)return Infinity;
+ let lo=hEye(),hi=9000;for(let i=0;i<40;i++){const m=(lo+hi)/2;if(f(m)>0)lo=m;else hi=m}return hi;
+}
+
+/* ---------- Calcul principal ---------- */
+async function resolve(which,inp){
+ if(S[which])return S[which];const q=inp.value.trim();if(!q)return null;
+ busy('Recherche du lieu…');const r=await geocode(q);if(!r.length)throw new Error(`Lieu introuvable : « ${q} »`);
+ const it=r[0];S[which]=it;inp.value=it.name;if(which==='B')autoHt(it);return it;
+}
+let running=false;
+async function run(){
+ if(running)return;running=true;$('#go').disabled=true;
+ try{
+  const A=await resolve('A',$('#qa')),B=await resolve('B',$('#qb'));
+  if(!A){$('#qa').focus();throw new Error('Indiquez d\'abord où vous êtes.')}
+  if(!B){$('#qb').focus();throw new Error('Indiquez ce que vous voulez voir : une ville ou un sommet.')}
+  await peakEle(B);
+  busy('Calcul de la ligne de vue…');
+  S.P=await buildProfile(A,B);save();
+  analyse();
+  setView('pano');
+  fitMap();
+ }catch(e){showErr(e.message||String(e))}
+ finally{busy();running=false;$('#go').disabled=false}
+}
+$('#f').addEventListener('submit',e=>{e.preventDefault();run()});
+
+function analyse(){
+ const P=S.P;if(!P)return;
+ const H0=P.g0+hEye(),Ht=P.gT+hTgt(),k=kSel();
+ P.H0=H0;P.Ht=Ht;P.xFg=targetFoot(P);
+ const st={};for(const kk of [0,K_STD,0.2,0.3])st[kk]=sight(P,H0,Ht,kk);
+ const s=sight(P,H0,Ht,k);
+ const segs=segmentsOf(P,s,H0,Ht).sort((a,b)=>b.def-a.def);
+ P.s=s;P.segs=segs;P.st=st;
+ // point limitant quand c'est visible : ce qui masque le bas de la cible
+ let lim=null;
+ if(s.hidden<=0&&s.iFg>=0){lim={i0:s.iFg,i1:s.iFg,w:s.iFg,def:0};annotate(P,s,H0,Ht,lim);lim.margin=Ht-s.needFg;lim.cause=lim.ele<2?'courbure':'relief'}
+ P.lim=lim;
+ renderResults();drawPano(true);drawProfile();mapLine();
+ nameObstacles();
+}
+
+/* ---------- Noms des obstacles (OpenStreetMap) ---------- */
+const nkey=g=>g.lat.toFixed(3)+','+g.lon.toFixed(3);
+async function nameObstacles(){
+ const P=S.P;const list=[...P.segs.slice(0,5)];if(P.lim)list.push(P.lim);
+ const todo=list.filter(g=>!S.names.has(nkey(g)));if(!todo.length)return;
+ const rad=g=>Math.round(clamp(g.len/2+1200,1500,6000));
+ try{
+  const q='[out:json][timeout:20];('+todo.map(g=>`node(around:${rad(g)},${g.lat.toFixed(5)},${g.lon.toFixed(5)})["natural"~"^(peak|volcano|hill|ridge)$"]["name"];`).join('')+');out body;';
+  const j=await overpass(q);
+  for(const g of todo){let best=null,bs=Infinity;
+   for(const el of j.elements){const d=vincenty(g.lat,g.lon,el.lat,el.lon).d;if(d>rad(g))continue;
+    const ele=parseEle(el.tags.ele);const sc=d+(isFinite(ele)?Math.abs(ele-g.ele)*4:800)-(el.tags.natural==='peak'?300:0);
+    if(sc<bs){bs=sc;best={name:el.tags.name,ele,type:el.tags.natural}}}
+   if(best)S.names.set(nkey(g),best)}
+ }catch(e){}
+ for(const g of todo){if(S.names.has(nkey(g)))continue;
+  const nm=await reverseName(g.lat,g.lon);S.names.set(nkey(g),nm?{near:nm}:{})}
+ if(S.P===P)renderResults(),drawPano(false);
+}
+function obsTitle(g){
+ const nm=S.names.get(nkey(g));
+ const typ=g.cause==='courbure'?(g.ele<2?'Horizon marin':'Bombement de la Terre'):
+  g.len>6000?'Chaîne / longue crête':g.ele>1500?'Montagne':g.ele>500?'Relief':g.def>0?'Colline':'Terrain';
+ if(nm&&nm.name)return{t:nm.name,sub:`${typ}${isFinite(nm.ele)?' · '+mm(nm.ele):''}`};
+ if(nm&&nm.near)return{t:typ,sub:`près de ${nm.near}`};
+ return{t:typ,sub:''};
+}
+
+/* ---------- Résultats ---------- */
+function showErr(m){
+ const r=$('#res');const old=r.querySelector('.err');if(old)old.remove();
+ const d=document.createElement('div');d.className='err';d.textContent=m;r.prepend(d);r.scrollTop=0;
+ setTimeout(()=>d.remove(),9000);
+}
+function verdictOf(P){
+ const st=P.st,D=P.D,v13=st[K_STD].hidden<=0;
+ if(v13){
+  const visM=Math.max(0,P.Ht-st[K_STD].needFg),ang=visM/D/D2R*60; // minutes d'arc
+  let lvl=D<=50e3?'vis':'clair',w=D<=50e3?'Visible':'Visible par temps clair';
+  let p=D<=50e3?'Rien ne bloque la ligne de vue : vous le voyez dès que l\'air n\'est pas brumeux.':
+   D<=150e3?`Rien ne bloque la ligne de vue, mais à ${km(D)} il faut un air limpide : après la pluie, par vent sec ou un matin d'hiver.`:
+   `Rien ne bloque la ligne de vue, mais à ${km(D)} il faut un air exceptionnellement pur : c'est rare, quelques jours par an.`;
+  if(st[0].hidden>0)p+=' Sans la réfraction de l\'air, la cible serait cachée : c\'est la lumière courbée par l\'atmosphère qui la rend visible.';
+  if(ang<1.5)p+=` Seuls ${mm(visM)} dépassent (${fmt(ang,1)}′ d'arc) : à peine discernable à l'œil nu, prenez des jumelles.`;
+  return{lvl,w,p};
+ }
+ if(st[0.3].hidden<=0||st[0.2].hidden<=0)return{lvl:'rare',w:'Rarement visible',
+  p:`Par temps normal elle est cachée de ${mm(st[K_STD].hidden)}, mais quand l'air est très froid près du sol (inversion de température), la lumière se courbe davantage et la cible peut apparaître au-dessus de l'horizon.`};
+ return{lvl:'imp',w:'Impossible',p:`Cachée de ${mm(st[K_STD].hidden)} même avec la réfraction normale de l'air.`};
+}
+function sunText(P){
+ const az=P.az,N=P.A.lat>=0,d=dirName(az);
+ const L=[];const fq=(a,b)=>((az-a+360)%360)<((b-a+360)%360);
+ const nord=N?fq(315,45):fq(135,225),sud=N?fq(135,225):fq(315,45);
+ if(nord)L.push(`La cible est vers le ${d}, côté ${N?'nord':'sud'} : le soleil est dans votre dos presque toute la journée, elle est bien éclairée de face.`);
+ else if(sud)L.push(`La cible est vers le ${d} : elle est souvent à contre-jour, vous la verrez surtout en silhouette sombre, plus nette tôt le matin ou en fin de journée.`);
+ else if(fq(45,135))L.push(`La cible est vers l'est (${d}) : meilleure lumière l'après-midi et le soir, soleil dans votre dos. Le matin, elle est à contre-jour.`);
+ else L.push(`La cible est vers l'ouest (${d}) : meilleure lumière le matin, soleil dans votre dos. Au coucher du soleil elle se découpe en silhouette.`);
+ // dates où le soleil passe exactement derrière la cible
+ const h=Math.atan((P.Ht-P.H0-P.D*P.D/(2*R/(1-K_STD)))/P.D),phi=P.A.lat*D2R,A=az*D2R;
+ const sd=Math.sin(phi)*Math.sin(h)+Math.cos(phi)*Math.cos(h)*Math.cos(A),dec=Math.asin(clamp(sd,-1,1))/D2R;
+ if(Math.abs(dec)<23.3&&h>-0.02){
+  const th=Math.acos(clamp(-dec/23.44,-1,1))*365/(2*Math.PI);
+  const ds=[th-10,365-th-10].map(n=>new Date(2026,0,1+Math.round((n+365)%365)).toLocaleDateString('fr-FR',{day:'numeric',month:'long'}));
+  const ev=az<180?'se lève':'se couche';
+  L.push(`Spectacle : vers le <strong>${ds[0]}</strong> et le <strong>${ds[1]}</strong>, le soleil ${ev} juste derrière la cible, qui se découpe alors en silhouette noire sur le disque ou le ciel coloré.`);
+ }
+ return L;
+}
+function renderResults(){
+ const P=S.P,s=P.s,st=P.st,D=P.D,V=verdictOf(P),k=kSel();
+ const Re0=R,Re=R/(1-K_STD);
+ const drop0=D*D/(2*Re0),drop=D*D/(2*Re),bul0=D*D/(8*Re0),bul=D*D/(8*Re);
+ const appEl=Math.atan((P.Ht-P.H0-D*D/(2*s.Re))/D)/D2R;
+ const hor=Math.sqrt(2*Re*hEye());
+ const d3=Math.hypot(D,(P.Ht-P.H0)); // approx. ligne droite
+ const kLbl={0:'Aucune',0.13:'Standard',0.2:'Forte',0.3:'Inversion'};
+ const tName=esc(P.B.name),aName=esc(P.A.name);
+ let h=`<div class="verdict v-${V.lvl}"><p class="ab">${aName} → ${tName}</p><div class="w">${V.w}</div><p>${V.p}</p></div>`;
+ h+=`<h2>Les chiffres</h2><div class="figs">
+  <div class="fig"><b>${km(D)}</b><span>distance réelle au sol (ellipsoïde)</span></div>
+  <div class="fig"><b>${fmt(P.az,1)}° ${dirName(P.az)}</b><span>direction où regarder</span></div>
+  <div class="fig"><b>${mm(P.H0)}</b><span>vos yeux : sol ${mm(P.g0)} + ${fmt(hEye(),2)} m</span></div>
+  <div class="fig"><b>${mm(P.Ht)}</b><span>${P.B.kind==='peak'?(P.src==='osm'?'altitude officielle du sommet':'point culminant du relief'):'sol de la cible'}${hTgt()?` + ${mm(hTgt())} visés`:''}</span></div>
+  <div class="fig"><b>${mm(drop)}</b><span>chute due à la courbure (${mm(drop0)} sans réfraction)</span></div>
+  <div class="fig"><b>${mm(bul)}</b><span>bombement de la Terre à mi-chemin</span></div>
+  <div class="fig"><b>${appEl>=0?'+':''}${fmt(appEl,2)}°</b><span>hauteur apparente au-dessus de l'horizon</span></div>
+  <div class="fig"><b>${km(hor)}</b><span>votre horizon sur terrain plat</span></div>
+ </div>`;
+ // Ce qui cache
+ h+=`<h2>${P.segs.length?'Ce qui cache la cible':'La ligne de vue'} <small style="font-weight:400">· réfraction ${kLbl[k]||k}</small></h2>`;
+ if(P.segs.length){
+  if(P.segs.length>=3)h+=`<p class="txt">${P.segs.length} crêtes successives barrent la vue : une vraie chaîne de reliefs se dresse entre vous.</p>`;
+  h+=`<p class="txt">Il manque <strong>${mm(s.hidden)}</strong> : la cible devrait être ${mm(s.hidden)} plus haute pour dépasser.</p>`;
+  h+='<ul class="obs">'+P.segs.slice(0,6).map((g,i)=>{
+   const T=obsTitle(g),curv=Math.min(g.def,g.bulge),rel=Math.max(0,g.def-curv);
+   const tot=g.def||1,w1=curv/tot*100;
+   let m=g.cause==='relief'
+    ?`Le relief dépasse la ligne de vue de ${mm(g.def)}. Même sur une Terre plate, il cacherait la cible de ${mm(g.flat)} ; la courbure (${mm(g.bulge)} de bombement ici) aggrave.`
+    :`Sans la courbure, la vue passerait ${mm(-g.flat)} au-dessus de ce sol (${mm(g.ele)}). Mais la Terre se bombe de ${mm(g.bulge)} ici : le sol dépasse de ${mm(g.def)}.`;
+   return`<li><span class="n">${i+1}</span><div class="t">${esc(T.t)} <em>+${mm(g.def)} trop haut</em></div>
+    <div class="m">${T.sub?esc(T.sub)+' · ':''}à ${km(g.x)} de vous · sol à ${mm(g.ele)}${g.len>800?` · sur ${km(g.len)}`:''}</div>
+    <div class="m">${m} À lui seul, il oblige la cible à être ${mm(g.hide)} plus haute pour passer au-dessus.</div>
+    <div class="bar"><i style="width:${w1}%;background:var(--sky)"></i><i style="width:${100-w1}%;background:var(--pink)"></i></div>
+    <div class="lg"><span><i style="background:var(--sky)"></i>courbure ${mm(curv)}</span><span><i style="background:var(--pink)"></i>relief ${mm(rel)}</span></div></li>`}).join('')+'</ul>';
+ }else{
+  const L=P.lim;
+  if(L){const T=obsTitle(L);
+   h+=`<ul class="obs"><li class="ok"><span class="n">✓</span><div class="t">${esc(T.t)} <em>${mm(L.margin)} sous la ligne</em></div>
+   <div class="m">${T.sub?esc(T.sub)+' · ':''}à ${km(L.x)} de vous · sol à ${mm(L.ele)}</div>
+   <div class="m">C'est ce qui cache le bas de la cible : vous en voyez les <strong>${mm(L.margin)}</strong> supérieurs${P.B.kind==='peak'?`, du sommet jusqu'à ${mm(P.Ht-L.margin)} d'altitude`:''}.</div></li></ul>`}
+ }
+ const ne=needEyeHeight(P,P.Ht,k);
+ if(ne>0)h+=`<p class="txt" style="margin-top:12px">${ne===Infinity?'Même à 9 000 m au-dessus du sol, impossible : ce n\'est pas une question de hauteur.':`Pour la voir, il faudrait avoir les yeux à <strong>${mm(ne)}</strong> au-dessus du sol (tour, colline, avion…).`}</p>`;
+ // Conditions de réfraction
+ h+=`<h2>Selon la réfraction de l'air</h2><div class="cond">`+[[0,'Sans réfraction (géométrie pure)'],[K_STD,'Air standard'],[0.2,'Air froid au sol'],[0.3,'Forte inversion']].map(([kk,l])=>{
+  const x=st[kk],ok=x.hidden<=0;
+  return`<div class="${Math.abs(kk-k)<1e-6?'sel':''}"><span>${l}</span><span class="st ${ok?'y':'n'}">${ok?'visible · '+mm(Math.max(0,P.Ht-x.needFg))+' dépassent':'caché de '+mm(x.hidden)}</span></div>`}).join('')+'</div>';
+ h+=`<p class="txt" style="margin-top:10px">La réfraction courbe la lumière vers le sol, comme si la Terre était plus grande : rayon effectif ${fmt(Re/1000)} km au lieu de ${fmt(R/1000)} km en air standard. Par air froid et stable elle peut doubler, d'où les apparitions lointaines rares.</p>`;
+ h+=`<h2>Lumière et meilleur moment</h2>`+sunText(P).map(t=>`<p class="txt">${t}</p>`).join('');
+ h+=`<div class="note">Relief : AWS Terrain Tiles (SRTM, EU-DEM, Copernicus…), précision 30 à 90 m. Lieux : © contributeurs OpenStreetMap via Photon et Overpass. Les arbres et bâtiments ne sont pas comptés : en ville ou en forêt, l'obstacle le plus proche peut être un toit. Ligne droite œil-cible : ${km(d3)}.</div>`;
+ $('#res').innerHTML=h;
+}
+
+/* ---------- Carte 3D (MapLibre) ---------- */
+let map=null,mkA=null,mkB=null,obsMk=[],popup=null;
+const DEM_TILES=['https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png'];
+function initMap(){
+ if(!window.maplibregl){$('#vmap').insertAdjacentHTML('beforeend','<div class="empty">La carte 3D n\'a pas pu se charger. La vue à 1,75 m et le profil fonctionnent quand même.</div>');return}
+ map=new maplibregl.Map({container:'map',center:[6.2,45.6],zoom:6.3,pitch:55,bearing:20,maxPitch:95,attributionControl:{compact:true},
+  style:{version:8,
+   sources:{
+    sat:{type:'raster',tiles:['https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'],tileSize:256,maxzoom:19,attribution:'Imagerie © Esri, Maxar, Earthstar Geographics'},
+    topo:{type:'raster',tiles:['https://a.tile.opentopomap.org/{z}/{x}/{y}.png','https://b.tile.opentopomap.org/{z}/{x}/{y}.png','https://c.tile.opentopomap.org/{z}/{x}/{y}.png'],tileSize:256,maxzoom:17,attribution:'© OpenTopoMap (CC-BY-SA) · © contributeurs OpenStreetMap'},
+    dem:{type:'raster-dem',tiles:DEM_TILES,encoding:'terrarium',tileSize:256,maxzoom:15,attribution:'Relief : AWS Terrain Tiles'},
+    hs:{type:'raster-dem',tiles:DEM_TILES,encoding:'terrarium',tileSize:256,maxzoom:15},
+    los:{type:'geojson',data:{type:'FeatureCollection',features:[]}}},
+   layers:[
+    {id:'sat',type:'raster',source:'sat'},
+    {id:'topo',type:'raster',source:'topo',layout:{visibility:'none'}},
+    {id:'hs',type:'hillshade',source:'hs',paint:{'hillshade-exaggeration':0.25,'hillshade-shadow-color':'#0a2540'}},
+    {id:'los-c',type:'line',source:'los',layout:{'line-cap':'round','line-join':'round'},paint:{'line-color':'#0a2540','line-width':7,'line-opacity':.55}},
+    {id:'los',type:'line',source:'los',layout:{'line-cap':'round','line-join':'round'},paint:{'line-color':['case',['get','ok'],'#5be0a6','#ff5c8a'],'line-width':4}}],
+   terrain:{source:'dem',exaggeration:1.4},
+   sky:{'sky-color':'#5fa8e6','horizon-color':'#dceefc','fog-color':'#dceefc','sky-horizon-blend':.6,'horizon-fog-blend':.7,'fog-ground-blend':.75,'atmosphere-blend':['interpolate',['linear'],['zoom'],0,1,10,1,12,0]}}});
+ map.addControl(new maplibregl.NavigationControl({visualizePitch:true}),'top-right');
+ map.addControl(new maplibregl.ScaleControl({unit:'metric'}),'bottom-right');
+ map.on('click',e=>{
+  if(popup)popup.remove();
+  const ll=e.lngLat,div=document.createElement('div');div.className='pp';
+  div.innerHTML=`<span>${fmt(ll.lat,4)}, ${fmt(ll.lng,4)}</span><button>Je suis ici</button><button class="b">Je regarde ici</button>`;
+  const mk=async w=>{popup.remove();const it={lat:ll.lat,lon:ll.lng,name:`${fmt(ll.lat,4)}, ${fmt(ll.lng,4)}`,sub:'Point sur la carte',kind:'other'};
+   (w==='A'?chooseA:chooseB)(it);const nm=await reverseName(ll.lat,ll.lng);if(nm){it.name='Près de '+nm;$(w==='A'?'#qa':'#qb').value=it.name;save()}};
+  div.children[1].onclick=()=>mk('A');div.children[2].onclick=()=>mk('B');
+  popup=new maplibregl.Popup({closeButton:true,maxWidth:'220px'}).setLngLat(ll).setDOMContent(div).addTo(map);
+ });
+ map.on('load',placeMarkers);
+}
+function placeMarkers(){
+ if(!map)return;
+ const mk=(cls,txt)=>{const d=document.createElement('div');d.className='mk '+cls;if(txt)d.textContent=txt;return d};
+ if(S.A){if(!mkA)mkA=new maplibregl.Marker({element:mk('a')});mkA.setLngLat([S.A.lon,S.A.lat]).addTo(map)}else if(mkA)mkA.remove();
+ if(S.B){if(!mkB)mkB=new maplibregl.Marker({element:mk('b')});mkB.setLngLat([S.B.lon,S.B.lat]).addTo(map)}else if(mkB)mkB.remove();
+}
+function mapLine(){
+ if(!map||!S.P)return;const P=S.P,cl=P.s.cl,fs=[];let cur=null;
+ for(let i=0;i<=P.n;i+=Math.max(1,Math.floor(P.n/1500))){const ok=!(cl[i]<0),c=[P.lon[i],P.lat[i]];
+  if(!cur||cur.properties.ok!==ok){if(cur)cur.geometry.coordinates.push(c);cur={type:'Feature',properties:{ok},geometry:{type:'LineString',coordinates:[c]}};fs.push(cur)}
+  else cur.geometry.coordinates.push(c)}
+ if(cur)cur.geometry.coordinates.push([P.lon[P.n],P.lat[P.n]]);
+ const set=()=>map.getSource('los').setData({type:'FeatureCollection',features:fs});
+ if(map.isStyleLoaded())set();else map.once('load',set);
+ obsMk.forEach(m=>m.remove());obsMk=[];
+ P.segs.slice(0,6).forEach((g,i)=>{const d=document.createElement('div');d.className='mk o';d.textContent=i+1;
+  obsMk.push(new maplibregl.Marker({element:d}).setLngLat([g.lon,g.lat]).addTo(map))});
+ placeMarkers();
+}
+function fitMap(){
+ if(!map||!S.P)return;const P=S.P;
+ if(!$('#vmap').classList.contains('on')){S.needFit=true;return}S.needFit=false;
+ map.setTerrain({source:'dem',exaggeration:1.4});map.setCenterClampedToGround&&map.setCenterClampedToGround(true);
+ ['los','los-c'].forEach(l=>map.setLayoutProperty(l,'visibility','visible'));
+ const b=new maplibregl.LngLatBounds([P.A.lon,P.A.lat],[P.A.lon,P.A.lat]);b.extend([P.B.lon,P.B.lat]);
+ const c=map.cameraForBounds(b,{padding:70,bearing:P.az,pitch:0});
+ if(c)map.flyTo({center:c.center,zoom:Math.min(14,c.zoom-.7),bearing:P.az,pitch:52,duration:1600});
+}
+function eyeView(){
+ if(!map)return;const P=S.P;
+ if(!P){showErr('Calculez d\'abord une ligne de vue.');return}
+ map.setTerrain({source:'dem',exaggeration:1});map.setCenterClampedToGround&&map.setCenterClampedToGround(false);
+ ['los','los-c'].forEach(l=>map.setLayoutProperty(l,'visibility','none'));
+ // on vise un point situé à 2 km sur la ligne de vue : la carte charge alors le relief en détail près de vous
+ const el=Math.atan((P.Ht-P.H0-P.D*P.D/(2*R/(1-K_STD)))/P.D),d=Math.min(2000,P.D/2);
+ const A0=vec(P.A.lat,P.A.lon),T=tangent(P.A.lat,P.A.lon,P.az*D2R),t=d/R;
+ const v=[A0[0]*Math.cos(t)+T[0]*Math.sin(t),A0[1]*Math.cos(t)+T[1]*Math.sin(t),A0[2]*Math.cos(t)+T[2]*Math.sin(t)];
+ const to=[Math.atan2(v[1],v[0])/D2R,Math.asin(v[2])/D2R];
+ const go=()=>{const g=map.queryTerrainElevation([P.A.lon,P.A.lat]);
+  const alt=Math.max(P.g0,g||0)+Math.max(hEye(),1.2),toAlt=alt+d*Math.tan(el);
+  let o;try{o=map.calculateCameraOptionsFromTo([P.A.lon,P.A.lat],alt,to,toAlt)}catch(e){}
+  if(!o||!isFinite(o.zoom))o={center:[P.A.lon,P.A.lat],zoom:15,pitch:88,bearing:P.az};
+  o.pitch=Math.min(o.pitch,map.getMaxPitch());map.jumpTo(o)};
+ go();setTimeout(go,1500);setTimeout(go,4500);
+}
+$('#st-sat').onclick=()=>{if(!map)return;map.setLayoutProperty('sat','visibility','visible');map.setLayoutProperty('topo','visibility','none');$('#st-sat').classList.add('on');$('#st-topo').classList.remove('on')};
+$('#st-topo').onclick=()=>{if(!map)return;map.setLayoutProperty('topo','visibility','visible');map.setLayoutProperty('sat','visibility','none');$('#st-topo').classList.add('on');$('#st-sat').classList.remove('on')};
+$('#cam-all').onclick=()=>{if(S.P)fitMap();else showErr('Calculez d\'abord une ligne de vue.')};
+$('#cam-eye').onclick=eyeView;
+
+/* ---------- Onglets ---------- */
+function setView(v){
+ document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));
+ ['map','pano','prof'].forEach(x=>$('#v'+x).classList.toggle('on',x===v));
+ if(v==='map'&&map){map.resize();if(S.needFit)fitMap()}
+ if(v==='pano')drawPano(false);
+ if(v==='prof')drawProfile();
+}
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>setView(b.dataset.v));
+
+/* ---------- Vue panoramique à hauteur d'yeux ---------- */
+const PV={azC:0,elC:0,fov:20*D2R,vex:1};
+const pc=$('#pc'),pctx=pc.getContext('2d'),off=document.createElement('canvas'),octx=off.getContext('2d');
+let dbuf=null,ebuf=null,bufW=0,bufH=0,bufQ=1,pRAF=0,pFull=0,pLoading=false;
+const rgb=(r,g,b)=>(255<<24)|(b<<16)|(g<<8)|r;
+function landColor(d,e,near){
+ let r,g,b;
+ if(e>2500){const t=Math.min(1,(e-2500)/700);r=105+(232-105)*t;g=102+(238-102)*t;b=96+(246-96)*t}
+ else if(e>1500){const t=(e-1500)/1000;r=74+31*t;g=88+14*t;b=62+34*t}
+ else if(e<1){r=38;g=78;b=112}
+ else{r=58;g=82;b=56}
+ const h=1-Math.exp(-d/(near?70000:55000));
+ return rgb(r+(178-r)*h|0,g+(200-g)*h|0,b+(224-b)*h|0);
+}
+const zoomFor=d=>d<2500?13:d<10000?12:d<35000?11:d<110000?10:9;
+function drawPano(reset){
+ const P=S.P;$('#pe').style.display=P?'none':'grid';if(!P)return;
+ if(reset){const s=P.s;PV.azC=P.az*D2R;PV.fov=(P.D>120e3?10:P.D>40e3?18:30)*D2R;
+  PV.elC=Math.atan((P.Ht-P.H0-P.D*P.D/(2*s.Re))/P.D)-PV.fov*0.04}
+ cancelAnimationFrame(pRAF);pRAF=requestAnimationFrame(()=>panoRender(false));
+}
+function panoReq(){cancelAnimationFrame(pRAF);pRAF=requestAnimationFrame(()=>panoRender(true));clearTimeout(pFull);pFull=setTimeout(()=>panoRender(false),170)}
+function panoRender(fast){
+ const P=S.P;if(!P||!$('#vpano').classList.contains('on'))return;
+ const W=pc.clientWidth,H=pc.clientHeight;if(!W||!H)return;
+ const dpr=Math.min(2,window.devicePixelRatio||1);
+ if(pc.width!==Math.round(W*dpr)||pc.height!==Math.round(H*dpr)){pc.width=Math.round(W*dpr);pc.height=Math.round(H*dpr)}
+ const q=fast?2:1,ow=Math.ceil(W/q),oh=Math.ceil(H/q);
+ off.width=ow;off.height=oh;
+ const img=octx.createImageData(ow,oh),buf=new Uint32Array(img.data.buffer);
+ if(!fast){dbuf=new Float32Array(ow*oh);ebuf=new Float32Array(ow*oh);bufW=ow;bufH=oh;bufQ=q}
+ const k=kSel(),Re=R/(1-k),H0=P.H0,s=ow/PV.fov,vs=s*PV.vex;
+ // ciel
+ for(let y=0;y<oh;y++){const a=PV.elC+(oh/2-y-.5)/vs;let c;
+  if(a>0){const t=Math.min(1,a/(12*D2R));c=rgb(214-120*t|0,232-80*t|0,246-20*t|0)}else c=rgb(214,230,244);
+  buf.fill(c,y*ow,y*ow+ow)}
+ const A0=vec(P.A.lat,P.A.lon),Dmax=clamp(P.D*1.25,60e3,400e3),rel=fast?0.012:0.005,mins=fast?30:12;
+ const boost=PV.fov<2.5*D2R?2:PV.fov<8*D2R?1:0,EDGE=rgb(30,40,52),EDGE2=rgb(70,86,104);
+ const miss=new Set(),near=P.D<40e3;
+ for(let col=0;col<ow;col++){
+  const az=PV.azC+(col+.5-ow/2)/s,T=tangent(P.A.lat,P.A.lon,az);
+  let minY=oh,lastD=0,d=fast?30:15;
+  while(d<Dmax){
+   const t=d/R,c=Math.cos(t),sn=Math.sin(t);
+   const vx=A0[0]*c+T[0]*sn,vy=A0[1]*c+T[1]*sn,vz=A0[2]*c+T[2]*sn;
+   const z=Math.min(14,zoomFor(d)+boost);
+   let e=elev(Math.asin(vz)/D2R,Math.atan2(vy,vx)/D2R,z,miss);if(e!==e)e=0;
+   const y=oh/2-(Math.atan((e-H0-d*d/(2*Re))/d)-PV.elC)*vs;
+   if(y<minY){
+    const yt=y<0?0:Math.floor(y);
+    if(yt<minY){
+     if(lastD>0&&minY<oh&&d>lastD*1.12+150)buf[minY*ow+col]=d>lastD*1.5?EDGE:EDGE2;
+     const cc=landColor(d,e,near);
+     for(let r=yt;r<minY;r++){buf[r*ow+col]=cc;if(!fast){dbuf[r*ow+col]=d;ebuf[r*ow+col]=e}}
+     minY=yt;lastD=d;if(minY<=0)break;
+    }
+   }
+   d+=Math.max(mins,d*rel);
+  }
+  if(minY>0&&minY<oh)buf[minY*ow+col]=EDGE;
+ }
+ octx.putImageData(img,0,0);
+ pctx.setTransform(1,0,0,1,0,0);pctx.imageSmoothingEnabled=q>1;pctx.drawImage(off,0,0,pc.width,pc.height);
+ pctx.setTransform(dpr,0,0,dpr,0,0);
+ panoOverlay(W,H,Re);
+ if(miss.size&&!pLoading){pLoading=true;busy('Chargement du relief de la vue…',0);
+  loadKeys(miss,(a,b)=>busy(`Chargement du relief de la vue… ${a}/${b}`,a/b)).then(()=>{pLoading=false;busy();panoRender(false)})}
+}
+function panoXY(azr,a,W,H){const s=W/PV.fov;let da=azr-PV.azC;da=Math.atan2(Math.sin(da),Math.cos(da));
+ return[W/2+da*s,H/2-(a-PV.elC)*s*PV.vex]}
+function label(x,y,txt,bg,fg){
+ pctx.font='600 13px "Hanken Grotesk",system-ui,sans-serif';const w=pctx.measureText(txt).width+14;
+ let lx=clamp(x-w/2,4,pc.clientWidth-w-4);
+ pctx.fillStyle=bg;pctx.beginPath();pctx.roundRect(lx,y-11,w,22,11);pctx.fill();
+ pctx.fillStyle=fg;pctx.textBaseline='middle';pctx.fillText(txt,lx+7,y)}
+function panoOverlay(W,H,Re){
+ const P=S.P,s=W/PV.fov,c=pctx;
+ // horizon astronomique
+ const y0=H/2+PV.elC*s*PV.vex;
+ if(y0>0&&y0<H){c.strokeStyle='rgba(255,255,255,.55)';c.setLineDash([6,6]);c.lineWidth=1;c.beginPath();c.moveTo(0,y0);c.lineTo(W,y0);c.stroke();c.setLineDash([]);
+  c.font='12px "Hanken Grotesk",sans-serif';c.fillStyle='rgba(255,255,255,.8)';c.textBaseline='bottom';c.fillText('horizon 0°',8,y0-3)}
+ // boussole
+ const fovD=PV.fov/D2R,step=[0.1,0.25,0.5,1,2,5,10,15,30,45].find(v=>v*s*D2R>=70)||45;
+ c.fillStyle='rgba(6,25,44,.55)';c.fillRect(0,0,W,24);
+ c.font='600 12px "Hanken Grotesk",sans-serif';c.textBaseline='middle';c.textAlign='center';
+ const a0=(PV.azC/D2R-fovD/2),a1=a0+fovD;
+ for(let a=Math.ceil(a0/step)*step;a<=a1;a+=step){const x=W/2+(a*D2R-PV.azC)*s,an=((a%360)+360)%360;
+  const card=Math.abs(an/22.5-Math.round(an/22.5))<1e-6&&Math.round(an/22.5)%2===0?DIRS[Math.round(an/22.5)%16]:'';
+  c.fillStyle=card?'#ffd166':'#e6f0fa';c.fillText(card||(fmt(an,step<1?2:0)+'°'),x,12);
+  c.fillRect(x-.5,22,1,2)}
+ c.textAlign='start';
+ // obstacles
+ P.segs.slice(0,6).forEach((g,i)=>{const a=Math.atan((g.ele-P.H0-g.x*g.x/(2*Re))/g.x);const[x,y]=panoXY(g.az*D2R,a,W,H);
+  if(x<-20||x>W+20)return;c.fillStyle='#ff5c8a';c.beginPath();c.moveTo(x,y-2);c.lineTo(x-7,y-14);c.lineTo(x+7,y-14);c.closePath();c.fill();
+  c.fillStyle='#fff';c.font='700 11px "Hanken Grotesk",sans-serif';c.textAlign='center';c.fillText(String(i+1),x,y-9);c.textAlign='start'});
+ // cible
+ const aTop=Math.atan((P.Ht-P.H0-P.D*P.D/(2*Re))/P.D),[tx,ty]=panoXY(P.az*D2R,aTop,W,H),vis=P.s.hidden<=0;
+ if(tx>-40&&tx<W+40){
+  if(vis){const aN=Math.atan((P.s.needFg-P.H0-P.D*P.D/(2*Re))/P.D),yn=panoXY(P.az*D2R,aN,W,H)[1];
+   c.strokeStyle='#5be0a6';c.lineWidth=2;c.beginPath();c.moveTo(tx+9,ty);c.lineTo(tx+13,ty);c.lineTo(tx+13,yn);c.lineTo(tx+9,yn);c.stroke()}
+  c.strokeStyle=vis?'#5be0a6':'#ff5c8a';c.lineWidth=2;if(!vis)c.setLineDash([4,3]);
+  c.beginPath();c.arc(tx,ty,7,0,7);c.stroke();c.setLineDash([]);
+  c.beginPath();c.moveTo(tx,ty-9);c.lineTo(tx,ty-30);c.stroke();
+  const t=`${P.B.name} · ${km(P.D)}${vis?'':' · caché de '+mm(P.s.hidden)}`;
+  label(tx,ty-42,t,vis?'#5be0a6':'#ff5c8a',vis?'#0a2540':'#fff');
+ }else{const left=Math.atan2(Math.sin(P.az*D2R-PV.azC),Math.cos(P.az*D2R-PV.azC))<0;
+  label(left?70:W-70,H/2,left?'← cible':'cible →','#ff5c8a','#fff')}
+ $('#pinfo').textContent=`Vue depuis vos yeux à ${fmt(hEye(),2)} m · champ ${fmt(fovD,fovD<5?1:0)}° · courbure et réfraction incluses${PV.vex>1?' · relief exagéré ×'+PV.vex:''}`;
+}
+// interactions
+{
+ const pts=new Map();let pinch=null;
+ const dist=()=>{const v=[...pts.values()];return Math.hypot(v[0].x-v[1].x,v[0].y-v[1].y)||1};
+ pc.addEventListener('pointerdown',e=>{pc.setPointerCapture(e.pointerId);pts.set(e.pointerId,{x:e.clientX,y:e.clientY});$('#ptip').style.display='none';
+  if(pts.size===2)pinch={d:dist(),fov:PV.fov}});
+ pc.addEventListener('pointermove',e=>{
+  if(!pts.has(e.pointerId)){hoverPano(e);return}
+  const p=pts.get(e.pointerId),dx=e.clientX-p.x,dy=e.clientY-p.y;p.x=e.clientX;p.y=e.clientY;
+  const s=pc.clientWidth/PV.fov;
+  if(pts.size===1){PV.azC-=dx/s;PV.elC+=dy/(s*PV.vex);panoReq()}
+  else if(pinch){PV.fov=clamp(pinch.fov*pinch.d/dist(),.3*D2R,100*D2R);panoReq()}});
+ const up=e=>{pts.delete(e.pointerId);if(pts.size<2)pinch=null};
+ pc.addEventListener('pointerup',up);pc.addEventListener('pointercancel',up);
+ pc.addEventListener('pointerleave',()=>{$('#ptip').style.display='none'});
+ pc.addEventListener('wheel',e=>{e.preventDefault();zoomAt(Math.exp(e.deltaY*.0012),e.offsetX,e.offsetY)},{passive:false});
+ $('#zi').onclick=()=>zoomAt(1/1.6);$('#zo').onclick=()=>zoomAt(1.6);
+ $('#zc').onclick=()=>{if(!S.P)return;const Re=R/(1-kSel());PV.azC=S.P.az*D2R;PV.elC=Math.atan((S.P.Ht-S.P.H0-S.P.D**2/(2*Re))/S.P.D);panoReq()};
+ $('#vx').onchange=()=>{PV.vex=+$('#vx').value;panoReq()};
+ pc.addEventListener('keydown',e=>{const st=PV.fov/10;
+  if(e.key==='ArrowLeft')PV.azC-=st;else if(e.key==='ArrowRight')PV.azC+=st;else if(e.key==='ArrowUp')PV.elC+=st/PV.vex;else if(e.key==='ArrowDown')PV.elC-=st/PV.vex;
+  else if(e.key==='+'||e.key==='=')zoomAt(1/1.4);else if(e.key==='-')zoomAt(1.4);else return;e.preventDefault();panoReq()});
+ pc.tabIndex=0;
+ new ResizeObserver(()=>{if(S.P)panoReq()}).observe(pc);
+}
+function zoomAt(f,mx,my){
+ const W=pc.clientWidth,H=pc.clientHeight;mx=mx??W/2;my=my??H/2;
+ const s=W/PV.fov,az=PV.azC+(mx-W/2)/s,el=PV.elC+(H/2-my)/(s*PV.vex);
+ PV.fov=clamp(PV.fov*f,.3*D2R,100*D2R);const s2=W/PV.fov;
+ PV.azC=az-(mx-W/2)/s2;PV.elC=el-(H/2-my)/(s2*PV.vex);panoReq();
+}
+function hoverPano(e){
+ const tip=$('#ptip');if(!dbuf||!S.P){tip.style.display='none';return}
+ const x=Math.floor(e.offsetX/bufQ),y=Math.floor(e.offsetY/bufQ);if(x<0||y<0||x>=bufW||y>=bufH)return;
+ const d=dbuf[y*bufW+x],W=pc.clientWidth,s=W/PV.fov,az=((PV.azC+(e.offsetX-W/2)/s)/D2R%360+360)%360;
+ tip.innerHTML=d?`Terrain à <b>${km(d)}</b> · ${mm(ebuf[y*bufW+x])}<br>direction ${fmt(az,1)}° ${dirName(az)}`:`Ciel · direction ${fmt(az,1)}° ${dirName(az)}`;
+ tip.style.display='block';tip.style.left=Math.min(e.offsetX+14,W-tip.offsetWidth-6)+'px';tip.style.top=Math.max(30,e.offsetY-44)+'px';
+}
+
+/* ---------- Profil en coupe (Terre courbée) ---------- */
+function drawProfile(){
+ const P=S.P,svg=$('#ps');$('#se').style.display=P?'none':'grid';if(!P){svg.innerHTML='';return}
+ if(!$('#vprof').classList.contains('on'))return;
+ const W=svg.clientWidth,H=svg.clientHeight;if(!W||!H)return;
+ const s=P.s,Re=s.Re,D=P.D,n=P.n,ml=56,mr=14,mt=14,mb=34,iw=W-ml-mr,ih=H-mt-mb;
+ const st=Math.max(1,Math.floor(n/Math.min(1200,iw*2)));
+ const bl=x=>x*(D-x)/(2*Re);
+ let lo=Infinity,hi=-Infinity;
+ for(let i=0;i<=n;i+=st){const v=P.e[i]+bl(P.x[i]);lo=Math.min(lo,v);hi=Math.max(hi,v)}
+ hi=Math.max(hi,P.H0,P.Ht);lo=Math.min(lo,0);const pad=(hi-lo)*.08;lo-=pad;hi+=pad*1.5;
+ const X=x=>ml+x/D*iw,Y=v=>mt+(hi-v)/(hi-lo)*ih;
+ let terr='',sea=`M${X(0)},${Y(lo)}`,back='';
+ for(let i=0;i<=n;i+=st){const x=P.x[i],sx=X(x).toFixed(1),sy=Y(bl(x)).toFixed(1);terr+=(terr?'L':'M')+`${sx},${Y(P.e[i]+bl(x)).toFixed(1)}`;sea+=`L${sx},${sy}`;back=`L${sx},${sy}`+back}
+ terr+=`L${X(D)},${Y(P.e[n])}L${X(D)},${Y(0)}${back}Z`;sea+=`L${X(D)},${Y(0)}L${X(D)},${Y(lo)}Z`;
+ // graduations
+ const nice=r=>{const p=10**Math.floor(Math.log10(r)),m=r/p;return(m<1.5?1:m<3.5?2:m<7.5?5:10)*p};
+ const yst=nice((hi-lo)/5),xst=nice(D/6);let g='';
+ for(let v=Math.ceil(lo/yst)*yst;v<=hi;v+=yst)g+=`<line x1="${ml}" x2="${W-mr}" y1="${Y(v)}" y2="${Y(v)}" stroke="rgba(143,211,255,.12)"/><text x="${ml-6}" y="${Y(v)+4}" text-anchor="end">${fmt(v)} m</text>`;
+ for(let x=0;x<=D+1;x+=xst)g+=`<text x="${X(x)}" y="${H-12}" text-anchor="middle">${km(x)}</text>`;
+ const vis=s.hidden<=0,lc=vis?'#5be0a6':'#ff5c8a';
+ let obs='';P.segs.slice(0,6).forEach((o,i)=>{const cx=X(o.x),cy=Y(o.ele+bl(o.x));
+  obs+=`<circle cx="${cx}" cy="${cy}" r="9" fill="#ff5c8a"/><text x="${cx}" y="${cy+4}" text-anchor="middle" fill="#fff" font-weight="700">${i+1}</text>`});
+ svg.innerHTML=`<style>text{font:12px "Hanken Grotesk",sans-serif;fill:#9fb7d0}</style>${g}
+  <path d="${sea}" fill="#123b63"/><path d="${terr}" fill="#5b6b52" stroke="#c9d6b8" stroke-width="1"/>
+  <text x="${X(D/2)}" y="${Y(bl(D/2))+18}" text-anchor="middle" fill="#8fd3ff">niveau de la mer : la Terre se bombe de ${mm(bl(D/2))} entre vous et la cible</text>
+  <line x1="${X(0)}" y1="${Y(P.H0)}" x2="${X(D)}" y2="${Y(P.Ht)}" stroke="${lc}" stroke-width="2.5" ${vis?'':'stroke-dasharray="7 5"'}/>
+  <circle cx="${X(0)}" cy="${Y(P.H0)}" r="6" fill="#8fd3ff" stroke="#fff" stroke-width="2"/>
+  <circle cx="${X(D)}" cy="${Y(P.Ht)}" r="6" fill="#ff5c8a" stroke="#fff" stroke-width="2"/>
+  <text x="${X(0)+10}" y="${Y(P.H0)-10}" fill="#eef6ff">vos yeux ${mm(P.H0)}</text>
+  <text x="${X(D)-10}" y="${Y(P.Ht)-10}" text-anchor="end" fill="#eef6ff">${esc(P.B.name)} ${mm(P.Ht)}</text>
+  <text x="${ml+8}" y="${mt+14}" fill="#eef6ff">Coupe en vraie courbure : le relief est posé sur la bosse de la Terre, votre regard est la ligne droite.</text>
+  ${obs}<line id="hl" y1="${mt}" y2="${H-mb}" stroke="#fff" stroke-opacity=".5" visibility="hidden"/>`;
+ svg.onpointermove=e=>{const x=clamp((e.offsetX-ml)/iw,0,1)*D,i=Math.round(x/D*n),tip=$('#stip'),hl=svg.querySelector('#hl');
+  hl.setAttribute('x1',X(x));hl.setAttribute('x2',X(x));hl.setAttribute('visibility','visible');
+  const c=s.cl[i];tip.style.display='block';
+  tip.innerHTML=`à ${km(x)} · sol ${mm(P.e[i])}<br>courbure ${mm(bl(x))}${isFinite(c)?` · ${c>=0?'marge '+mm(c):'<b style="color:#ff5c8a">bloque de '+mm(-c)+'</b>'}`:''}`;
+  tip.style.left=Math.min(e.offsetX+28,W-tip.offsetWidth)+'px';tip.style.top=(e.offsetY+40)+'px'};
+ svg.onpointerleave=()=>{$('#stip').style.display='none';const hl=svg.querySelector('#hl');if(hl)hl.setAttribute('visibility','hidden')};
+}
+new ResizeObserver(()=>{if(S.P)drawProfile()}).observe($('#ps'));
+
+/* ---------- Options ---------- */
+['he','ht','rk'].forEach(id=>$('#'+id).addEventListener('change',()=>{save();if(S.P)analyse()}));
+
+/* ---------- Exemples ---------- */
+const EX=[
+ {t:'Mont Blanc depuis Lyon (Fourvière)',A:{lat:45.7623,lon:4.8225,name:'Lyon, Fourvière',kind:'other'},B:{lat:45.832622,lon:6.865175,name:'Mont Blanc',kind:'peak',ele:4805.59}},
+ {t:'Canigou depuis Marseille',A:{lat:43.2841,lon:5.3712,name:'Marseille, Notre-Dame-de-la-Garde',kind:'other'},B:{lat:42.5189,lon:2.4567,name:'Pic du Canigou',kind:'peak',ele:2784.66}},
+ {t:'Corse depuis Nice (plage)',A:{lat:43.6947,lon:7.2620,name:'Nice, Promenade des Anglais',kind:'other'},B:{lat:42.3794,lon:8.9455,name:'Monte Cinto',kind:'peak',ele:2706}},
+ {t:'Mont Ventoux depuis Avignon',A:{lat:43.9508,lon:4.8075,name:'Avignon, Palais des Papes',kind:'other'},B:{lat:44.1741,lon:5.2788,name:'Mont Ventoux',kind:'peak',ele:1910}},
+ {t:'Puy de Dôme depuis Clermont',A:{lat:45.7772,lon:3.0870,name:'Clermont-Ferrand, place de Jaude',kind:'other'},B:{lat:45.7725,lon:2.9644,name:'Puy de Dôme',kind:'peak',ele:1465}}
+];
+$('#ex').innerHTML=EX.map((x,i)=>`<button data-i="${i}">${esc(x.t)}</button>`).join('');
+$('#ex').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const x=EX[+b.dataset.i];
+ S.htEdited=false;chooseA({...x.A,sub:''});chooseB({...x.B,sub:''});run()});
+
+/* ---------- Démarrage ---------- */
+try{const s=JSON.parse(localStorage.getItem('horizon1')||'null');
+ if(s){if(s.he)$('#he').value=s.he;if(s.ht)$('#ht').value=s.ht;if(s.rk)$('#rk').value=s.rk;
+  if(s.A){S.A=s.A;$('#qa').value=s.A.name}if(s.B){S.B=s.B;$('#qb').value=s.B.name}}}catch(e){}
+initMap();placeMarkers();
+}
+</script>
+</body>
+</html>
