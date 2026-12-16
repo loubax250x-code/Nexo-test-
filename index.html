@@ -670,6 +670,14 @@ html.no-account #auth{ display:flex; }
 .sh-hero p{ margin:0; color:var(--ink-2); font-size:14.5px; line-height:1.55; max-width:36ch; }
 .sheet-foot.center{ text-align:center; margin-top:12px; }
 .sheet-foot.center:empty{ display:none; }
+/* Informations techniques */
+.tech-list{ display:flex; flex-direction:column; gap:12px; padding-bottom:6px; }
+.tech-card{ background:var(--bg); border:1px solid var(--line); border-radius:18px; padding:14px 16px; }
+.tech-top{ display:flex; align-items:baseline; justify-content:space-between; gap:10px; flex-wrap:wrap; margin-bottom:6px; }
+.tech-top b{ font-size:16px; font-weight:600; }
+.tech-params{ font-size:12.5px; color:var(--muted); }
+.tech-card p{ margin:0 0 4px; font-size:14.5px; line-height:1.5; color:var(--ink-2); }
+.tech-card p.tech-warn{ margin:8px 0 0; font-size:13.5px; color:var(--accent); }
 #sheet-donnees .grp{ margin-bottom:10px; }
 .opt.danger b{ color:var(--danger); }
 .opt.danger .opt-ic{ color:var(--danger); background:#f3ddd6; }
@@ -793,6 +801,9 @@ html.no-account #auth{ display:flex; }
         <button class="opt" type="button" data-sheet="memoire"><span class="opt-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5.2V19.6"/><path d="M12 5.2A2.9 2.9 0 0 0 6.6 4.4 3 3 0 0 0 4.4 8.6a3.4 3.4 0 0 0 .2 5.8 3.1 3.1 0 0 0 3 4.6A2.6 2.6 0 0 0 12 19.6"/><path d="M12 5.2a2.9 2.9 0 0 1 5.4-.8 3 3 0 0 1 2.2 4.2 3.4 3.4 0 0 1-.2 5.8 3.1 3.1 0 0 1-3 4.6 2.6 2.6 0 0 1-4.4.6"/><path d="M8.4 9.2a2.3 2.3 0 0 1 1.6 2"/><path d="M15.6 9.2a2.3 2.3 0 0 0-1.6 2"/><path d="M7.6 14.4h1.6"/><path d="M16.4 14.4h-1.6"/></svg></span><span class="opt-tx"><b>Mémoire</b></span><span class="opt-val" id="val-memoire">Activée</span><svg class="opt-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button>
         <button class="opt" type="button" data-sheet="report"><span class="opt-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><path d="M4 22v-7"/></svg></span><span class="opt-tx"><b>Signaler un problème</b></span><svg class="opt-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button>
       </div>
+      <div class="grp">
+        <button class="opt" type="button" data-sheet="info"><span class="opt-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 4.3a2 2 0 0 1 3.4 0l7.1 12.4a2 2 0 0 1-1.7 3H4.9a2 2 0 0 1-1.7-3z"/><path d="M12 9.5v4"/><path d="M12 16.8h.01"/></svg></span><span class="opt-tx"><b>Info</b></span><svg class="opt-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button>
+      </div>
     </div>
   </section>
 
@@ -872,9 +883,9 @@ html.no-account #auth{ display:flex; }
   <div id="sheet-ov"></div>
   <div class="sheet" id="sheet-model" role="dialog" aria-label="Sélectionner un modèle"><div class="sheet-grip"></div><div class="sheet-head"><button class="sheet-close" type="button" aria-label="Fermer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button><h3>Sélectionner un modèle</h3></div><div class="sheet-body"><div class="panes"><div class="pane pane-models">
 <div class="grp" id="model-list">
-  <button class="opt" type="button" data-model="zephyr"><span class="opt-tx"><b class="mname">ZÉPHYR 1</b><small>Discussion</small></span><svg class="opt-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>
-  <button class="opt" type="button" data-model="elisa"><span class="opt-tx"><b class="mname">ELISA 1</b><small>Images</small></span><svg class="opt-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>
-  <button class="opt" type="button" data-model="oxygene"><span class="opt-tx"><b class="mname">OXYGÈNE 1</b><small>Code</small></span><svg class="opt-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>
+  <button class="opt" type="button" data-model="zephyr"><span class="opt-tx"><b class="mname">ZÉPHYR 1</b><small>Modèle de discussion de tous les jours</small></span><svg class="opt-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>
+  <button class="opt" type="button" data-model="elisa"><span class="opt-tx"><b class="mname">ELISA 1</b><small>Modèle de génération d'images, de création d'images polyvalente</small></span><svg class="opt-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>
+  <button class="opt" type="button" data-model="oxygene"><span class="opt-tx"><b class="mname">OXYGÈNE 1</b><small>Modèle de débogage et de création de code léger</small></span><svg class="opt-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>
 </div>
 <div class="grp"><button class="opt" type="button" id="eff-row"><span class="opt-tx"><b>Effort</b></span><span class="tag" id="eff-row-tag">Recommandé</span><span class="opt-val" id="eff-row-val">Moyen</span><svg class="opt-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button></div>
 </div><div class="pane pane-effort">
@@ -1257,6 +1268,8 @@ Et ce qui a commencé en mars 2026 sous le nom de Neo.3 n'a peut-être encore mo
 En quelques mois, NEXO sera passé du local aux API, puis de nouveau au local. Mais cette fois, sans limite.
 
 NEXO AGI — Une histoire en cours d'écriture.</div></div></div>
+  <div class="sheet" id="sheet-info" role="dialog" aria-label="Info"><div class="sheet-grip"></div><div class="sheet-head"><button class="sheet-close" type="button" aria-label="Fermer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button><h3>Info</h3></div><div class="sheet-body"><div class="grp"><button class="opt" type="button" data-sheet="histoire"><span class="opt-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l4 2"/></svg></span><span class="opt-tx"><b>Histoire</b><small>L'histoire de NEXO</small></span><svg class="opt-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button><button class="opt" type="button" data-sheet="tech"><span class="opt-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="6.5" y="6.5" width="11" height="11" rx="2.2"/><path d="M9.5 2.8v3.7M14.5 2.8v3.7M9.5 17.5v3.7M14.5 17.5v3.7M2.8 9.5h3.7M2.8 14.5h3.7M17.5 9.5h3.7M17.5 14.5h3.7"/></svg></span><span class="opt-tx"><b>Informations techniques</b><small>Les modèles de NEXO</small></span><svg class="opt-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button></div></div></div>
+  <div class="sheet" id="sheet-tech" role="dialog" aria-label="Informations techniques"><div class="sheet-grip"></div><div class="sheet-head"><button class="sheet-close" type="button" aria-label="Fermer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button><h3>Informations techniques</h3></div><div class="sheet-body"><div class="tech-list"><div class="tech-card"><div class="tech-top"><b>OXYGÈNE 1</b><span class="tech-params">494 millions de paramètres</span></div><p>Modèle pour la correction de bugs simples dans le code.</p><p>Peut générer du code simple.</p><p class="tech-warn">Modèle limité sur la génération de code !</p></div><div class="tech-card"><div class="tech-top"><b>ELISA 1</b><span class="tech-params">173 millions de paramètres</span></div><p>Pour générer des images de tout type.</p><p class="tech-warn">Peut générer de la bouillie d'IA et des images incohérentes à la demande. Encore assez limité.</p></div><div class="tech-card"><div class="tech-top"><b>ZÉPHYR 1</b><span class="tech-params">199 millions de paramètres</span></div><p>Pour les discussions du quotidien : questions, discussions de tout genre, etc.</p><p class="tech-warn">Peut faire des erreurs, donner des réponses fausses et faire des fautes d'orthographe.</p></div></div></div></div>
   <div class="sheet" id="sheet-memoire" role="dialog" aria-label="Mémoire"><div class="sheet-grip"></div><div class="sheet-head"><button class="sheet-close" type="button" aria-label="Fermer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button><h3>Mémoire</h3></div><div class="sheet-body"><div class="grp">
 <div class="switch-row flat"><b>Mémoire de discussion</b><button class="switch" id="memory-switch" type="button" role="switch" aria-checked="true" aria-label="Mémoire de discussion"></button></div>
 <div class="switch-row flat"><b>Mémoire inter-discussion</b><button class="switch" id="memory-cross-switch" type="button" role="switch" aria-checked="false" aria-label="Mémoire inter-discussion"></button></div>
@@ -3059,6 +3072,7 @@ window.NXMascot = (function(){
   }
   function clashSparks(x, y, n){ if (fight && fight.brush) paintSparks(x, y, n); else sparks(x, y, n); }
   function bang(txt, x, y, size, rot, life){
+    return;   // bulles BD (POW, BAGARRE, CLANG…) retirées des batailles
     if (!fight) return;
     size = size || 8;
     fight.texts.push({ txt:txt, x:clamp(x, size * 3, W - size * 3), y:Math.max(size * 1.5 + 4, y), size:size, rot:rot == null ? rnd(-.3, .3) : rot, age:0, life:life || .7 });
