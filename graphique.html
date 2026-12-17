@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Graphique animé</title>
-<meta name="claude:search" content="Application pour créer un graphique animé en barres verticales à partir d'un tableau : noms dans la première colonne, dates en haut, valeurs dans les cases. Le graphique s'anime date par date, les barres se reclassent, et on peut le télécharger en vidéo. Genre course de barres (bar chart race), simple et pensé pour le téléphone.">
+<meta name="claude:search" content="Application pour créer un graphique animé en barres verticales à partir d'un tableau : noms sur la ligne du haut, dates dans la première colonne, valeurs dans les cases. Le graphique s'anime date par date, à la vitesse choisie, les barres se reclassent, et on peut le télécharger en vidéo. Genre course de barres (bar chart race), simple et pensé pour le téléphone.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;700;800&display=swap" rel="stylesheet">
@@ -27,13 +27,15 @@ header{display:flex;align-items:center;gap:8px;padding:14px 16px 8px;max-width:9
 h1{font-size:24px;line-height:1.05;margin:0;flex:1;font-weight:800}
 .ghost{height:44px;padding:0 14px;border-radius:12px;background:var(--card);border:1px solid var(--line);font-weight:700;font-size:15px}
 .ghost.warn{background:var(--danger);border-color:var(--danger);color:#fff}
+@media(max-width:360px){h1{font-size:18px}.ghost{padding:0 8px;font-size:13px}}
 
 main{flex:1;width:100%;max-width:900px;margin:0 auto;padding:4px 16px 110px}
-.steps{display:flex;flex-wrap:wrap;gap:10px;margin:6px 0 12px}
-.step{display:flex;align-items:center;gap:4px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:4px 4px 4px 12px}
-.step span{font-weight:700;font-size:15px;margin-right:4px}
-.step b{min-width:26px;text-align:center;font-size:17px}
-.step button{width:40px;height:40px;border-radius:10px;background:var(--cell);font-size:22px;font-weight:700;line-height:1}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:6px 0 12px;max-width:520px}
+.step{display:flex;flex-direction:column;align-items:center;gap:2px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:6px 4px}
+.step span{font-weight:700;font-size:13px;color:var(--soft)}
+.step div{display:flex;align-items:center;justify-content:center;gap:2px;width:100%}
+.step b{flex:none;min-width:30px;text-align:center;font-size:16px;white-space:nowrap}
+.step button{flex:1 1 0;max-width:40px;height:40px;padding:0;border-radius:10px;background:var(--cell);font-size:22px;font-weight:700;line-height:1}
 .step button:disabled{opacity:.35}
 
 .tablewrap{overflow:auto;border-radius:16px;border:1px solid var(--line);background:var(--card);max-height:calc(100dvh - 230px)}
@@ -42,12 +44,12 @@ th,td{padding:0;border-bottom:1px solid var(--line);border-right:1px solid var(-
 tr>*:last-child{border-right:0}
 tbody tr:last-child>*{border-bottom:0}
 thead th{position:sticky;top:0;z-index:2;background:var(--cell)}
-th.corner,td.name{position:sticky;left:0;z-index:1;background:var(--card)}
-th.corner{z-index:3;background:var(--cell);font-size:12px;color:var(--soft);font-weight:500;text-align:left;padding:4px 8px;line-height:1.2;width:130px}
-td.name{box-shadow:1px 0 0 var(--line)}
+th.corner,td.date{position:sticky;left:0;z-index:1;background:var(--card)}
+th.corner{z-index:3;background:var(--cell);font-size:12px;color:var(--soft);font-weight:500;text-align:left;padding:4px 8px;line-height:1.2}
+td.date{box-shadow:1px 0 0 var(--line)}
 input{font:inherit;font-size:16px;color:var(--ink);background:transparent;border:0;width:88px;height:48px;padding:0 10px;text-align:right;border-radius:0}
-thead input{font-weight:700;text-align:center;color:var(--acc)}
-td.name input{width:130px;text-align:left;font-weight:700}
+thead input{font-weight:700;text-align:center}
+td.date input{width:84px;text-align:center;font-weight:700;color:var(--acc)}
 input::placeholder{color:var(--soft);opacity:.55;font-weight:500}
 .hint{font-size:13px;color:var(--soft);margin:10px 2px 0}
 
@@ -97,11 +99,12 @@ canvas{display:block;max-width:100%;max-height:100%;aspect-ratio:4/5;height:auto
   </header>
   <main>
     <div class="steps">
-      <div class="step"><span>Barres</span><button id="nbMinus" aria-label="Moins de barres">−</button><b id="nb">4</b><button id="nbPlus" aria-label="Plus de barres">+</button></div>
-      <div class="step"><span>Dates</span><button id="ndMinus" aria-label="Moins de dates">−</button><b id="nd">4</b><button id="ndPlus" aria-label="Plus de dates">+</button></div>
+      <div class="step"><span>Barres</span><div><button id="nbMinus" aria-label="Moins de barres">−</button><b id="nb">4</b><button id="nbPlus" aria-label="Plus de barres">+</button></div></div>
+      <div class="step"><span>Dates</span><div><button id="ndMinus" aria-label="Moins de dates">−</button><b id="nd">4</b><button id="ndPlus" aria-label="Plus de dates">+</button></div></div>
+      <div class="step"><span>Temps / date</span><div><button id="spMinus" aria-label="Plus rapide">−</button><b id="sp">2 s</b><button id="spPlus" aria-label="Plus lent">+</button></div></div>
     </div>
     <div class="tablewrap"><table id="grid"></table></div>
-    <p class="hint" id="hint">Noms à gauche, dates en haut, valeurs dans les cases.</p>
+    <p class="hint" id="hint">Noms en haut, dates à gauche, valeurs dans les cases.</p>
   </main>
   <div class="foot"><button class="go" id="go">Valider ▶</button></div>
 </section>
@@ -139,12 +142,12 @@ const MIN_B = 3, MAX_B = 12, MIN_D = 2, MAX_D = 30;
 
 /* ---------- état ---------- */
 const sample = () => ({
-  nb: 4, nd: 4, name: '',
+  nb: 4, nd: 4, sec: 2, name: '',
   names: ['Lina', 'Hugo', 'Emma', 'Noah'],
   dates: ['2021', '2022', '2023', '2024'],
   vals: [['120', '180', '260', '310'], ['200', '210', '240', '280'], ['90', '170', '300', '420'], ['150', '160', '190', '230']]
 });
-const blank = () => ({ nb: 3, nd: 3, name: '', names: [], dates: [], vals: [] });
+const blank = () => ({ nb: 3, nd: 3, sec: state?.sec ?? 2, name: '', names: [], dates: [], vals: [] });
 let state;
 
 const store = {
@@ -162,11 +165,14 @@ function renderGrid() {
   $('nb').textContent = nb; $('nd').textContent = nd;
   $('nbMinus').disabled = nb <= MIN_B; $('nbPlus').disabled = nb >= MAX_B;
   $('ndMinus').disabled = nd <= MIN_D; $('ndPlus').disabled = nd >= MAX_D;
-  const cols = [...Array(nd).keys()], rows = [...Array(nb).keys()];
+  const k = speedIdx();
+  $('sp').textContent = SPEEDS[k].toLocaleString('fr-FR') + ' s';
+  $('spMinus').disabled = k <= 0; $('spPlus').disabled = k >= SPEEDS.length - 1;
+  const bars = [...Array(nb).keys()], rows = [...Array(nd).keys()];
   $('grid').innerHTML =
-    `<thead><tr><th class="corner">Noms ↓<br>Dates →</th>${cols.map(j =>
-      `<th><input id="d${j}" data-k="d" data-j="${j}" value="${esc(state.dates[j])}" placeholder="Date ${j + 1}" enterkeyhint="next" aria-label="Date ${j + 1}"></th>`).join('')}</tr></thead>` +
-    `<tbody>${rows.map(i => `<tr><td class="name"><input id="n${i}" data-k="n" data-i="${i}" value="${esc(state.names[i])}" placeholder="Nom ${i + 1}" enterkeyhint="next" aria-label="Nom ${i + 1}"></td>${cols.map(j =>
+    `<thead><tr><th class="corner">Noms →<br>Dates ↓</th>${bars.map(i =>
+      `<th><input id="n${i}" data-k="n" data-i="${i}" value="${esc(state.names[i])}" placeholder="Nom ${i + 1}" enterkeyhint="next" aria-label="Nom ${i + 1}"></th>`).join('')}</tr></thead>` +
+    `<tbody>${rows.map(j => `<tr><td class="date"><input id="d${j}" data-k="d" data-j="${j}" value="${esc(state.dates[j])}" placeholder="Date ${j + 1}" enterkeyhint="next" aria-label="Date ${j + 1}"></td>${bars.map(i =>
       `<td><input id="v${i}_${j}" data-k="v" data-i="${i}" data-j="${j}" value="${esc(cell(i, j))}" inputmode="decimal" placeholder="0" enterkeyhint="next" aria-label="Valeur ${i + 1}, date ${j + 1}"></td>`).join('')}</tr>`).join('')}</tbody>`;
 }
 
@@ -177,15 +183,15 @@ $('grid').addEventListener('input', e => {
   else { (state.vals[i] ||= [])[j] = t.value; }
   persist();
 });
-// Entrée = case suivante (vers le bas, puis colonne suivante)
+// Entrée = case suivante (vers la droite, puis ligne suivante)
 $('grid').addEventListener('keydown', e => {
   if (e.key !== 'Enter') return;
   e.preventDefault();
   const t = e.target, k = t.dataset.k, i = +t.dataset.i, j = +t.dataset.j, { nb, nd } = state;
   let next;
-  if (k === 'd') next = j + 1 < nd ? `d${j + 1}` : 'n0';
-  else if (k === 'n') next = i + 1 < nb ? `n${i + 1}` : 'v0_0';
-  else next = i + 1 < nb ? `v${i + 1}_${j}` : (j + 1 < nd ? `v0_${j + 1}` : null);
+  if (k === 'n') next = i + 1 < nb ? `n${i + 1}` : 'd0';
+  else if (k === 'd') next = `v0_${j}`;
+  else next = i + 1 < nb ? `v${i + 1}_${j}` : (j + 1 < nd ? `d${j + 1}` : null);
   if (next) $(next).focus(); else t.blur();
 });
 
@@ -197,6 +203,11 @@ $('nbMinus').onclick = step('nb', -1, MIN_B, MAX_B);
 $('nbPlus').onclick = step('nb', 1, MIN_B, MAX_B);
 $('ndMinus').onclick = step('nd', -1, MIN_D, MAX_D);
 $('ndPlus').onclick = step('nd', 1, MIN_D, MAX_D);
+const SPEEDS = [0.3, 0.5, 0.75, 1, 1.5, 2, 2.5, 3, 4, 5, 7, 10];
+const speedIdx = () => { const k = SPEEDS.indexOf(state.sec); return k < 0 ? SPEEDS.indexOf(2) : k; };
+const speed = d => () => { state.sec = SPEEDS[Math.max(0, Math.min(SPEEDS.length - 1, speedIdx() + d))]; renderGrid(); persist(); };
+$('spMinus').onclick = speed(-1);
+$('spPlus').onclick = speed(1);
 
 // Effacer : un appui arme, un second confirme
 let clearTimer;
@@ -289,7 +300,13 @@ const W = cv.width, H = cv.height;
 const SURF = '#14171c', INK = '#eef0f3', SOFT = '#9aa1ad', AXIS = '#3a404b';
 const COLORS = ['#338ced', '#e76624', '#00a888', '#d28e05', '#e24d8b', '#0aac23', '#9887ef', '#eb6263', '#2bb3c9', '#b07a4f', '#c45ed6', '#7c8a9e'];
 const FONT = '"Inter Tight", system-ui, -apple-system, "Segoe UI", sans-serif';
-const T_INTRO = 1100, T_MOVE = 1300, T_HOLD = 700, T_END = 1600;
+// durées (ms) recalculées à chaque lecture selon « Temps / date »
+let T_INTRO = 1100, T_MOVE = 1300, T_HOLD = 700, T_END = 1600;
+function setTiming() {
+  const per = (SPEEDS[speedIdx()]) * 1000;
+  T_MOVE = per * .65; T_HOLD = per * .35;
+  T_INTRO = Math.max(600, Math.min(2000, T_MOVE)); T_END = Math.max(1200, Math.min(2500, per));
+}
 const ease = p => p < .5 ? 4 * p * p * p : 1 - ((-2 * p + 2) ** 3) / 2;
 
 let data, raf = 0, t0 = 0;
@@ -390,6 +407,7 @@ function draw(t) {
 
 function play(onEnd) {
   cancelAnimationFrame(raf);
+  setTiming();
   t0 = performance.now();
   const dur = total();
   const loop = now => {
