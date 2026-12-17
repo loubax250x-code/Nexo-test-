@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Graphique animé</title>
+<meta name="claude:search" content="Application pour créer un graphique animé en barres verticales à partir d'un tableau : noms dans la première colonne, dates en haut, valeurs dans les cases. Le graphique s'anime date par date, les barres se reclassent, et on peut le télécharger en vidéo. Genre course de barres (bar chart race), simple et pensé pour le téléphone.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+  --bg:light-dark(#f4f5f7,#0d0f13);--card:light-dark(#ffffff,#181b21);--ink:light-dark(#14171c,#eef0f3);
+  --soft:light-dark(#5d6470,#9aa1ad);--line:light-dark(#dfe2e7,#2a2f38);--cell:light-dark(#f7f8fa,#20242b);
+  --acc:#257de0;--acc-ink:#fff;--danger:#dc3c3d}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 "Inter Tight",system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.view{display:none;min-height:100%;flex-direction:column}
+.view.on{display:flex}
+
+/* barre du haut */
+header{display:flex;align-items:center;gap:8px;padding:14px 16px 8px;max-width:900px;width:100%;margin:0 auto}
+h1{font-size:24px;line-height:1.05;margin:0;flex:1;font-weight:800}
+.ghost{height:44px;padding:0 14px;border-radius:12px;background:var(--card);border:1px solid var(--line);font-weight:700;font-size:15px}
+.ghost.warn{background:var(--danger);border-color:var(--danger);color:#fff}
+
+main{flex:1;width:100%;max-width:900px;margin:0 auto;padding:4px 16px 110px}
+.steps{display:flex;flex-wrap:wrap;gap:10px;margin:6px 0 12px}
+.step{display:flex;align-items:center;gap:4px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:4px 4px 4px 12px}
+.step span{font-weight:700;font-size:15px;margin-right:4px}
+.step b{min-width:26px;text-align:center;font-size:17px}
+.step button{width:40px;height:40px;border-radius:10px;background:var(--cell);font-size:22px;font-weight:700;line-height:1}
+.step button:disabled{opacity:.35}
+
+.tablewrap{overflow:auto;border-radius:16px;border:1px solid var(--line);background:var(--card);max-height:calc(100dvh - 230px)}
+table{border-collapse:separate;border-spacing:0}
+th,td{padding:0;border-bottom:1px solid var(--line);border-right:1px solid var(--line)}
+tr>*:last-child{border-right:0}
+tbody tr:last-child>*{border-bottom:0}
+thead th{position:sticky;top:0;z-index:2;background:var(--cell)}
+th.corner,td.name{position:sticky;left:0;z-index:1;background:var(--card)}
+th.corner{z-index:3;background:var(--cell);font-size:12px;color:var(--soft);font-weight:500;text-align:left;padding:4px 8px;line-height:1.2;width:130px}
+td.name{box-shadow:1px 0 0 var(--line)}
+input{font:inherit;font-size:16px;color:var(--ink);background:transparent;border:0;width:88px;height:48px;padding:0 10px;text-align:right;border-radius:0}
+thead input{font-weight:700;text-align:center;color:var(--acc)}
+td.name input{width:130px;text-align:left;font-weight:700}
+input::placeholder{color:var(--soft);opacity:.55;font-weight:500}
+.hint{font-size:13px;color:var(--soft);margin:10px 2px 0}
+
+.foot{position:fixed;left:0;right:0;bottom:0;padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--bg) 35%)}
+.go{display:block;width:100%;max-width:520px;margin:0 auto;height:56px;border-radius:16px;background:var(--acc);color:var(--acc-ink);font-size:18px;font-weight:800;box-shadow:0 6px 20px rgb(37 125 224 / .35)}
+
+/* lecteur */
+#play{background:#0d0f13;color:#eef0f3;height:100dvh;min-height:0}
+.stage{flex:1;display:grid;place-items:center;padding:12px;min-height:0;position:relative}
+canvas{display:block;max-width:100%;max-height:100%;aspect-ratio:4/5;height:auto;width:auto;border-radius:14px}
+.bar{display:flex;gap:8px;padding:10px 12px calc(12px + env(safe-area-inset-bottom));max-width:620px;width:100%;margin:0 auto}
+.bar button{flex:1;height:52px;border-radius:14px;background:#22262e;font-weight:700;font-size:16px;color:#eef0f3}
+.bar button.main{background:var(--acc);color:#fff}
+.bar button:disabled{opacity:.4}
+.rec{position:absolute;inset:auto 0 24px;margin:auto;width:max-content;max-width:90%;background:rgb(0 0 0 / .75);color:#fff;padding:10px 16px;border-radius:999px;font-weight:700;font-size:15px;display:none}
+.rec.on{display:block}
+.rec i{display:inline-block;width:10px;height:10px;border-radius:50%;background:#ec4647;margin-right:8px;animation:blink 1s infinite}
+@keyframes blink{50%{opacity:.2}}
+
+/* feuille sauvegarde */
+.sheet{position:fixed;inset:0;background:rgb(0 0 0 / .45);display:none;align-items:flex-end;justify-content:center;z-index:20}
+.sheet.on{display:flex}
+.panel{background:var(--card);width:100%;max-width:520px;border-radius:22px 22px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom));max-height:85dvh;overflow:auto}
+.panel h2{margin:0 0 12px;font-size:20px}
+.row{display:flex;gap:8px}
+.row input{flex:1;width:auto;text-align:left;background:var(--cell);border-radius:12px;border:1px solid var(--line)}
+.row button{height:48px;padding:0 18px;border-radius:12px;background:var(--acc);color:#fff;font-weight:800}
+.list{list-style:none;margin:16px 0 0;padding:0}
+.list li{display:flex;align-items:center;gap:6px;border-top:1px solid var(--line)}
+.list li button.open{flex:1;text-align:left;padding:12px 4px;min-height:52px}
+.list li small{display:block;color:var(--soft);font-size:13px}
+.list li button.del{width:44px;height:44px;border-radius:10px;color:var(--soft);font-size:20px}
+.empty{color:var(--soft);font-size:14px;margin:14px 2px 0}
+.close{display:block;margin:14px auto 0;height:44px;padding:0 20px;border-radius:12px;background:var(--cell);font-weight:700}
+.toast{position:fixed;left:50%;top:16px;transform:translateX(-50%);background:#14171c;color:#fff;padding:10px 16px;border-radius:12px;font-weight:700;font-size:15px;z-index:30;opacity:0;pointer-events:none;transition:opacity .2s}
+.toast.on{opacity:1}
+@media(prefers-reduced-motion:reduce){.rec i{animation:none}}
+</style>
+</head>
+<body>
+
+<section id="edit" class="view on">
+  <header>
+    <h1>Graphique animé</h1>
+    <button class="ghost" id="clear">Effacer</button>
+    <button class="ghost" id="save">Sauvegarder</button>
+  </header>
+  <main>
+    <div class="steps">
+      <div class="step"><span>Barres</span><button id="nbMinus" aria-label="Moins de barres">−</button><b id="nb">4</b><button id="nbPlus" aria-label="Plus de barres">+</button></div>
+      <div class="step"><span>Dates</span><button id="ndMinus" aria-label="Moins de dates">−</button><b id="nd">4</b><button id="ndPlus" aria-label="Plus de dates">+</button></div>
+    </div>
+    <div class="tablewrap"><table id="grid"></table></div>
+    <p class="hint" id="hint">Noms à gauche, dates en haut, valeurs dans les cases.</p>
+  </main>
+  <div class="foot"><button class="go" id="go">Valider ▶</button></div>
+</section>
+
+<section id="play" class="view">
+  <div class="stage">
+    <canvas id="cv" width="1080" height="1350"></canvas>
+    <div class="rec" id="rec"><i></i><span id="recTxt">Enregistrement…</span></div>
+  </div>
+  <div class="bar">
+    <button id="back">← Modifier</button>
+    <button id="replay">↻ Rejouer</button>
+    <button id="video" class="main">⬇ Vidéo</button>
+  </div>
+</section>
+
+<div class="sheet" id="sheet">
+  <div class="panel" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+    <h2 id="sheetTitle">Mes graphiques</h2>
+    <form class="row" id="saveForm">
+      <input id="saveName" placeholder="Nom du graphique" aria-label="Nom du graphique" autocomplete="off">
+      <button type="submit">Sauver</button>
+    </form>
+    <ul class="list" id="list"></ul>
+    <button class="close" id="closeSheet">Fermer</button>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+const KEY = 'graphAnime.current', KEY_SAVED = 'graphAnime.saved';
+const MIN_B = 3, MAX_B = 12, MIN_D = 2, MAX_D = 30;
+
+/* ---------- état ---------- */
+const sample = () => ({
+  nb: 4, nd: 4, name: '',
+  names: ['Lina', 'Hugo', 'Emma', 'Noah'],
+  dates: ['2021', '2022', '2023', '2024'],
+  vals: [['120', '180', '260', '310'], ['200', '210', '240', '280'], ['90', '170', '300', '420'], ['150', '160', '190', '230']]
+});
+const blank = () => ({ nb: 3, nd: 3, name: '', names: [], dates: [], vals: [] });
+let state;
+
+const store = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
+};
+const persist = () => store.set(KEY, state);
+
+/* ---------- tableau ---------- */
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const cell = (i, j) => (state.vals[i] && state.vals[i][j]) ?? '';
+
+function renderGrid() {
+  const { nb, nd } = state;
+  $('nb').textContent = nb; $('nd').textContent = nd;
+  $('nbMinus').disabled = nb <= MIN_B; $('nbPlus').disabled = nb >= MAX_B;
+  $('ndMinus').disabled = nd <= MIN_D; $('ndPlus').disabled = nd >= MAX_D;
+  const cols = [...Array(nd).keys()], rows = [...Array(nb).keys()];
+  $('grid').innerHTML =
+    `<thead><tr><th class="corner">Noms ↓<br>Dates →</th>${cols.map(j =>
+      `<th><input id="d${j}" data-k="d" data-j="${j}" value="${esc(state.dates[j])}" placeholder="Date ${j + 1}" enterkeyhint="next" aria-label="Date ${j + 1}"></th>`).join('')}</tr></thead>` +
+    `<tbody>${rows.map(i => `<tr><td class="name"><input id="n${i}" data-k="n" data-i="${i}" value="${esc(state.names[i])}" placeholder="Nom ${i + 1}" enterkeyhint="next" aria-label="Nom ${i + 1}"></td>${cols.map(j =>
+      `<td><input id="v${i}_${j}" data-k="v" data-i="${i}" data-j="${j}" value="${esc(cell(i, j))}" inputmode="decimal" placeholder="0" enterkeyhint="next" aria-label="Valeur ${i + 1}, date ${j + 1}"></td>`).join('')}</tr>`).join('')}</tbody>`;
+}
+
+$('grid').addEventListener('input', e => {
+  const t = e.target, k = t.dataset.k, i = +t.dataset.i, j = +t.dataset.j;
+  if (k === 'd') state.dates[j] = t.value;
+  else if (k === 'n') state.names[i] = t.value;
+  else { (state.vals[i] ||= [])[j] = t.value; }
+  persist();
+});
+// Entrée = case suivante (vers le bas, puis colonne suivante)
+$('grid').addEventListener('keydown', e => {
+  if (e.key !== 'Enter') return;
+  e.preventDefault();
+  const t = e.target, k = t.dataset.k, i = +t.dataset.i, j = +t.dataset.j, { nb, nd } = state;
+  let next;
+  if (k === 'd') next = j + 1 < nd ? `d${j + 1}` : 'n0';
+  else if (k === 'n') next = i + 1 < nb ? `n${i + 1}` : 'v0_0';
+  else next = i + 1 < nb ? `v${i + 1}_${j}` : (j + 1 < nd ? `v0_${j + 1}` : null);
+  if (next) $(next).focus(); else t.blur();
+});
+
+const step = (key, d, min, max) => () => {
+  state[key] = Math.max(min, Math.min(max, state[key] + d));
+  renderGrid(); persist();
+};
+$('nbMinus').onclick = step('nb', -1, MIN_B, MAX_B);
+$('nbPlus').onclick = step('nb', 1, MIN_B, MAX_B);
+$('ndMinus').onclick = step('nd', -1, MIN_D, MAX_D);
+$('ndPlus').onclick = step('nd', 1, MIN_D, MAX_D);
+
+// Effacer : un appui arme, un second confirme
+let clearTimer;
+$('clear').onclick = () => {
+  const b = $('clear');
+  if (!b.classList.contains('warn')) {
+    b.classList.add('warn'); b.textContent = 'Sûr ?';
+    clearTimer = setTimeout(() => { b.classList.remove('warn'); b.textContent = 'Effacer'; }, 3000);
+    return;
+  }
+  clearTimeout(clearTimer); b.classList.remove('warn'); b.textContent = 'Effacer';
+  state = blank(); renderGrid(); persist(); toast('Tableau vidé');
+};
+
+let toastTimer;
+function toast(msg) {
+  const t = $('toast'); t.textContent = msg; t.classList.add('on');
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('on'), 1800);
+}
+
+/* ---------- sauvegardes ---------- */
+function renderList() {
+  const saved = store.get(KEY_SAVED, []);
+  const fmt = new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+  $('list').innerHTML = saved.length ? saved.map((s, k) =>
+    `<li><button class="open" data-k="${k}">${esc(s.name)}<small>${s.data.nb} barres · ${s.data.nd} dates · ${fmt.format(new Date(s.ts))}</small></button><button class="del" data-del="${k}" aria-label="Supprimer ${esc(s.name)}">✕</button></li>`).join('')
+    : '';
+  const old = document.querySelector('.empty'); if (old) old.remove();
+  if (!saved.length) $('list').insertAdjacentHTML('afterend', '<p class="empty">Aucun graphique sauvegardé pour l’instant.</p>');
+}
+$('save').onclick = () => {
+  $('saveName').value = state.name || state.names.filter(Boolean).slice(0, 3).join(', ') || '';
+  renderList(); $('sheet').classList.add('on');
+};
+$('closeSheet').onclick = () => $('sheet').classList.remove('on');
+$('sheet').onclick = e => { if (e.target === $('sheet')) $('sheet').classList.remove('on'); };
+$('saveForm').onsubmit = e => {
+  e.preventDefault();
+  const name = $('saveName').value.trim() || 'Graphique';
+  const saved = store.get(KEY_SAVED, []);
+  state.name = name;
+  const entry = { name, ts: Date.now(), data: JSON.parse(JSON.stringify(state)) };
+  const k = saved.findIndex(s => s.name === name);
+  if (k >= 0) saved.splice(k, 1);
+  saved.unshift(entry);
+  store.set(KEY_SAVED, saved); persist(); renderList();
+  toast('Graphique sauvegardé');
+};
+$('list').onclick = e => {
+  const b = e.target.closest('button'); if (!b) return;
+  const saved = store.get(KEY_SAVED, []);
+  if (b.dataset.del != null) { saved.splice(+b.dataset.del, 1); store.set(KEY_SAVED, saved); renderList(); return; }
+  const s = saved[+b.dataset.k]; if (!s) return;
+  state = JSON.parse(JSON.stringify(s.data)); renderGrid(); persist();
+  $('sheet').classList.remove('on'); toast('« ' + s.name + ' » ouvert');
+};
+
+/* ---------- données → animation ---------- */
+const parse = s => {
+  const t = String(s ?? '').replace(/[\s\u00a0\u202f]/g, '').replace(',', '.');
+  if (t === '') return null;
+  const n = Number(t); return Number.isFinite(n) ? n : null;
+};
+function buildData() {
+  const { nb, nd } = state;
+  const decs = [];
+  const names = [...Array(nb).keys()].map(i => (state.names[i] || '').trim() || `Nom ${i + 1}`);
+  const dates = [...Array(nd).keys()].map(j => (state.dates[j] || '').trim());
+  const vals = names.map((_, i) => {
+    let prev = 0, pd = 0;
+    decs[i] = [];
+    return dates.map((_, j) => {
+      const raw = cell(i, j), n = parse(raw);
+      if (n != null) { prev = n; const m = String(raw).replace(',', '.').split('.')[1]; pd = m ? Math.min(2, m.trim().length) : 0; }
+      decs[i][j] = pd;
+      return prev;
+    });
+  });
+  const fmts = [0, 1, 2].map(d => new Intl.NumberFormat('fr-FR', { minimumFractionDigits: d, maximumFractionDigits: d }));
+  const ranks = dates.map((_, j) => {
+    const order = names.map((_, i) => i).sort((a, b) => vals[b][j] - vals[a][j] || a - b);
+    const r = []; order.forEach((i, p) => r[i] = p); return r;
+  });
+  return { names, dates, vals, ranks, decs, fmts };
+}
+
+/* ---------- dessin ---------- */
+const cv = $('cv'), ctx = cv.getContext('2d');
+const W = cv.width, H = cv.height;
+const SURF = '#14171c', INK = '#eef0f3', SOFT = '#9aa1ad', AXIS = '#3a404b';
+const COLORS = ['#338ced', '#e76624', '#00a888', '#d28e05', '#e24d8b', '#0aac23', '#9887ef', '#eb6263', '#2bb3c9', '#b07a4f', '#c45ed6', '#7c8a9e'];
+const FONT = '"Inter Tight", system-ui, -apple-system, "Segoe UI", sans-serif';
+const T_INTRO = 1100, T_MOVE = 1300, T_HOLD = 700, T_END = 1600;
+const ease = p => p < .5 ? 4 * p * p * p : 1 - ((-2 * p + 2) ** 3) / 2;
+
+let data, raf = 0, t0 = 0;
+const total = () => T_INTRO + T_HOLD + (data.dates.length - 1) * (T_MOVE + T_HOLD) + T_END;
+
+function frameAt(t) {
+  const n = data.dates.length;
+  if (t < T_INTRO) return { a: -1, b: 0, p: ease(t / T_INTRO) };
+  t -= T_INTRO + T_HOLD;
+  if (t < 0) return { a: 0, b: 0, p: 1 };
+  for (let j = 1; j < n; j++) {
+    if (t < T_MOVE) return { a: j - 1, b: j, p: ease(t / T_MOVE) };
+    t -= T_MOVE + T_HOLD;
+    if (t < 0) return { a: j, b: j, p: 1 };
+  }
+  return { a: n - 1, b: n - 1, p: 1 };
+}
+
+function rr(x, y, w, h, r) {
+  r = Math.min(r, w / 2, h);
+  ctx.beginPath();
+  ctx.moveTo(x, y + h); ctx.lineTo(x, y + r); ctx.quadraticCurveTo(x, y, x + r, y);
+  ctx.lineTo(x + w - r, y); ctx.quadraticCurveTo(x + w, y, x + w, y + r); ctx.lineTo(x + w, y + h);
+  ctx.closePath(); ctx.fill();
+}
+function fitFont(text, weight, size, min, maxW) {
+  ctx.font = `${weight} ${size}px ${FONT}`;
+  let w = ctx.measureText(text).width;
+  if (w > maxW) { size = Math.max(min, size * maxW / w); ctx.font = `${weight} ${size}px ${FONT}`; w = ctx.measureText(text).width; }
+  return { size, w };
+}
+
+function draw(t) {
+  const { names, dates, vals, ranks, decs, fmts } = data;
+  const { a, b, p } = frameAt(t);
+  const n = names.length;
+  const v = names.map((_, i) => (a < 0 ? 0 : vals[i][a]) + ((vals[i][b]) - (a < 0 ? 0 : vals[i][a])) * p);
+  const r = names.map((_, i) => (a < 0 ? ranks[0][i] : ranks[a][i]) + (ranks[b][i] - (a < 0 ? ranks[0][i] : ranks[a][i])) * p);
+  const max = Math.max(...v, 0) || 1;
+
+  ctx.fillStyle = SURF; ctx.fillRect(0, 0, W, H);
+
+  // date en haut à droite
+  const label = a < 0 ? dates[0] : (p < .5 ? dates[a] : dates[b]);
+  const fade = a < 0 || a === b ? 1 : Math.min(1, Math.abs(p - .5) * 5);
+  if (label) {
+    ctx.globalAlpha = fade; ctx.fillStyle = INK; ctx.textAlign = 'right'; ctx.textBaseline = 'alphabetic';
+    fitFont(label, 800, 120, 40, W - 140);
+    ctx.fillText(label, W - 60, 170);
+    ctx.globalAlpha = 1;
+  }
+
+  const L = 50, R = W - 50, base = H - 80, top = 330;
+  const slot = (R - L) / n, bw = slot * .74, maxH = base - top;
+
+  // ligne de base
+  ctx.fillStyle = AXIS; ctx.fillRect(L - 10, base, R - L + 20, 3);
+
+  // ordre de dessin stable
+  for (let i = 0; i < n; i++) {
+    const h = Math.max(0, v[i]) / max * maxH;
+    const x = L + r[i] * slot + (slot - bw) / 2;
+    const y = base - h;
+    const col = COLORS[i % COLORS.length];
+    ctx.fillStyle = col;
+    if (h > 0.5) rr(x, y, bw, h, Math.min(14, bw * .12));
+
+    // nom à l'intérieur (vertical, de bas en haut)
+    const nameSize = Math.min(bw * .42, 52);
+    const pad = 18;
+    const nf = fitFont(names[i], 800, nameSize, 22, Math.max(10, h - pad * 2));
+    const inside = nf.w <= h - pad * 2;
+    let valY = y - 16;
+    ctx.save();
+    if (inside) {
+      ctx.translate(x + bw / 2, base - pad); ctx.rotate(-Math.PI / 2);
+      ctx.fillStyle = col === '#d28e05' ? '#0b0b0b' : '#ffffff';
+      ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+      ctx.fillText(names[i], 0, 0);
+    } else {
+      // trop court : le nom passe au-dessus de la barre, la valeur encore au-dessus
+      ctx.font = `800 ${Math.min(nameSize, 34)}px ${FONT}`;
+      const w = ctx.measureText(names[i]).width;
+      ctx.translate(x + bw / 2, y - 12); ctx.rotate(-Math.PI / 2);
+      ctx.fillStyle = SOFT; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+      ctx.fillText(names[i], 0, 0);
+      valY = y - 12 - w - 14;
+    }
+    ctx.restore();
+
+    // valeur au-dessus
+    const txt = fmts[Math.max(a < 0 ? 0 : decs[i][a], decs[i][b])].format(v[i]);
+    fitFont(txt, 800, Math.min(bw * .36, 50), 16, slot - 6);
+    ctx.fillStyle = INK; ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
+    ctx.fillText(txt, x + bw / 2, valY);
+  }
+}
+
+function play(onEnd) {
+  cancelAnimationFrame(raf);
+  t0 = performance.now();
+  const dur = total();
+  const loop = now => {
+    const t = now - t0;
+    draw(Math.min(t, dur));
+    if (recorder) $('recTxt').textContent = `Enregistrement… ${Math.min(100, Math.round(t / dur * 100))} %`;
+    if (t < dur) raf = requestAnimationFrame(loop); else onEnd && onEnd();
+  };
+  raf = requestAnimationFrame(loop);
+}
+
+async function fontsReady() {
+  try { await Promise.race([document.fonts.load(`800 40px "Inter Tight"`), new Promise(r => setTimeout(r, 1500))]); } catch {}
+}
+
+$('go').onclick = async () => {
+  document.activeElement?.blur?.();
+  data = buildData();
+  $('edit').classList.remove('on'); $('play').classList.add('on');
+  await fontsReady();
+  play();
+};
+$('replay').onclick = () => play();
+$('back').onclick = () => {
+  if (recorder) return;
+  cancelAnimationFrame(raf);
+  $('play').classList.remove('on'); $('edit').classList.add('on');
+};
+
+/* ---------- vidéo ---------- */
+let recorder = null, dl = null;
+(async () => { try { dl = await window.claude?.use?.('downloads'); } catch {} })();
+
+function pickType() {
+  if (!window.MediaRecorder) return null;
+  return ['video/mp4;codecs=avc1.42E01E', 'video/mp4', 'video/webm;codecs=vp9', 'video/webm;codecs=vp8', 'video/webm']
+    .find(t => { try { return MediaRecorder.isTypeSupported(t); } catch { return false; } }) || '';
+}
+function setBusy(on) { ['back', 'replay', 'video'].forEach(id => $(id).disabled = on); $('rec').classList.toggle('on', on); }
+
+$('video').onclick = () => {
+  const type = pickType();
+  if (type == null || !cv.captureStream) { toast('Vidéo non disponible sur ce navigateur'); return; }
+  const stream = cv.captureStream(30);
+  const chunks = [];
+  try { recorder = new MediaRecorder(stream, type ? { mimeType: type, videoBitsPerSecond: 8e6 } : undefined); }
+  catch { recorder = new MediaRecorder(stream); }
+  recorder.ondataavailable = e => e.data.size && chunks.push(e.data);
+  recorder.onstop = () => {
+    stream.getTracks().forEach(t => t.stop());
+    const mime = recorder.mimeType || type || 'video/webm';
+    recorder = null; setBusy(false);
+    const blob = new Blob(chunks, { type: mime.split(';')[0] });
+    const ext = mime.includes('mp4') ? 'mp4' : 'webm';
+    const base = (state.name || 'graphique').replace(/[^\p{L}\p{N}_-]+/gu, '-').replace(/^-|-$/g, '') || 'graphique';
+    deliver(blob, `${base}.${ext}`);
+  };
+  setBusy(true);
+  draw(0);
+  recorder.start(250);
+  play(() => setTimeout(() => recorder && recorder.state !== 'inactive' && recorder.stop(), 400));
+};
+
+async function deliver(blob, filename) {
+  if (dl) {
+    try { await dl.save({ filename, data: blob }); toast('Vidéo enregistrée'); return; } catch {}
+  }
+  const file = new File([blob], filename, { type: blob.type });
+  if (navigator.canShare && matchMedia('(pointer:coarse)').matches && navigator.canShare({ files: [file] })) {
+    try { await navigator.share({ files: [file] }); return; } catch (e) { if (e && e.name === 'AbortError') return; }
+  }
+  const url = URL.createObjectURL(blob);
+  const a = Object.assign(document.createElement('a'), { href: url, download: filename });
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 60000);
+  toast('Vidéo téléchargée');
+}
+
+/* ---------- démarrage ---------- */
+function start(d) {
+  state = (d && d.nb) ? d : store.get(KEY, null) || sample();
+  state.names ||= []; state.dates ||= []; state.vals ||= [];
+  renderGrid();
+}
+window.claude?.hot?.snapshot?.(() => state);
+window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
+}
+</script>
+</body>
+</html>
