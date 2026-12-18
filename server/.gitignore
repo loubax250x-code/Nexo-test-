@@ -1,0 +1,11 @@
+# données du serveur (modèles, base, secrets) : jamais dans git
+data/
+*.gguf
+*.safetensors
+__pycache__/
+*.pyc
+.venv/
+venv/
+config.yaml
+ADMIN_TOKEN.txt
+secrets.json
