@@ -9,10 +9,12 @@ Moyen  : planification (objectifs) > réflexion > génération > relecture de so
 """
 from __future__ import annotations
 
+import re
+import unicodedata
 from typing import List, Optional, Tuple
 
 from . import facts
-from .codecheck import Issue, check, errors_only
+from .codecheck import Issue, check, checkable, errors_only
 from .codefiles import CodeFile, extract, import_position, insert_line, replace_line
 from .common import GenContext, clean_reply, numbered_items, sentences, usable
 
@@ -26,9 +28,45 @@ def _explain(text: str) -> str:
     return t
 
 
-async def _write_code(ctx: GenContext, extra: str, temp: float) -> Tuple[str, List[CodeFile]]:
+def _plain(text: str) -> str:
+    t = unicodedata.normalize("NFD", (text or "").lower())
+    return "".join(ch for ch in t if unicodedata.category(ch) != "Mn")
+
+
+_WANTS_CODE = re.compile(r"\b(cree|creer|ecris|ecrire|fais|fait|faire|genere|generer|code|coder|programme|programmer|"
+                         r"developpe|construis|realise|implemente|corrige|corriger|script|fonction|application|appli|"
+                         r"interface|page|site|jeu|formulaire|calculatrice|bot)\b")
+_LANG_WORDS = [("html", r"\b(html|css|page web|interface web|site web|site|page|navigateur|bouton|formulaire)\b"),
+               ("python", r"\b(python|py|pygame|flask|django)\b"),
+               ("javascript", r"\b(javascript|js|node|nodejs|typescript)\b"),
+               ("java", r"\bjava\b"), ("cpp", r"c\+\+|\bcpp\b"), ("csharp", r"c#|\bcsharp\b"),
+               ("php", r"\bphp\b"), ("rust", r"\brust\b"), ("go", r"\b(golang|en go)\b"),
+               ("sql", r"\b(sql|requete)\b"), ("bash", r"\b(bash|shell|terminal)\b")]
+
+
+_LANG_NAME = {"html": "page web HTML", "python": "Python", "javascript": "JavaScript", "cpp": "C++", "csharp": "C#",
+              "bash": "Bash", "sql": "SQL", "php": "PHP", "rust": "Rust", "go": "Go", "java": "Java"}
+_LANG_GUIDE = {"html": "\nÉcris une seule page HTML complète : le CSS dans <style> et le JavaScript dans <script>, "
+                       "sans React ni bibliothèque externe, pour qu'elle marche en l'ouvrant dans un navigateur."}
+
+
+def _code_lang(message: str) -> Optional[str]:
+    """Langage attendu si la demande consiste à écrire du code, sinon None (question, explication...)."""
+    m = _plain(message)
+    if "```" in m or not _WANTS_CODE.search(m):
+        return None
+    for lang, pat in _LANG_WORDS[1:]:          # un langage nommé passe avant le web (« site en python »)
+        if re.search(pat, m):
+            return lang
+    return "html" if re.search(_LANG_WORDS[0][1], m) else "python"
+
+
+async def _write_code(ctx: GenContext, extra: str, temp: float,
+                      lang: Optional[str] = None) -> Tuple[str, List[CodeFile]]:
     system = ctx.system + ("\n" + extra if extra else "")
-    raw = await ctx.gen(system, list(ctx.history) + [("user", ctx.message)], n=1800, temp=temp, rp=1.05)
+    prefix = f"```{lang}\n" if lang else ""     # force la réponse à commencer par le code
+    raw = prefix + await ctx.gen(system, list(ctx.history) + [("user", ctx.message)], prefix=prefix,
+                                 n=1800, temp=temp, rp=1.05)
     text, files = extract(raw)
     # un bloc sans langage à côté de vrai code n'est qu'un exemple d'affichage : il reste dans le texte
     real = [f for f in files if f.lang != "text"]
@@ -79,9 +117,12 @@ async def _verify_and_fix(ctx: GenContext, files: List[CodeFile]) -> List[Tuple[
         before = len(await _errors([f]))
         await ctx.step("check", f"Erreur ligne {it.line} : {it.message}")
         if it.fix_line and it.insert:
-            pos = import_position(f.code)
+            pos = it.line if it.kind == "dom" else import_position(f.code)
             candidate = insert_line(f.code, pos, it.fix_line)
-            await ctx.step("fix", f"J'ajoute « {it.fix_line} » ligne {pos}")
+            await ctx.step("fix", f"J'ajoute « {it.fix_line.strip()} » ligne {pos}")
+        elif it.fix_line:                             # correction certaine déjà trouvée par le vérificateur
+            candidate = replace_line(f.code, it.line, it.fix_line)
+            await ctx.step("fix", f"Je corrige seulement la ligne {it.line}")
         else:
             new = await _fix_line(ctx, f, it)
             if new is None:
@@ -136,9 +177,14 @@ def _final_response(text: str, files: List[CodeFile], remaining: Optional[List[T
     if not resp:
         resp = "Voici ton code." if files else "Je n'ai pas réussi à écrire de code pour cette demande. Tu peux la préciser ?"
     if verified and files:
+        unchecked = [f.name for f in files if not checkable(f.lang)]
         if remaining:
             lst = "; ".join(f"{f.name} {i.short()}" for f, i in remaining[:3])
             resp += f"\n\nVérification : il reste {len(remaining)} erreur(s) que je n'ai pas su corriger ({lst})."
+        elif len(unchecked) == len(files):
+            resp += "\n\nJe ne sais pas encore vérifier ce langage automatiquement : relis le code avant de l'utiliser."
+        elif unchecked:
+            resp += f"\n\nCode vérifié : aucune erreur détectée (sauf {', '.join(unchecked[:3])}, que je ne sais pas vérifier)."
         else:
             resp += "\n\nCode vérifié : aucune erreur détectée."
     return resp
@@ -178,13 +224,20 @@ async def run(ctx: GenContext) -> Tuple[str, List[CodeFile]]:
                              "\nQuelles fonctions et quelles variables vas-tu utiliser, et dans quel ordre ? "
                              "Réponds en deux phrases, sans écrire de code.")],
                              n=160, temp=0.3, rp=1.1)
-    refl = sentences(clean_reply(refl_raw, 600, RENAME, "OXYGÈNE"), 3)
+    refl = [r for r in sentences(clean_reply(refl_raw, 600, RENAME, "OXYGÈNE"), 3) if not r.rstrip().endswith(":")]
     for r in refl:
         await ctx.think(r)
 
-    guide = "Plan à suivre : " + " ; ".join(objectifs) + ("\nRéflexion : " + " ".join(refl) if refl else "")
-    await ctx.step("write", "J'écris le code")
-    text, files = await _write_code(ctx, guide, temp=0.4 if effort == "moyen" else 0.2)
+    guide = ("Tu as déjà préparé ton travail. Tes objectifs : " + " ; ".join(objectifs) + "."
+             + (" Ta réflexion : " + " ".join(refl) if refl else "")
+             + "\nMaintenant écris directement le code complet et fonctionnel dans un bloc de code, "
+               "puis explique-le en deux ou trois phrases. Ne réécris pas ton plan.")
+    # le petit modèle a tendance à réécrire son plan au lieu de coder : quand la demande est d'écrire du code,
+    # sa réponse commence directement par un bloc de code dans le bon langage
+    want = _code_lang(ctx.message)
+    guide += _LANG_GUIDE.get(want or "", "")
+    await ctx.step("write", "J'écris le code" + (f" ({_LANG_NAME.get(want, want)})" if want else ""))
+    text, files = await _write_code(ctx, guide, temp=0.4 if effort == "moyen" else 0.2, lang=want)
 
     if not files:
         return _final_response(text, files), files
@@ -197,6 +250,8 @@ async def run(ctx: GenContext) -> Tuple[str, List[CodeFile]]:
     # ----------------------------------------------------------- ÉLEVÉ : vérification
     await ctx.step("check", "Je vérifie mon code ligne par ligne")
     remaining = await _verify_and_fix(ctx, files)
-    if not remaining:
+    if not any(checkable(f.lang) for f in files):
+        await ctx.step("check", "Je ne sais pas vérifier ce langage automatiquement")
+    elif not remaining:
         await ctx.step("check", "Vérification finale : aucune erreur")
     return _final_response(text, files, remaining, verified=True), files

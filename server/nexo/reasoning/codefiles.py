@@ -39,6 +39,7 @@ def extract(text: str) -> Tuple[str, List[CodeFile]]:
     """Renvoie (texte hors code, fichiers)."""
     files: List[CodeFile] = []
     used = set()
+    seen = set()   # les petits modèles répètent parfois le même bloc : on ne le garde qu'une fois
 
     def repl(m: re.Match) -> str:
         lang = norm_lang(m.group(1) or "")
@@ -46,12 +47,18 @@ def extract(text: str) -> Tuple[str, List[CodeFile]]:
         code = (m.group(3) or "").rstrip("\n")
         if not code.strip():
             return ""
+        same = re.sub(r"\s+", " ", code).strip()
+        if same in seen:
+            return ""
+        seen.add(same)
         first = code.split("\n", 1)[0].strip()
         fm = re.match(r"^(?:#|//|<!--|/\*)\s*(?:fichier|file)?\s*:?\s*([\w\-]+\.\w{1,8})\s*(?:-->|\*/)?$", first, re.I)
         if not name and fm:
             name = _safe_name(fm.group(1))
         if name and not lang:
             lang = EXT_LANG.get(name.rsplit(".", 1)[-1].lower(), "")
+        if lang in ("", "text") and re.match(r"\s*<(!doctype html|html)\b", code, re.I):
+            lang = "html"
         if not lang:
             lang = "text"
         if not name:

@@ -11,6 +11,7 @@ L'analyse Python tourne dans un processus séparé, limité en mémoire et en te
 from __future__ import annotations
 
 import asyncio
+import bisect
 import difflib
 import json
 import os
@@ -212,10 +213,18 @@ _JS_MSG = [
 ]
 
 
-async def _check_js(code: str) -> List[Issue]:
+async def _check_js(code: str, off: int = 0) -> List[Issue]:
+    """`off` : nombre de lignes avant ce code dans le fichier (script dans une page HTML)."""
+    issues = await _check_js_raw(code, off)
+    for it in issues:
+        it.line += off
+    return issues
+
+
+async def _check_js_raw(code: str, off: int) -> List[Issue]:
     node = shutil.which("node")
     if not node:
-        return _check_brackets(code)
+        return _check_brackets(code) or _js_lint(code, off)
     with tempfile.TemporaryDirectory(prefix="nexo-chk-") as d:
         p = Path(d) / "code.js"
         p.write_text(code, encoding="utf-8")
@@ -229,7 +238,7 @@ async def _check_js(code: str) -> List[Issue]:
             await proc.wait()
             return []
     if proc.returncode == 0:
-        return []
+        return _js_lint(code, off)
     text = err.decode("utf-8", "replace")
     m = re.search(r"code\.js:(\d+)", text)
     line = int(m.group(1)) if m else 1
@@ -246,6 +255,165 @@ async def _check_js(code: str) -> List[Issue]:
         if br:
             return br
     return [Issue(line, msg, kind="syntax")]
+
+
+def _js_blank(code: str) -> str:
+    """Le code JS avec le contenu des chaînes et des commentaires effacé (les retours à la ligne restent)."""
+    out, i, n = [], 0, len(code)
+    while i < n:
+        c = code[i]
+        if c in "'\"`":
+            j = i + 1
+            while j < n and code[j] != c:
+                if code[j] == "\\":
+                    j += 1
+                elif code[j] == "\n" and c != "`":
+                    break
+                j += 1
+            seg = code[i + 1:j]
+            out.append(c + re.sub(r"[^\n]", " ", seg) + (c if j < n and code[j] == c else ""))
+            i = j + 1 if j < n and code[j] == c else j
+        elif code.startswith("//", i):
+            j = code.find("\n", i)
+            j = n if j < 0 else j
+            out.append(" " * (j - i))
+            i = j
+        elif code.startswith("/*", i):
+            j = code.find("*/", i + 2)
+            j = n if j < 0 else j + 2
+            out.append(re.sub(r"[^\n]", " ", code[i:j]))
+            i = j
+        else:
+            out.append(c)
+            i += 1
+    return "".join(out)
+
+
+_JS_DECL_KW = re.compile(r"\b(const|let|var)\s+")
+_JS_IDENT = re.compile(r"[A-Za-z_$][\w$]*")
+_JS_PARAMS = re.compile(r"function\s*[\w$]*\s*\(([^)]*)\)|\(([^()]*)\)\s*=>|([A-Za-z_$][\w$]*)\s*=>|catch\s*\(([^)]*)\)"
+                        r"|^[ \t]*(?:(?:async|static|get|set)\s+)*\*?[A-Za-z_$#][\w$]*\s*\(([^)]*)\)\s*\{", re.M)
+_JS_WRITE = re.compile(r"(?<![\w$.#])([A-Za-z_$][\w$]*)\s*(?:\*\*|<<|>>>?|[-+*/%&|^])?=(?![=>])"
+                       r"|(?<![\w$.#])([A-Za-z_$][\w$]*)\s*(?:\+\+|--)|(?:\+\+|--)\s*([A-Za-z_$][\w$]*)(?![\w$\[.])")
+_JS_CONT_END = (",", "=", "+", "-", "*", "/", "?", ":", "&&", "||")
+_JS_CONT_START = (",", "+", "-", "*", "/", "?", ":", ".", "&&", "||")
+
+
+class _Brackets:
+    """Appariement de toutes les ( [ { en UNE passe : tout le reste de l'analyse reste linéaire
+    (un code piégé ne peut pas faire ramer le serveur)."""
+
+    def __init__(self, bare: str):
+        n = len(bare)
+        self.match = {}                 # ouvrant -> fermant (et inversement)
+        self.owner = [-1] * (n + 1)     # position -> « { » ouvrant qui la contient (-1 = niveau fichier)
+        stack, braces = [], []
+        for i, c in enumerate(bare):
+            self.owner[i] = braces[-1] if braces else -1
+            if c in "([{":
+                stack.append(i)
+                if c == "{":
+                    braces.append(i)
+            elif c in ")]}" and stack:
+                j = stack.pop()
+                self.match[j], self.match[i] = i, j
+                if bare[j] == "{" and braces and braces[-1] == j:
+                    braces.pop()
+        self.owner[n] = -1
+        self.n = n
+        self._class = {}
+        self.bare = bare
+
+    def block_end(self, pos: int) -> int:
+        o = self.owner[pos]
+        return self.n if o < 0 else self.match.get(o, self.n)
+
+    def in_class_body(self, pos: int) -> bool:
+        o = self.owner[pos]
+        if o < 0:
+            return False
+        if o not in self._class:
+            self._class[o] = bool(re.search(r"\bclass\b(?:\s+[\w$]+)?(?:\s+extends\s+[\w$.()]+)?\s*$",
+                                            self.bare[max(0, o - 200):o]))
+        return self._class[o]
+
+
+def _js_decls(bare: str, br: Optional[_Brackets] = None) -> list:
+    """(mot-clé, nom, position) pour chaque variable déclarée, y compris « let a = 1, b = 2 » et la
+    déstructuration (« const {a, b} = ... », rendue comme 'pattern' : on ne la suit pas pour const)."""
+    br = br or _Brackets(bare)
+    out = []
+    for m in _JS_DECL_KW.finditer(bare):
+        kw, i, n, seg_start = m.group(1), m.end(), len(bare), True
+        while i < n:
+            c = bare[i]
+            if seg_start and not c.isspace():
+                seg_start = False
+                if c in "{[":
+                    j = br.match.get(i, n - 1) + 1
+                    out += [("pattern", name.group(0), i) for name in _JS_IDENT.finditer(bare, i, j)]
+                    i = j
+                    continue
+                name = _JS_IDENT.match(bare, i)
+                if not name:
+                    break
+                out.append((kw, name.group(0), i))
+                i = name.end()
+                continue
+            if c in "([{":
+                i = br.match.get(i, n - 1) + 1          # saute le groupe d'un coup
+                continue
+            if c in ")]}" or c == ";":
+                break
+            if c == ",":
+                seg_start = True
+            elif c == "\n" and not bare[max(0, i - 80):i].rstrip().endswith(_JS_CONT_END) \
+                    and not bare[i:i + 80].lstrip().startswith(_JS_CONT_START):
+                break
+            i += 1
+    return out
+
+
+def _js_lint(code: str, off: int = 0) -> List[Issue]:
+    """Erreurs que « node --check » ne voit pas mais qui font planter le code dès qu'il tourne."""
+    bare = _js_blank(code)
+    br = _Brackets(bare)
+    lines = code.split("\n")
+    consts, others = {}, set()
+    decls_all = _js_decls(bare, br)
+    decl_pos = {pos for _, _, pos in decls_all}
+    for kw, name, pos in decls_all:
+        if kw == "const":
+            consts.setdefault(name, []).append(pos)
+        else:
+            others.add(name)
+    for m in _JS_PARAMS.finditer(bare):
+        for grp in m.groups():
+            others.update(_JS_IDENT.findall(grp or ""))
+    writes = {}
+    for m in _JS_WRITE.finditer(bare):
+        name = m.group(1) or m.group(2) or m.group(3)
+        if name in consts:
+            writes.setdefault(name, []).append(m.start(1) if m.group(1) else m.start(2) if m.group(2) else m.start())
+    issues = []
+    for name, decls in consts.items():
+        if len(decls) != 1 or name in others or name not in writes:
+            continue                                 # même nom dans une autre portée : on ne devine pas
+        start, end = decls[0], br.block_end(decls[0])
+        for w in writes[name]:
+            if not start < w < end or w in decl_pos:
+                continue                             # hors du bloc de la constante, ou la déclaration elle-même
+            if bare[max(0, w - 12):w].rstrip().endswith(("const", "let", "var", "static")) or br.in_class_body(w):
+                continue                             # champ de classe « nom = valeur »
+            dline = bare.count("\n", 0, start) + 1
+            uline = bare.count("\n", 0, w) + 1
+            src = lines[dline - 1]
+            fixed = re.sub(r"\bconst(\s+%s\b)" % re.escape(name), r"let\1", src, count=1)
+            issues.append(Issue(dline, f"« {name} » est déclarée avec const, mais le code la modifie ligne {uline + off} "
+                                       "(ça plante à l'exécution)", "Remplace const par let sur cette ligne.",
+                                kind="runtime", fix_line=fixed if fixed != src else None))
+            break
+    return issues
 
 
 # ------------------------------------------------------------------ autres langages
@@ -339,43 +507,171 @@ def _check_html(code: str) -> List[Issue]:
 
 _SCRIPT = re.compile(r"<script\b([^>]*)>(.*?)</script\s*>", re.S | re.I)
 _STYLE = re.compile(r"<style\b[^>]*>(.*?)</style\s*>", re.S | re.I)
+_TAG = re.compile(r"<([a-zA-Z][\w-]*)\b([^<>]*)>")
 _ID_ATTR = re.compile(r"""\bid\s*=\s*["']([^"']+)["']""", re.I)
+_ID_SET = re.compile(r"""\.id\s*=\s*["']([\w-]+)["']|setAttribute\(\s*["']id["']\s*,\s*["']([\w-]+)["']""")
 _ID_REF = re.compile(r"""getElementById\(\s*["']([\w-]+)["']|querySelector(?:All)?\(\s*["']#([\w-]+)["']""")
+_LIKE = [(re.compile(r"input|saisie|texte?|champ|prompt|entree|entry|question|message$|msg$|query"),
+          lambda tag, a: tag in ("input", "textarea") and _attr(a, "type") not in ("button", "submit", "checkbox", "radio")),
+         (re.compile(r"btn|bouton|button|envoy|send|submit"),
+          lambda tag, a: tag == "button" or (tag == "input" and _attr(a, "type") in ("button", "submit"))),
+         (re.compile(r"messages|chat|discussion|conversation|historique|history|liste|list|zone|sortie|output|log"),
+          lambda tag, a: tag in ("ul", "ol", "div", "section", "main"))]
+
+
+_HANDLER = re.compile(r"""\bon\w+\s*=\s*["']\s*(?:return\s+)?([A-Za-z_$][\w$]*)\s*\(""", re.I)
+_JS_GLOBALS = {"alert", "confirm", "prompt", "setTimeout", "setInterval", "clearTimeout", "fetch", "print", "open",
+               "close", "scrollTo", "parseInt", "parseFloat", "Number", "String", "Boolean", "encodeURIComponent"}
+
+
+def _attr(attrs: str, name: str) -> Optional[str]:
+    m = re.search(r"""\b%s\s*=\s*["']([^"']*)["']""" % name, attrs, re.I)
+    return m.group(1).strip().lower() if m else None
+
+
+def _add_id(line: str, tag: str, ident: str) -> Optional[str]:
+    m = re.search(r"<%s\b" % re.escape(tag), line)
+    return None if not m else line[:m.end()] + f' id="{ident}"' + line[m.end():]
+
+
+def _missing_id(code: str, lines: List[str], elements: list, ids: set, ref: str, line: int) -> Issue:
+    """Un id utilisé par le script n'existe pas : on trouve la cause et, si elle est sûre, la ligne corrigée."""
+    close = difflib.get_close_matches(ref, sorted(ids)[:2000], 1, 0.8)   # vraie faute de frappe seulement
+    src = lines[line - 1] if 1 <= line <= len(lines) else ""
+    if close:                                   # simple faute de frappe : on corrige le nom dans le script
+        fixed = re.sub(r"""(['"])(#?)%s\1""" % re.escape(ref), lambda m: m.group(1) + m.group(2) + close[0] + m.group(1),
+                       src, count=1)
+        return Issue(line, f"l'élément « {ref} » n'existe pas dans la page",
+                     f"Utilise l'id « {close[0]} » qui existe dans la page.", kind="dom",
+                     fix_line=fixed if fixed != src else None)
+    low = ref.lower()
+    free = [e for e in elements if not _attr(e[1], "id")]
+    groups = [[e for e in free if low in (_attr(e[1], "class") or "").split() or _attr(e[1], "name") == low]]
+    groups += [[e for e in free if ok(e[0], e[1])] for pat, ok in _LIKE if pat.search(low)]
+    for g in groups:
+        if len(g) == 1:                         # un seul élément possible : on lui donne l'id attendu
+            tag, _, el_line = g[0]
+            fixed = _add_id(lines[el_line - 1], tag, ref)
+            if fixed:
+                return Issue(el_line, f"le script (ligne {line}) cherche l'id « {ref} », mais cette balise <{tag}> n'a pas d'id",
+                             f'Ajoute id="{ref}" à cette balise.', kind="dom", fix_line=fixed)
+    # l'élément n'a jamais été écrit : un champ de saisie manquant s'ajoute juste avant l'unique bouton (et inversement)
+    inputs = [e for e in elements if _LIKE[0][1](e[0], e[1])]
+    buttons = [e for e in elements if _LIKE[1][1](e[0], e[1])]
+    if _LIKE[0][0].search(low) and not inputs and len(buttons) == 1:
+        at, new = buttons[0][2], f'<input type="text" id="{ref}" placeholder="Écris ton message...">'
+    elif _LIKE[1][0].search(low) and not buttons and len(inputs) == 1:
+        at, new = inputs[0][2] + 1, f'<button id="{ref}">Envoyer</button>'
+    else:
+        return Issue(line, f"l'élément « {ref} » n'existe pas dans la page",
+                     f'Ajoute un élément avec id="{ref}" dans la page.', kind="dom")
+    near = lines[min(at, len(lines)) - 1]
+    new = near[: len(near) - len(near.lstrip())] + new
+    return Issue(at, f"le script (ligne {line}) utilise l'élément « {ref} », mais il n'existe pas dans la page",
+                 "Ajoute-le.", kind="dom", fix_line=new, insert=True)
+
+
+def _guarded(bare: str, ref: re.Match) -> bool:
+    """getElementById(...) suivi de ?. , ou rangé dans une variable testée (if (!el), el &&, !!el, el ?.)."""
+    after = bare[ref.end():ref.end() + 4]
+    if re.match(r"[\s\S]?\)?\s*\?\.", after):
+        return True
+    left = bare[max(0, ref.start() - 60):ref.start()]
+    v = re.search(r"(?:const|let|var)?\s*([A-Za-z_$][\w$]*)\s*=\s*(?:document\s*\.\s*)?$", left)
+    if not v:
+        return False
+    n = re.escape(v.group(1))
+    near = bare[ref.end():ref.end() + 400]
+    return bool(re.search(r"if\s*\(\s*!?\s*%s\b|\b%s\s*(?:&&|\?\.|\?\s)|!!\s*%s\b|\b%s\s*[!=]==?\s*null" % (n, n, n, n), near))
+
+
+MAX_SCRIPTS = 8          # au-delà, les <script> suivants ne sont pas lancés dans node (coût borné)
+MAX_ISSUES = 12
 
 
 async def _check_html_page(code: str) -> List[Issue]:
     """Page web complète : balises, JavaScript des <script> (lignes exactes dans le fichier),
-    accolades des <style>, et éléments utilisés par le script mais absents de la page."""
+    accolades des <style>, et éléments utilisés par le script mais absents de la page.
+    Chaque étape est linéaire et bornée : une page piégée ne peut pas bloquer le serveur."""
     issues = _check_html(code)
+    lines = code.split("\n")
+    nl = [i for i, c in enumerate(code) if c == "\n"]          # position -> numéro de ligne par bisect
+
+    def line_of(pos: int) -> int:
+        return bisect.bisect_left(nl, pos) + 1
+
+    skip = []
     for m in _STYLE.finditer(code):
-        off = code.count("\n", 0, m.start(1))
-        for it in _check_brackets(m.group(1)):
-            it.line += off
-            issues.append(it)
-    ids = set(_ID_ATTR.findall(code))
+        skip.append(m.span())
+        if len(skip) <= MAX_SCRIPTS:
+            for it in _check_brackets(m.group(1)):
+                it.line += line_of(m.start(1)) - 1
+                issues.append(it)
+    scripts, external = [], False
     for m in _SCRIPT.finditer(code):
+        skip.append(m.span())
         attrs = m.group(1).lower()
-        if "src=" in attrs or ("type=" in attrs and "javascript" not in attrs and "module" not in attrs):
+        if "src=" in attrs:
+            external = True
+            continue
+        if "type=" in attrs and "javascript" not in attrs and "module" not in attrs:
             continue
         body = m.group(2)
-        off = code.count("\n", 0, m.start(2))
-        for it in await _check_js(body):
-            it.line += off
-            issues.append(it)
+        scripts.append((body, _js_blank(body), line_of(m.start(2)) - 1))
+    skip.sort()
+    starts = [a for a, _ in skip]
+
+    def skipped(pos: int) -> bool:
+        k = bisect.bisect_right(starts, pos) - 1
+        return k >= 0 and skip[k][0] < pos < skip[k][1]
+
+    elements = [(t.group(1).lower(), t.group(2), line_of(t.start())) for t in _TAG.finditer(code) if not skipped(t.start())]
+    ids = set(_ID_ATTR.findall(code)) | {a or b for a, b in _ID_SET.findall(code)}
+    if scripts and not external:
+        js = "\n".join(bare for _, bare, _ in scripts)
+        defined = set(re.findall(r"\bfunction\s+([A-Za-z_$][\w$]*)", js)) | {d[1] for d in _js_decls(js)}
+        defined |= set(re.findall(r"\bwindow\.([A-Za-z_$][\w$]*)\s*=", js))
+        names = sorted(defined)[:2000]
+        missing = set()
+        for tag, attrs, el_line in elements:
+            for h in _HANDLER.finditer(attrs):
+                fn = h.group(1)
+                if fn in defined or fn in _JS_GLOBALS or fn in missing or len(issues) >= MAX_ISSUES:
+                    continue
+                missing.add(fn)
+                close = difflib.get_close_matches(fn, names, 1, 0.8)
+                src = lines[el_line - 1]
+                fixed = re.sub(r"(\bon\w+\s*=\s*[\"']\s*)%s\(" % re.escape(fn), lambda m: m.group(1) + close[0] + "(", src,
+                               count=1) if close else src
+                issues.append(Issue(el_line, f"la fonction « {fn}() » appelée par cette balise n'existe pas dans le script",
+                                    f"Tu voulais sûrement « {close[0]}() »." if close else "Écris cette fonction dans le <script>.",
+                                    kind="dom", fix_line=fixed if fixed != src else None))
+    seen = set()
+    for k, (body, bare, off) in enumerate(scripts):
+        if k < MAX_SCRIPTS:
+            issues.extend(await _check_js(body, off))
         for r in _ID_REF.finditer(body):
             ref = r.group(1) or r.group(2)
-            if ref in ids or not ids:
+            if ref in ids or ref in seen or len(issues) >= MAX_ISSUES:
                 continue
-            line = off + body.count("\n", 0, r.start()) + 1
-            close = difflib.get_close_matches(ref, list(ids), 1, 0.4)
-            hint = f"Utilise l'id « {close[0]} » qui existe dans la page." if close else "Ajoute cet élément dans la page."
-            issues.append(Issue(line, f"l'élément « {ref} » n'existe pas dans la page", hint, kind="dom"))
-    return issues[:12]
+            seen.add(ref)
+            it = _missing_id(code, lines, elements, ids, ref, off + body.count("\n", 0, r.start()) + 1)
+            if it.fix_line is None and _guarded(bare, r):
+                it.severity = "warning"          # le code vérifie que l'élément existe avant de s'en servir
+            issues.append(it)
+    return issues[:MAX_ISSUES]
 
 
 LANG_ALIASES = {"py": "python", "python3": "python", "js": "javascript", "node": "javascript", "mjs": "javascript",
-                "jsx": "javascript", "ts": "typescript", "htm": "html", "sh": "bash", "shell": "bash",
+                "ts": "typescript", "htm": "html", "sh": "bash", "shell": "bash",
                 "c++": "cpp", "cs": "csharp", "c#": "csharp", "json5": "json"}
+CHECKED_LANGS = {"python", "javascript", "json", "html", "css", "java", "c", "cpp", "csharp", "typescript", "php",
+                 "rust", "go", "kotlin", "swift", "dart"}
+
+
+def checkable(lang: str) -> bool:
+    """Le vérificateur sait-il contrôler ce langage ? (sinon on ne prétend pas l'avoir vérifié)"""
+    return norm_lang(lang) in CHECKED_LANGS
 
 
 def norm_lang(lang: str) -> str:

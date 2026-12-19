@@ -91,7 +91,10 @@ def default_script(key: str, prompt: str) -> str:
         if "Relis-le" in prompt:
             return "def somme(liste):\n    return sum(liste)\n\nprint(somme([1, 2, 3]))\n```"
         # code avec une erreur de syntaxe à la ligne 1 (le « : » manque)
-        return ("Voici le code :\n```python\ndef somme(liste)\n    return sum(liste)\n\nprint(somme([1, 2, 3]))\n```")
+        code = "def somme(liste)\n    return sum(liste)\n\nprint(somme([1, 2, 3]))\n```"
+        if prompt.rstrip().endswith("```python"):          # la réponse a déjà été commencée par le bloc de code
+            return code + "\nLa fonction additionne la liste."
+        return "Voici le code :\n```python\n" + code
     # zephyr
     if "plan" in prompt.lower() and "1." in prompt[-20:]:
         return " Comprendre la question\n2. Répondre simplement"

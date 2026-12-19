@@ -90,6 +90,45 @@ async def test_page_web_complete():
     assert errors_only(await check("#messages {\n  color: #fff;\n}\n", "css")) == []   # « # » n'est pas un commentaire en CSS
 
 
+async def test_page_web_id_manquant_corrige_sur_la_bonne_ligne():
+    """Le script cherche des id qui n'existent pas : la cause est sur la balise, c'est elle qu'on corrige."""
+    page = ("<body>\n<ul class=\"messages\"></ul>\n<input type=\"text\">\n<button onclick=\"go()\">Envoyer</button>\n"
+            "<script>\nfunction go() {\n  const t = document.getElementById('message').value;\n"
+            "  document.getElementById('messages').textContent = t;\n}\n</script>\n</body>\n")
+    issues = {i.line: i for i in errors_only(await check(page, "html"))}
+    assert issues[2].fix_line == '<ul id="messages" class="messages"></ul>'
+    assert issues[3].fix_line == '<input id="message" type="text">' and "ligne 7" in issues[3].message
+    # sans aucun champ de saisie : on l'ajoute juste avant l'unique bouton
+    sans = page.replace('<input type="text">\n', "")
+    it = [i for i in errors_only(await check(sans, "html")) if "message" in i.message and i.insert][0]
+    assert it.line == 3 and it.fix_line.startswith('<input type="text" id="message"')
+
+
+@pytest.mark.skipif(shutil.which("node") is None, reason="node absent")
+async def test_javascript_const_modifiee():
+    """« node --check » ne voit pas ce plantage : la cause est la déclaration, c'est elle qu'on corrige."""
+    code = "function go() {\n  const r = 'a';\n  console.log(r);\n  r = 'b';\n}\n"
+    errs = errors_only(await check(code, "javascript"))
+    assert len(errs) == 1 and errs[0].line == 2 and "ligne 4" in errs[0].message
+    assert errs[0].fix_line == "  let r = 'a';"
+    # du code correct qui ressemble : rien à signaler
+    ok = ("let pi = 0, sec = 0;\nsec++;\nconst a = 1, b = 2;\nconst t = [1];\n++t[0];\n"
+          "function f(x) { const y = 1; return y; }\nfunction g() { let y = 2; y = 3; return y; }\n"
+          "class C {\n  static n = 1;\n  v = 2;\n}\nconst s = 'x = 1; s = 2';\n"
+          "for (const k of [1]) { console.log(k); }\n{ const z = 1; }\nlet z = 2; z = 3;\n")
+    assert errors_only(await check(ok, "javascript")) == []
+
+
+@pytest.mark.skipif(shutil.which("node") is None, reason="node absent")
+async def test_page_web_onclick_et_element_verifie():
+    page = ("<button onclick=\"envoyer()\">Envoyer</button>\n<script>\nfunction envoyez() {\n"
+            "  const el = document.getElementById('intro');\n  if (!el) return;\n}\n</script>\n")
+    issues = await check(page, "html")
+    errs = errors_only(issues)
+    assert len(errs) == 1 and errs[0].line == 1 and errs[0].fix_line == "<button onclick=\"envoyez()\">Envoyer</button>"
+    assert any(i.severity == "warning" and "intro" in i.message for i in issues)   # absence gérée par le code
+
+
 def test_correction_d_une_seule_ligne():
     code = "a = 1\nb = 2\nc = 3"
     assert replace_line(code, 2, "b = 20") == "a = 1\nb = 20\nc = 3"
@@ -99,6 +138,12 @@ def test_extraction_des_fichiers():
     text, files = extract("Voici :\n```python\nprint(1)\n```\nEt le style :\n```css\nbody{}\n```")
     assert [f.name for f in files] == ["main.py", "style.css"]
     assert "Voici" in text and "print" not in text
+
+
+def test_bloc_repete_garde_une_seule_fois():
+    bloc = "```html\n<p>salut</p>\n```\n"
+    _, files = extract("Voici :\n" + bloc + "Encore :\n" + bloc + bloc.replace("<p>", "    <p>"))   # même bloc, autre indentation
+    assert [f.name for f in files] == ["index.html"]
 
 
 def test_nom_de_fichier_dangereux_nettoye():
