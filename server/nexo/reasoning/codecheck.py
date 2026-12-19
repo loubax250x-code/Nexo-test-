@@ -534,20 +534,59 @@ def _add_id(line: str, tag: str, ident: str) -> Optional[str]:
     return None if not m else line[:m.end()] + f' id="{ident}"' + line[m.end():]
 
 
-def _missing_id(code: str, lines: List[str], elements: list, ids: set, ref: str, line: int) -> Issue:
+_ROLE_PROP = [("input", r"value|select\(|focus\("),
+              ("output", r"textContent|innerHTML|innerText|appendChild|append\(|prepend\(|insertAdjacentHTML|scrollTop|scrollHeight|children"),
+              ("button", r"addEventListener\(\s*['\"]click|onclick|disabled"),
+              ("form", r"addEventListener\(\s*['\"]submit|onsubmit|reset\(")]
+_ROLE_OK = {"input": _LIKE[0][1], "button": _LIKE[1][1], "form": lambda t, a: t == "form",
+            "output": lambda t, a: t not in ("input", "textarea", "button", "select", "form")}
+
+
+def _ref_role(bare: str, ref: re.Match) -> Optional[str]:
+    """Ce que le script fait de l'élément : 'input' (.value), 'output' (.textContent, appendChild...),
+    'button' (clic) ou 'form' (submit). Plus fiable que son nom."""
+    props = r"\s*\.\s*(?:%s)" % "|".join(p for _, p in _ROLE_PROP)
+    m = re.match(r"\s*\)?" + props, bare[ref.end():ref.end() + 80])
+    left = bare[max(0, ref.start() - 60):ref.start()]
+    v = re.search(r"([A-Za-z_$][\w$]*)\s*=\s*(?:document\s*\.\s*)?$", left)
+    near = bare[ref.end():ref.end() + 800]
+    for role, pat in _ROLE_PROP:
+        direct = r"\s*\)?\s*\.\s*(?:%s)" % pat
+        if (m and re.match(direct, bare[ref.end():ref.end() + 80])) or \
+                (v and re.search(r"\b%s\s*\.\s*(?:%s)" % (re.escape(v.group(1)), pat), near)):
+            return role
+    return None
+
+
+def _missing_id(code: str, lines: List[str], elements: list, ids: set, ref: str, line: int,
+                role: Optional[str] = None) -> Issue:
     """Un id utilisé par le script n'existe pas : on trouve la cause et, si elle est sûre, la ligne corrigée."""
     close = difflib.get_close_matches(ref, sorted(ids)[:2000], 1, 0.8)   # vraie faute de frappe seulement
     src = lines[line - 1] if 1 <= line <= len(lines) else ""
+    low = ref.lower()
+    # le type d'élément attendu : d'après l'usage dans le script, sinon d'après le nom
+    want = _ROLE_OK.get(role) if role else next((ok for pat, ok in _LIKE[:2] if pat.search(low)), None)
+    if close and want:
+        # « message » ressemble à « messages », mais si le script lit .value et que « messages » est un <p>,
+        # ce n'est pas le bon élément
+        tag = next(((t, a) for t, a, _ in elements if _attr(a, "id") == close[0].lower()), None)
+        if tag and not want(*tag):
+            close = []
     if close:                                   # simple faute de frappe : on corrige le nom dans le script
         fixed = re.sub(r"""(['"])(#?)%s\1""" % re.escape(ref), lambda m: m.group(1) + m.group(2) + close[0] + m.group(1),
                        src, count=1)
         return Issue(line, f"l'élément « {ref} » n'existe pas dans la page",
                      f"Utilise l'id « {close[0]} » qui existe dans la page.", kind="dom",
                      fix_line=fixed if fixed != src else None)
-    low = ref.lower()
     free = [e for e in elements if not _attr(e[1], "id")]
-    groups = [[e for e in free if low in (_attr(e[1], "class") or "").split() or _attr(e[1], "name") == low]]
-    groups += [[e for e in free if ok(e[0], e[1])] for pat, ok in _LIKE if pat.search(low)]
+    groups = [[e for e in free if (low in (_attr(e[1], "class") or "").split() or _attr(e[1], "name") == low)
+               and (not want or want(e[0], e[1]))]]
+    if role == "output":
+        groups.append([e for e in free if _LIKE[2][1](e[0], e[1]) and _LIKE[2][0].search((_attr(e[1], "class") or "").lower())])
+    elif want:
+        groups.append([e for e in free if want(e[0], e[1])])
+    else:
+        groups += [[e for e in free if ok(e[0], e[1])] for pat, ok in _LIKE if pat.search(low)]
     for g in groups:
         if len(g) == 1:                         # un seul élément possible : on lui donne l'id attendu
             tag, _, el_line = g[0]
@@ -558,9 +597,11 @@ def _missing_id(code: str, lines: List[str], elements: list, ids: set, ref: str,
     # l'élément n'a jamais été écrit : un champ de saisie manquant s'ajoute juste avant l'unique bouton (et inversement)
     inputs = [e for e in elements if _LIKE[0][1](e[0], e[1])]
     buttons = [e for e in elements if _LIKE[1][1](e[0], e[1])]
-    if _LIKE[0][0].search(low) and not inputs and len(buttons) == 1:
+    is_input = role == "input" or (role is None and _LIKE[0][0].search(low))
+    is_button = role == "button" or (role is None and _LIKE[1][0].search(low))
+    if is_input and not inputs and len(buttons) == 1:
         at, new = buttons[0][2], f'<input type="text" id="{ref}" placeholder="Écris ton message...">'
-    elif _LIKE[1][0].search(low) and not buttons and len(inputs) == 1:
+    elif is_button and not buttons and len(inputs) == 1:
         at, new = inputs[0][2] + 1, f'<button id="{ref}">Envoyer</button>'
     else:
         return Issue(line, f"l'élément « {ref} » n'existe pas dans la page",
@@ -583,6 +624,69 @@ def _guarded(bare: str, ref: re.Match) -> bool:
     n = re.escape(v.group(1))
     near = bare[ref.end():ref.end() + 400]
     return bool(re.search(r"if\s*\(\s*!?\s*%s\b|\b%s\s*(?:&&|\?\.|\?\s)|!!\s*%s\b|\b%s\s*[!=]==?\s*null" % (n, n, n, n), near))
+
+
+_WIRED = re.compile(r"addEventListener\s*\(|\.on(?:click|submit|key\w+|input|change)\s*=")
+_SUBMIT_HEAD = re.compile(r"""addEventListener\(\s*['"]submit['"]\s*,\s*(?:(?:async\s+)?function\s*[\w$]*\s*\(\s*([\w$]*)\s*\)|"""
+                          r"""(?:async\s*)?\(\s*([\w$]*)\s*\)\s*=>|(?:async\s+)?([\w$]+)\s*=>)\s*\{""")
+
+
+def js_wired(js_bare: str) -> bool:
+    """Le script réagit-il à un clic, un envoi, une touche... ? (sinon les boutons ne font rien)"""
+    return bool(_WIRED.search(js_bare))
+
+
+def _check_wiring(code: str, lines: List[str], elements: list, scripts: list, line_of) -> List[Issue]:
+    """Ce que « fonctionnelle » veut dire pour une page : le bouton fait quelque chose, et l'envoi
+    du formulaire ne recharge pas la page (ce qui effacerait aussitôt le message affiché)."""
+    out = []
+    interactive = [e for e in elements if e[0] in ("button", "form") or (e[0] == "input" and _attr(e[1], "type") in ("submit", "button"))]
+    js = "\n".join(bare for _, bare, _ in scripts)
+    handlers = any(_HANDLER.search(e[1]) for e in elements)
+    if interactive and not handlers and not js_wired(js):
+        end = re.search(r"</body\s*>", code, re.I)
+        at = line_of(end.start()) if end else len(lines) + 1
+        what = "aucun <script>" if not scripts else "un <script> qui ne réagit jamais au clic"
+        out.append(Issue(at, f"la page a un <{interactive[0][0]}> (ligne {interactive[0][2]}) mais {what} : "
+                             "il ne fait rien quand on clique", "Ajoute le <script> qui le fait marcher.",
+                         kind="no_script", insert=True))
+        return out
+    forms = [e for e in elements if e[0] == "form"]
+    if not forms or "preventDefault" in js or any(re.search(r"onsubmit\s*=\s*[\"']\s*return\s+false", e[1], re.I) for e in forms):
+        return out
+    raw = "\n".join(body for body, _, _ in scripts)       # les noms d'événements sont des chaînes : texte brut
+    for body, bare, off in scripts:
+        m = _SUBMIT_HEAD.search(body)
+        if m and bare[m.start():m.start() + 16] == body[m.start():m.start() + 16]:   # pas dans un commentaire
+            ln = off + bare.count("\n", 0, m.start()) + 1
+            src = lines[ln - 1]
+            param = m.group(1) or m.group(2) or m.group(3) or "event"
+            head = re.compile(r"""(addEventListener\(\s*['"]submit['"]\s*,\s*)(.*?\{)""")
+            hm = head.search(src)
+            fixed = None
+            if hm:
+                h = hm.group(2)
+                if not (m.group(1) or m.group(2) or m.group(3)):
+                    h = re.sub(r"\(\s*\)", f"({param})", h, count=1)
+                fixed = src[:hm.start(2)] + h + f" {param}.preventDefault();" + src[hm.end(2):]
+            out.append(Issue(ln, "à l'envoi du formulaire la page se recharge et efface le message",
+                             f"Ajoute {param}.preventDefault(); au début de la fonction.", kind="reload", fix_line=fixed))
+            return out
+    # clic sur un bouton d'envoi placé dans un <form> : le formulaire part et recharge la page
+    spans = [(line_of(m.start()), line_of(m.end())) for m in re.finditer(r"<form\b.*?</form\s*>", code, re.S | re.I)]
+    if re.search(r"""addEventListener\(\s*['"]click|\.onclick\s*=""", raw):
+        for tag, attrs, ln in elements:
+            if tag == "button" and _attr(attrs, "type") in (None, "submit") and any(a <= ln <= b for a, b in spans):
+                src = lines[ln - 1]
+                if re.search(r"""\btype\s*=\s*["']submit["']""", src, re.I):
+                    fixed = re.sub(r"""\btype\s*=\s*["']submit["']""", 'type="button"', src, count=1, flags=re.I)
+                else:
+                    fixed = re.sub(r"<button\b", '<button type="button"', src, count=1)
+                out.append(Issue(ln, "ce bouton est dans un <form> : un clic envoie le formulaire, ce qui recharge "
+                                     "la page et efface le message", 'Mets type="button" sur ce bouton.', kind="reload",
+                                 fix_line=fixed if fixed != src else None))
+                return out
+    return out
 
 
 MAX_SCRIPTS = 8          # au-delà, les <script> suivants ne sont pas lancés dans node (coût borné)
@@ -627,6 +731,8 @@ async def _check_html_page(code: str) -> List[Issue]:
 
     elements = [(t.group(1).lower(), t.group(2), line_of(t.start())) for t in _TAG.finditer(code) if not skipped(t.start())]
     ids = set(_ID_ATTR.findall(code)) | {a or b for a, b in _ID_SET.findall(code)}
+    if not external:
+        issues.extend(_check_wiring(code, lines, elements, scripts, line_of))
     if scripts and not external:
         js = "\n".join(bare for _, bare, _ in scripts)
         defined = set(re.findall(r"\bfunction\s+([A-Za-z_$][\w$]*)", js)) | {d[1] for d in _js_decls(js)}
@@ -655,7 +761,7 @@ async def _check_html_page(code: str) -> List[Issue]:
             if ref in ids or ref in seen or len(issues) >= MAX_ISSUES:
                 continue
             seen.add(ref)
-            it = _missing_id(code, lines, elements, ids, ref, off + body.count("\n", 0, r.start()) + 1)
+            it = _missing_id(code, lines, elements, ids, ref, off + body.count("\n", 0, r.start()) + 1, _ref_role(bare, r))
             if it.fix_line is None and _guarded(bare, r):
                 it.severity = "warning"          # le code vérifie que l'élément existe avant de s'en servir
             issues.append(it)

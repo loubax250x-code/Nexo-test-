@@ -14,7 +14,7 @@ import unicodedata
 from typing import List, Optional, Tuple
 
 from . import facts
-from .codecheck import Issue, check, checkable, errors_only
+from .codecheck import Issue, _js_blank, check, checkable, errors_only, js_wired
 from .codefiles import CodeFile, extract, import_position, insert_line, replace_line
 from .common import GenContext, clean_reply, numbered_items, sentences, usable
 
@@ -105,6 +105,29 @@ async def _fix_line(ctx: GenContext, f: CodeFile, it: Issue) -> Optional[str]:
     return new
 
 
+async def _write_script(ctx: GenContext, f: CodeFile, it: Issue) -> Optional[str]:
+    """Page sans script : OXYGÈNE écrit SEULEMENT le <script> manquant (le reste de la page ne bouge pas)."""
+    body = ""
+    for temp in (0.2, 0.6):                       # deux essais au plus
+        out = await ctx.gen(ctx.system, [("user",
+                            f"Voici ta page :\n```html\n{f.code[:6000]}\n```\nProblème : {it.message}.\n"
+                            f"Demande de départ : {ctx.message[:600]}\n"
+                            "Écris seulement la balise <script> qui fait marcher cette page avec les éléments qui existent "
+                            "déjà : document.querySelector pour les trouver, addEventListener pour réagir au clic. "
+                            "N'écris rien d'autre.")],
+                            prefix="```html\n<script>\n", n=700, temp=temp, rp=1.05, stop=["</script>", "```"])
+        if js_wired(_js_blank(out)):              # un vrai script, pas juste un commentaire
+            body = out.rstrip()
+            break
+    if not body:
+        return None
+    lines = f.lines()
+    near = lines[min(it.line, len(lines)) - 1] if lines else ""
+    ind = near[: len(near) - len(near.lstrip())]
+    inner = [ind + "    " + ln if ln.strip() and not ln.startswith(ind + "    ") else ln for ln in body.split("\n")]
+    return "\n".join([ind + "    <script>"] + inner + [ind + "    </script>"])
+
+
 async def _verify_and_fix(ctx: GenContext, files: List[CodeFile]) -> List[Tuple[CodeFile, Issue]]:
     """Boucle d'Élevé : vérifier > montrer l'erreur exacte > corriger la ligne > revérifier."""
     fixes = 0
@@ -116,6 +139,26 @@ async def _verify_and_fix(ctx: GenContext, files: List[CodeFile]) -> List[Tuple[
         f, it = errs[0]
         before = len(await _errors([f]))
         await ctx.step("check", f"Erreur ligne {it.line} : {it.message}")
+        if it.kind == "no_script":
+            script = await _write_script(ctx, f, it)
+            if script is None:
+                failed.add((f.name, it.line, it.message))
+                await ctx.step("fix", "Je n'arrive pas à écrire le script")
+                fixes += 1
+                continue
+            old_code = f.code
+            f.code = insert_line(f.code, it.line, script)
+            errs_after = errors_only(await check(f.code, f.lang))
+            # le script ajouté doit être du JavaScript valide ; ses id manquants seront corrigés juste après
+            if any(e.kind in ("syntax", "no_script") for e in errs_after):
+                f.code = old_code
+                failed.add((f.name, it.line, it.message))
+                await ctx.step("fix", "Mon script avait une erreur, je ne l'ajoute pas")
+            else:
+                n = script.count("\n") + 1
+                await ctx.step("fix", f"J'ajoute seulement le <script> (lignes {it.line} à {it.line + n - 1}), sans réécrire la page")
+            fixes += 1
+            continue
         if it.fix_line and it.insert:
             pos = it.line if it.kind == "dom" else import_position(f.code)
             candidate = insert_line(f.code, pos, it.fix_line)

@@ -86,7 +86,7 @@ def numbered_items(text: str, max_n: int = 5) -> List[str]:
     for line in text.split("\n"):
         m = re.match(r"^\s*(?:\d+[.)]|[-•*])\s*(.+)$", line)
         if m and len(m.group(1).strip()) > 3:
-            items.append(m.group(1).strip().rstrip("."))
+            items.append(re.sub(r"\*\*|__|`", "", m.group(1)).strip().rstrip(".").strip())
     return items[:max_n]
 
 

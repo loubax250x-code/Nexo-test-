@@ -129,6 +129,41 @@ async def test_page_web_onclick_et_element_verifie():
     assert any(i.severity == "warning" and "intro" in i.message for i in issues)   # absence gérée par le code
 
 
+async def test_page_web_usage_de_l_element_decide():
+    """« message » ressemble à l'id « messages », mais le script lit .value : c'est le champ de saisie."""
+    page = ('<p id="messages"></p>\n<input type="text">\n<button onclick="go()">Envoyer</button>\n<script>\n'
+            "function go() {\n  const m = document.getElementById('message');\n  alert(m.value);\n}\n</script>\n")
+    errs = errors_only(await check(page, "html"))
+    assert len(errs) == 1 and errs[0].line == 2 and errs[0].fix_line == '<input id="message" type="text">'
+
+
+async def test_page_web_bouton_sans_script():
+    page = "<body>\n<form>\n<input type=\"text\">\n<button type=\"submit\">Envoyer</button>\n</form>\n</body>\n"
+    errs = errors_only(await check(page, "html"))
+    assert len(errs) == 1 and errs[0].kind == "no_script" and errs[0].line == 6 and errs[0].insert
+    inerte = page.replace("</body>", "<script>// ici le code de l'IA</script>\n</body>")
+    assert [e.kind for e in errors_only(await check(inerte, "html"))] == ["no_script"]   # un commentaire ne fait rien
+    ok = page.replace("</body>", "<script>document.querySelector('form').addEventListener('submit', e => "
+                                 "{ e.preventDefault(); });</script>\n</body>")
+    assert errors_only(await check(ok, "html")) == []
+
+
+async def test_page_web_formulaire_qui_recharge_la_page():
+    page = ("<form>\n<input type=\"text\">\n<button>Envoyer</button>\n</form>\n<script>\n"
+            "document.querySelector('form').addEventListener('submit', () => {\n  console.log(1);\n});\n</script>\n")
+    errs = errors_only(await check(page, "html"))
+    assert len(errs) == 1 and errs[0].kind == "reload" and errs[0].line == 6
+    assert errs[0].fix_line == "document.querySelector('form').addEventListener('submit', (event) => { event.preventDefault();"
+    fixed = page.replace(page.split("\n")[5], errs[0].fix_line)
+    assert errors_only(await check(fixed, "html")) == []
+    # clic sur un bouton placé dans le formulaire : on lui met type="button"
+    clic = page.replace("'submit', () =>", "'click', () =>").replace("querySelector('form')", "querySelector('button')")
+    errs = errors_only(await check(clic, "html"))
+    assert len(errs) == 1 and errs[0].line == 3 and errs[0].fix_line == '<button type="button">Envoyer</button>'
+    dehors = clic.replace("<button>Envoyer</button>\n</form>", "</form>\n<button>Envoyer</button>")
+    assert errors_only(await check(dehors, "html")) == []          # bouton hors du formulaire : pas de rechargement
+
+
 def test_correction_d_une_seule_ligne():
     code = "a = 1\nb = 2\nc = 3"
     assert replace_line(code, 2, "b = 20") == "a = 1\nb = 20\nc = 3"

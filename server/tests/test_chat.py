@@ -120,7 +120,9 @@ async def test_oxygene_eleve_page_web_commence_par_le_code_et_verifie_le_script(
     puis le vérificateur trouve l'id inexistant dans le <script> et ne corrige que cette ligne."""
     page = ("<!DOCTYPE html>\n<html>\n<body>\n<h1>NEXO</h1>\n<div id=\"messages\"></div>\n"
             "<input id=\"saisie\"><button id=\"envoyer\">Envoyer</button>\n<script>\n"
-            "const zone = document.getElementById('message');\n</script>\n</body>\n</html>\n```\nUne page simple.")
+            "const zone = document.getElementById('message');\n"
+            "document.getElementById('envoyer').onclick = () => { zone.textContent = 'ok'; };\n"
+            "</script>\n</body>\n</html>\n```\nUne page simple.")
 
     def script(key, prompt):
         if "corriges une seule ligne" in prompt:
@@ -143,6 +145,38 @@ async def test_oxygene_eleve_page_web_commence_par_le_code_et_verifie_le_script(
     assert code[7] == "const zone = document.getElementById('messages');"
     assert code[:7] == page.split("\n")[:7]                       # le reste de la page est intact
     assert any("Erreur ligne 8" in s and "message" in s for s in steps)
+    assert "Code vérifié : aucune erreur détectée." in final["response"]
+
+
+@pytest.mark.skipif(shutil.which("node") is None, reason="node absent")
+async def test_oxygene_eleve_ajoute_seulement_le_script_manquant(nx, clock):
+    """Page sans <script> : Élevé écrit seulement le script (avant </body>), puis le revérifie :
+    l'id utilisé par ce script est ajouté sur la balise, le reste de la page ne bouge pas."""
+    page = ("<!DOCTYPE html>\n<html>\n<body>\n    <h1>NEXO</h1>\n    <ul class=\"messages\"></ul>\n"
+            "    <input type=\"text\">\n    <button id=\"envoyer\">Envoyer</button>\n</body>\n</html>\n```\nVoilà.")
+    script = ("document.getElementById('envoyer').addEventListener('click', () => {\n"
+              "  const li = document.createElement('li');\n  li.textContent = document.querySelector('input').value;\n"
+              "  document.getElementById('messages').appendChild(li);\n});\n")
+
+    def fake(key, prompt):
+        if prompt.rstrip().endswith("<script>"):
+            return script
+        if prompt.rstrip().endswith("```html"):
+            return page
+        return default_script(key, prompt)
+
+    nx.script = fake
+    c = await nx.device()
+    evs = await _codex(c, "Crée une page web avec un titre NEXO et un bouton Envoyer", "eleve")
+    final = evs[-1]
+    steps = [e.get("v", "") for e in evs if e["t"] == "step"]
+    code = final["files"][0]["code"].split("\n")
+    assert any("aucun <script>" in s for s in steps)
+    assert any("J'ajoute seulement le <script>" in s for s in steps)
+    assert code[4] == '    <ul id="messages" class="messages"></ul>'          # id ajouté sur la balise
+    assert code[7].strip() == "<script>" and code[-3:] == ["    </script>", "</body>", "</html>"]
+    avant = page.split("\n")[:7]
+    assert [l for i, l in enumerate(code[:7]) if i != 4] == [l for i, l in enumerate(avant) if i != 4]   # le reste intact
     assert "Code vérifié : aucune erreur détectée." in final["response"]
 
 
