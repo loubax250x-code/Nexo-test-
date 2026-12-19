@@ -137,6 +137,19 @@ async def test_page_web_usage_de_l_element_decide():
     assert len(errs) == 1 and errs[0].line == 2 and errs[0].fix_line == '<input id="message" type="text">'
 
 
+async def test_page_web_classe_introuvable():
+    """querySelector('.button') sans balise de classe button : null puis plantage ; la classe est ajoutée au bouton."""
+    page = ('<input id="m" type="text">\n<button type="button">Envoyer</button>\n<script>\n'
+            "const b = document.querySelector('.button');\nb.addEventListener('click', () => {});\n"
+            "const z = document.querySelector('.zone');\nif (z) z.textContent = 'x';\n"
+            "const li = document.createElement('li'); li.classList.add('bulle');\ndocument.querySelector('.bulle');\n</script>\n")
+    issues = await check(page, "html")
+    errs = errors_only(issues)
+    assert len(errs) == 1 and errs[0].line == 2 and errs[0].fix_line == '<button class="button" type="button">Envoyer</button>'
+    assert any(i.severity == "warning" and "zone" in i.message for i in issues)   # absence gérée par « if (z) »
+    assert not any("bulle" in i.message for i in issues)                         # classe posée par le script
+
+
 async def test_page_web_bouton_sans_script():
     page = "<body>\n<form>\n<input type=\"text\">\n<button type=\"submit\">Envoyer</button>\n</form>\n</body>\n"
     errs = errors_only(await check(page, "html"))

@@ -612,6 +612,53 @@ def _missing_id(code: str, lines: List[str], elements: list, ids: set, ref: str,
                  "Ajoute-le.", kind="dom", fix_line=new, insert=True)
 
 
+_CLS_REF = re.compile(r"""querySelector\(\s*["']\.([\w-]+)["']\s*\)""")
+_CLS_ATTR = re.compile(r"""\bclass(?:Name)?\s*=\s*["'`]([^"'`]*)["'`]""", re.I)
+_CLS_ADD = re.compile(r"""classList\.(?:add|toggle)\(([^)]*)\)""")
+
+
+def _classes(code: str) -> set:
+    """Toutes les classes de la page, y compris celles posées par le script (classList.add, className, gabarits)."""
+    out = set()
+    for m in _CLS_ATTR.finditer(code):
+        out.update(m.group(1).split())
+    for m in _CLS_ADD.finditer(code):
+        out.update(re.findall(r"""["']([\w-]+)["']""", m.group(1)))
+    return out
+
+
+def _add_class(line: str, tag: str, cls: str) -> Optional[str]:
+    m = re.search(r"<%s\b[^>]*" % re.escape(tag), line)
+    if not m:
+        return None
+    seg = m.group(0)
+    c = re.search(r"""\bclass\s*=\s*(["'])""", seg, re.I)
+    if c:
+        new = seg[:c.end()] + cls + " " + seg[c.end():]
+    else:
+        new = f'<{tag} class="{cls}"' + seg[len(tag) + 1:]
+    return line[:m.start()] + new + line[m.end():]
+
+
+def _missing_class(lines: List[str], elements: list, cls: str, line: int, role: Optional[str]) -> Issue:
+    """querySelector('.x') sans balise de classe x : il renvoie null et le script plante dès qu'il s'en sert."""
+    low = cls.lower()
+    want = _ROLE_OK.get(role) if role else next((ok for pat, ok in _LIKE if pat.search(low)), None)
+    cands = [e for e in elements if e[0] not in ("html", "head", "body", "meta", "link", "title", "style", "script")
+             and want and want(e[0], e[1])]
+    if role == "output":
+        cands = [e for e in cands if _LIKE[2][1](e[0], e[1])]
+    if len(cands) == 1:
+        tag, _, el_line = cands[0]
+        fixed = _add_class(lines[el_line - 1], tag, cls)
+        if fixed:
+            return Issue(el_line, f"le script (ligne {line}) cherche la classe « {cls} », mais cette balise <{tag}> ne l'a pas "
+                                  "(querySelector renvoie null et le script plante)",
+                         f'Ajoute la classe « {cls} » à cette balise.', kind="dom", fix_line=fixed)
+    return Issue(line, f"aucune balise n'a la classe « {cls} » : querySelector renvoie null et le script plante",
+                 f"Ajoute class=\"{cls}\" à la bonne balise.", kind="dom")
+
+
 def _guarded(bare: str, ref: re.Match) -> bool:
     """getElementById(...) suivi de ?. , ou rangé dans une variable testée (if (!el), el &&, !!el, el ?.)."""
     after = bare[ref.end():ref.end() + 4]
@@ -753,6 +800,7 @@ async def _check_html_page(code: str) -> List[Issue]:
                                     f"Tu voulais sûrement « {close[0]}() »." if close else "Écris cette fonction dans le <script>.",
                                     kind="dom", fix_line=fixed if fixed != src else None))
     seen = set()
+    classes = _classes(code)
     for k, (body, bare, off) in enumerate(scripts):
         if k < MAX_SCRIPTS:
             issues.extend(await _check_js(body, off))
@@ -764,6 +812,15 @@ async def _check_html_page(code: str) -> List[Issue]:
             it = _missing_id(code, lines, elements, ids, ref, off + body.count("\n", 0, r.start()) + 1, _ref_role(bare, r))
             if it.fix_line is None and _guarded(bare, r):
                 it.severity = "warning"          # le code vérifie que l'élément existe avant de s'en servir
+            issues.append(it)
+        for r in _CLS_REF.finditer(body):
+            cls = r.group(1)
+            if cls in classes or "." + cls in seen or len(issues) >= MAX_ISSUES or bare[r.start():r.start() + 5] != "query":
+                continue
+            seen.add("." + cls)
+            it = _missing_class(lines, elements, cls, off + body.count("\n", 0, r.start()) + 1, _ref_role(bare, r))
+            if it.fix_line is None and _guarded(bare, r):
+                it.severity = "warning"
             issues.append(it)
     return issues[:MAX_ISSUES]
 
