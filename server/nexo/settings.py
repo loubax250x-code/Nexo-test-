@@ -144,9 +144,17 @@ def load_settings(path: Optional[str] = None) -> Settings:
     p = Path(path)
     if p.exists():
         raw = yaml.safe_load(p.read_text(encoding="utf-8")) or {}
-    s = Settings(**raw)
-    # modèles : on complète avec les défauts pour ceux qui ne sont pas dans le fichier
+    if not isinstance(raw, dict):
+        raise ValueError(f"{path} : configuration invalide")
+    # modèles : chaque champ absent du fichier garde sa valeur par défaut
     defaults = Settings().models
-    for k, v in defaults.items():
-        s.models.setdefault(k, v)
-    return s
+    user_models = raw.get("models") or {}
+    merged = {k: v.model_dump() for k, v in defaults.items()}
+    for k, v in user_models.items():
+        base = merged.get(k, ModelCfg().model_dump())
+        if k == "zephyr" and (v or {}).get("variant") == "qwen3":
+            base.update(ctx=4096, estimate_mb=900)          # Qwen3-0.6B est un peu plus gros
+        base.update(v or {})
+        merged[k] = base
+    raw["models"] = merged
+    return Settings(**raw)

@@ -1,0 +1,6 @@
+# ELISA (images). PyTorch s'installe à part (roue NVIDIA pour Jetson) : voir scripts/install_jetson.sh
+diffusers>=0.43
+safetensors>=0.4
+tokenizers>=0.20,<1
+pillow>=10
+numpy>=1.26

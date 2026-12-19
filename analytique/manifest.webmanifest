@@ -1,0 +1,15 @@
+{
+  "name": "Analytique NEXO",
+  "short_name": "Analytique",
+  "description": "Tableau de bord administrateur du serveur NEXO",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0b0b0b",
+  "theme_color": "#0b0b0b",
+  "lang": "fr",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}

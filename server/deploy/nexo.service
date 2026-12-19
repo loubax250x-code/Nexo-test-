@@ -1,0 +1,55 @@
+# Service systemd du serveur NEXO (installé par scripts/install_jetson.sh)
+[Unit]
+Description=Serveur IA NEXO (ZÉPHYR, OXYGÈNE, ELISA)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=nexo
+Group=nexo
+SupplementaryGroups=video render
+WorkingDirectory=/opt/nexo/server
+Environment=NEXO_CONFIG=/opt/nexo/server/config.yaml
+Environment=PYTHONDONTWRITEBYTECODE=1
+Environment=PYTHONUNBUFFERED=1
+ExecStart=/opt/nexo/venv/bin/python -m nexo serve
+Restart=always
+RestartSec=3
+TimeoutStopSec=20
+
+# --- mémoire : le serveur coupe lui-même les IA à 6,5 Go (pause d'1 min).
+#     Filet de sécurité du système en plus : jamais plus de 7 Go au total. ---
+MemoryMax=7000M
+MemorySwapMax=512M
+TasksMax=256
+LimitNOFILE=8192
+LimitCORE=0
+
+# --- protection : le serveur et les IA sont enfermés ---
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+AmbientCapabilities=
+ProtectSystem=strict
+ReadWritePaths=/opt/nexo/server/data
+ProtectHome=yes
+PrivateTmp=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectControlGroups=yes
+ProtectClock=yes
+ProtectHostname=yes
+ProtectProc=invisible
+RestrictSUIDSGID=yes
+RestrictRealtime=yes
+RestrictNamespaces=yes
+LockPersonality=yes
+RemoveIPC=yes
+UMask=0077
+SystemCallArchitectures=native
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6 AF_NETLINK
+# le GPU du Jetson a besoin de ses périphériques (/dev/nvhost*, /dev/nvmap...) : pas de PrivateDevices
+
+[Install]
+WantedBy=multi-user.target

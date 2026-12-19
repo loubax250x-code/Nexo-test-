@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta http-equiv="Content-Security-Policy"
+        content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data: https:; connect-src https: http://127.0.0.1:* http://localhost:*; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#0b0b0b">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>Analytique NEXO</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icon.svg">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- ===================== connexion ===================== -->
+  <section class="login" id="login" hidden>
+    <form class="login-card" id="login-form" autocomplete="off" novalidate>
+      <div class="logo"><span class="logo-mark"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"><path d="M4 19V5l16 14V5"/></svg></span>Analytique NEXO</div>
+      <h1 id="login-title">Connexion au serveur</h1>
+      <p class="muted small" id="login-sub">Le jeton administrateur se trouve sur le Jetson dans <b>data/ADMIN_TOKEN.txt</b>.</p>
+      <div id="login-full">
+        <div class="field">
+          <label for="f-url">Adresse du serveur</label>
+          <input class="input" id="f-url" type="url" inputmode="url" value="https://api.nexoagi.fr" spellcheck="false" required>
+        </div>
+        <div class="field">
+          <label for="f-token">Jeton administrateur</label>
+          <input class="input" id="f-token" type="password" placeholder="nxa_…" spellcheck="false" autocapitalize="off" required>
+        </div>
+        <label class="check"><input type="checkbox" id="f-remember" checked> Se souvenir sur ce téléphone</label>
+      </div>
+      <div class="field" id="pin-field">
+        <label for="f-pin" id="pin-label">Code de verrouillage (6 caractères ou plus)</label>
+        <input class="input" id="f-pin" type="password" inputmode="text" autocomplete="off" spellcheck="false" minlength="6">
+      </div>
+      <div class="error-text" id="login-error" role="alert"></div>
+      <button class="btn primary full" type="submit" id="login-btn">Se connecter</button>
+      <button class="btn ghost full" type="button" id="login-forget" hidden>Utiliser un autre jeton</button>
+    </form>
+  </section>
+
+  <!-- ===================== application ===================== -->
+  <div class="app" id="app" hidden>
+    <header class="topbar">
+      <h2 id="page-title">Accueil</h2>
+      <span class="status-pill" id="srv-pill"><span class="dot off" id="srv-dot"></span><span id="srv-text">…</span></span>
+      <button class="icon-btn" id="btn-theme" type="button" aria-label="Changer de thème">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+      </button>
+    </header>
+    <main id="main"></main>
+    <nav class="nav" aria-label="Navigation">
+      <button type="button" data-page="home" aria-current="page">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Accueil</button>
+      <button type="button" data-page="stats">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Stats</button>
+      <button type="button" data-page="live">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l3 8 4-16 3 8h4"/></svg>Direct<span class="badge" id="badge-live" hidden>0</span></button>
+      <button type="button" data-page="accounts">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="9" cy="8" r="4"/><path d="M2 21a7 7 0 0 1 14 0M17 4a4 4 0 0 1 0 8M22 21a7 7 0 0 0-4-6.3"/></svg>Comptes</button>
+      <button type="button" data-page="manage">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/></svg>Gestion<span class="badge" id="badge-manage" hidden>0</span></button>
+    </nav>
+  </div>
+  <div id="sheet-root"></div>
+  <div class="toast" id="toast" hidden role="status"></div>
+  <script src="charts.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

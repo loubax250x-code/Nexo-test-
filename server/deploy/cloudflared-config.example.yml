@@ -1,0 +1,23 @@
+# Tunnel Cloudflare -> serveur NEXO
+# Copie dans /etc/cloudflared/config.yml et remplace <TUNNEL_ID> par l'identifiant de ton tunnel
+# (affiché par « cloudflared tunnel list »). Aucun port n'est ouvert sur ta box : seul le tunnel entre.
+
+tunnel: <TUNNEL_ID>
+credentials-file: /etc/cloudflared/<TUNNEL_ID>.json
+
+ingress:
+  - hostname: api.nexoagi.fr
+    service: http://127.0.0.1:8600
+    originRequest:
+      connectTimeout: 10s
+      # réponses en direct (réflexion des IA) : ne pas mettre en mémoire tampon
+      disableChunkedEncoding: false
+  - service: http_status:404
+
+# Conseillé dans le tableau de bord Cloudflare (gratuit), pour api.nexoagi.fr :
+#  - Sécurité > WAF > Règles de limitation de débit :
+#      si (http.host eq "api.nexoagi.fr") -> 40 requêtes / 10 s par IP -> Bloquer 1 min
+#  - Sécurité > Bots > « Bot Fight Mode » : activé
+#  - Sécurité > Paramètres > Niveau de sécurité : Moyen
+#  - En cas d'attaque : bouton « Mode Under Attack » (Aperçu du domaine)
+#  - SSL/TLS : « Complet (strict) » côté visiteurs ; HSTS activé

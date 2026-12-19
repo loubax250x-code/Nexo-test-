@@ -182,6 +182,7 @@ def report_resolve(request: Request, rid: int):
 # ============================================================ bannissements
 class BanBody(_Body):
     account_id: Optional[int] = None
+    report_id: Optional[int] = None       # bannir l'auteur d'un signalement (même sans compte)
     minutes: Optional[float] = None        # None = permanent
     message: str = ""
     scope: List[str] = ["account", "identity"]   # account | identity | ip
@@ -200,14 +201,21 @@ def bans(request: Request, all: int = 0):
 @router.post("/bans")
 def ban_create(request: Request, body: BanBody):
     nexo = auth(request)
-    a = nexo.db.one("SELECT id, identity, username FROM accounts WHERE id=?", (body.account_id or 0,))
+    if body.report_id:
+        rep = nexo.db.one("SELECT identity, account_id, pseudo FROM reports WHERE id=?", (body.report_id,))
+        if not rep or not rep["identity"]:
+            raise Reject(404, {"error": "signalement introuvable"})
+        a = (nexo.db.one("SELECT id, identity, username FROM accounts WHERE id=?", (rep["account_id"],))
+             if rep["account_id"] else None) or {"id": None, "identity": rep["identity"], "username": rep["pseudo"]}
+    else:
+        a = nexo.db.one("SELECT id, identity, username FROM accounts WHERE id=?", (body.account_id or 0,))
     if not a:
         raise Reject(404, {"error": "compte introuvable"})
     secs = None if body.minutes is None or body.minutes <= 0 else min(body.minutes, 60 * 24 * 3650) * 60
     msg = clean_text(body.message, 300) or "Décision interne"
     grp = nexo.bans.new_group()
     ids = []
-    if "account" in body.scope:
+    if "account" in body.scope and a["id"]:
         ids.append(nexo.bans.create("account", str(a["id"]), secs, msg, "admin", a["username"], grp))
     if "identity" in body.scope and a["identity"]:
         ids.append(nexo.bans.create("identity", a["identity"], secs, msg, "admin", a["username"], grp))

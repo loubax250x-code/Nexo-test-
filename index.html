@@ -4271,7 +4271,7 @@ window.NXAuthScene = (function(){
   //                             'created_at': d['created_at']}
   //       sauvegarder(comptes)
   //       return jsonify(ok=True)
-  const ACCOUNT_SYNC = false;
+  const ACCOUNT_SYNC = true;
   const API_ACCOUNT = API_BASE + "/account";
 
   // ---------- MÉMOIRE -> server.py (ROUTE TEMPORAIRE) ----------
@@ -4286,7 +4286,7 @@ window.NXAuthScene = (function(){
   //       d = request.get_json(force=True)
   //       infos[d['session_id']] = str(d.get('user_info', ''))[:300]
   //       return jsonify(ok=True)
-  const MEMOIRE_SYNC = false;
+  const MEMOIRE_SYNC = true;
   const API_MEMOIRE = API_BASE + "/memoire";
   // ============================================
 
@@ -6167,7 +6167,7 @@ window.NXAuthScene = (function(){
       showThinking();
       const elisa = sendModel === 'elisa';
       const stream = sendModel === 'zephyr' && sendEffort !== 'faible';
-      const requestBody = elisa ? { message: text } : {
+      const requestBody = elisa ? { message: text, effort: sendEffort } : {
         message: text,
         attachment: att ? (att.kind === 'image' ? { type: 'image', name: att.name, data: att.data } : { type: 'file', name: att.name, text: att.text, truncated: att.truncated }) : undefined,
         history: chat.messages.slice(-41).map(m => ({ role: m.role, content: String(m.content || '').slice(0, 3000) })),

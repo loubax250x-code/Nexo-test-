@@ -232,3 +232,14 @@ async def test_admin_stats_et_maintenance(nx, clock):
         await a.post("/maintenance", json={"on": False})
     clock.advance(31)
     assert (await c.post("/chat-flash", json={"message": "Salut"})).status_code == 200
+
+
+async def test_ban_depuis_un_signalement_sans_compte(nx, clock):
+    c = await nx.device()
+    await c.post("/report", json={"message": "insulte", "user": "troll"})
+    async with nx.admin() as a:
+        rid = (await a.get("/reports")).json()["reports"][0]["id"]
+        r = await a.post("/bans", json={"report_id": rid, "minutes": 60, "message": "Faux signalements"})
+        assert r.status_code == 200 and len(r.json()["ids"]) == 1          # appareil seulement (pas de compte)
+    r = await c.post("/chat-flash", json={"message": "salut"})
+    assert r.status_code == 403 and r.json()["message"] == "Faux signalements"

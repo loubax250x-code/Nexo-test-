@@ -1,0 +1,51 @@
+# Configuration du serveur NEXO
+# Copie ce fichier en config.yaml puis modifie ce dont tu as besoin.
+# Tout ce qui n'est pas écrit ici garde sa valeur par défaut (voir nexo/settings.py).
+
+server:
+  host: 127.0.0.1          # ne jamais mettre 0.0.0.0 : seul cloudflared (sur le Jetson) doit pouvoir entrer
+  port: 8600
+  data_dir: /opt/nexo/server/data
+  timezone: Europe/Paris
+  # sites autorisés à appeler l'API (CORS)
+  site_origins:
+    - https://nexoagi.fr
+    - https://www.nexoagi.fr
+    - https://loubax250x-code.github.io
+  # site Analytique (admin)
+  admin_origins:
+    - https://loubax250x-code.github.io
+
+limits:
+  per_client: {requests: 5, window_s: 30}      # 5 messages / 30 s par appareil
+  per_ip: {requests: 8, window_s: 30}          # plusieurs appareils derrière la même box
+  breaker: {requests: 20, window_s: 60}        # plus de 20 messages / min sur tout le serveur...
+  breaker_cooldown_s: 10                       # ...=> pause de 10 s
+
+memory:
+  ai_budget_mb: 6656        # 6,5 Go pour toutes les IA
+  trip_cooldown_s: 60       # dépassement => tout est coupé 1 min
+  idle_unload_s: 180        # une IA s'éteint après 3 min sans requête
+
+models:
+  zephyr:
+    # "default" = Fyrra-Elia-1-200M (demandé). "qwen3" = Qwen3-0.6B, beaucoup meilleur en français.
+    variant: default
+  oxygene:
+    enabled: true
+  elisa:
+    enabled: true
+
+llama:
+  server_bin: /opt/nexo/llama.cpp/build/bin/llama-server
+  quantize_bin: /opt/nexo/llama.cpp/build/bin/llama-quantize
+  gpu_layers: 99            # tout sur le GPU du Jetson
+  threads: 4
+
+image:
+  python: /opt/nexo/venv/bin/python
+  device: auto              # auto | cuda | cpu
+
+admin:
+  # Optionnel : notifications sur le téléphone avec l'appli ntfy (choisis un nom de sujet long et secret)
+  ntfy_url: ""
