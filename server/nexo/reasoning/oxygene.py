@@ -50,6 +50,17 @@ _LANG_GUIDE = {"html": "\nÉcris une seule page HTML complète : le CSS dans <st
                        "sans React ni bibliothèque externe, pour qu'elle marche en l'ouvrant dans un navigateur."}
 
 
+_STYLE_HINTS = [(re.compile(r"\b(sombre|dark|noir|nuit)\b"),
+                 "\nLe design doit être sombre : fond très foncé (par exemple #121212) et texte clair (#f1f1f1)."),
+                (re.compile(r"\b(clair|light|blanc)\b"), "\nLe design doit être clair : fond blanc et texte foncé.")]
+
+
+def _style_hint(message: str) -> str:
+    """Rappelle explicitement le style demandé : un petit modèle oublie souvent ce détail de la demande."""
+    m = _plain(message)
+    return next((hint for pat, hint in _STYLE_HINTS if pat.search(m)), "")
+
+
 def _code_lang(message: str) -> Optional[str]:
     """Langage attendu si la demande consiste à écrire du code, sinon None (question, explication...)."""
     m = _plain(message)
@@ -278,7 +289,7 @@ async def run(ctx: GenContext) -> Tuple[str, List[CodeFile]]:
     # le petit modèle a tendance à réécrire son plan au lieu de coder : quand la demande est d'écrire du code,
     # sa réponse commence directement par un bloc de code dans le bon langage
     want = _code_lang(ctx.message)
-    guide += _LANG_GUIDE.get(want or "", "")
+    guide += _LANG_GUIDE.get(want or "", "") + (_style_hint(ctx.message) if want == "html" else "")
     await ctx.step("write", "J'écris le code" + (f" ({_LANG_NAME.get(want, want)})" if want else ""))
     text, files = await _write_code(ctx, guide, temp=0.4 if effort == "moyen" else 0.2, lang=want)
 

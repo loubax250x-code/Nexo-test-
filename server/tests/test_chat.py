@@ -139,7 +139,7 @@ async def test_oxygene_eleve_page_web_commence_par_le_code_et_verifie_le_script(
     final = evs[-1]
     steps = [e.get("v", "") for e in evs if e["t"] == "step"]
     write = [p for p in nx.worker("oxygene").prompts if p.rstrip().endswith("```html")]
-    assert write and "sans React" in write[0]
+    assert write and "sans React" in write[0] and "sombre" not in write[0]
     assert final["files"][0]["name"] == "index.html"
     code = final["files"][0]["code"].split("\n")
     assert code[7] == "const zone = document.getElementById('messages');"
@@ -178,6 +178,13 @@ async def test_oxygene_eleve_ajoute_seulement_le_script_manquant(nx, clock):
     avant = page.split("\n")[:7]
     assert [l for i, l in enumerate(code[:7]) if i != 4] == [l for i, l in enumerate(avant) if i != 4]   # le reste intact
     assert "Code vérifié : aucune erreur détectée." in final["response"]
+
+
+async def test_oxygene_rappelle_le_style_demande(nx, clock):
+    c = await nx.device()
+    await _codex(c, "Crée une page web de discussion. Design sombre et moderne.", "eleve")
+    write = [p for p in nx.worker("oxygene").prompts if p.rstrip().endswith("```html")]
+    assert write and "fond très foncé" in write[0]
 
 
 async def test_oxygene_ne_pretend_pas_verifier_un_langage_inconnu(nx, clock):
