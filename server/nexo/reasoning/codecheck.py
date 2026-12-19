@@ -249,7 +249,8 @@ async def _check_js(code: str) -> List[Issue]:
 
 
 # ------------------------------------------------------------------ autres langages
-def _check_brackets(code: str) -> List[Issue]:
+def _check_brackets(code: str, hash_comments: bool = False) -> List[Issue]:
+    """Équilibre ( [ {. « # » n'est un commentaire qu'en C/C++/PHP (en CSS c'est une couleur ou un id)."""
     pairs = {")": "(", "]": "[", "}": "{"}
     stack = []
     line, i, n = 1, 0, len(code)
@@ -267,7 +268,7 @@ def _check_brackets(code: str) -> List[Issue]:
                 in_str = None
         elif c in "'\"`":
             in_str = c
-        elif code.startswith("//", i) or (c == "#" and not code.startswith("#include", i)):
+        elif code.startswith("//", i) or (hash_comments and c == "#"):
             j = code.find("\n", i)
             i = n if j < 0 else j
             continue
@@ -336,6 +337,42 @@ def _check_html(code: str) -> List[Issue]:
     return p.issues[:10]
 
 
+_SCRIPT = re.compile(r"<script\b([^>]*)>(.*?)</script\s*>", re.S | re.I)
+_STYLE = re.compile(r"<style\b[^>]*>(.*?)</style\s*>", re.S | re.I)
+_ID_ATTR = re.compile(r"""\bid\s*=\s*["']([^"']+)["']""", re.I)
+_ID_REF = re.compile(r"""getElementById\(\s*["']([\w-]+)["']|querySelector(?:All)?\(\s*["']#([\w-]+)["']""")
+
+
+async def _check_html_page(code: str) -> List[Issue]:
+    """Page web complète : balises, JavaScript des <script> (lignes exactes dans le fichier),
+    accolades des <style>, et éléments utilisés par le script mais absents de la page."""
+    issues = _check_html(code)
+    for m in _STYLE.finditer(code):
+        off = code.count("\n", 0, m.start(1))
+        for it in _check_brackets(m.group(1)):
+            it.line += off
+            issues.append(it)
+    ids = set(_ID_ATTR.findall(code))
+    for m in _SCRIPT.finditer(code):
+        attrs = m.group(1).lower()
+        if "src=" in attrs or ("type=" in attrs and "javascript" not in attrs and "module" not in attrs):
+            continue
+        body = m.group(2)
+        off = code.count("\n", 0, m.start(2))
+        for it in await _check_js(body):
+            it.line += off
+            issues.append(it)
+        for r in _ID_REF.finditer(body):
+            ref = r.group(1) or r.group(2)
+            if ref in ids or not ids:
+                continue
+            line = off + body.count("\n", 0, r.start()) + 1
+            close = difflib.get_close_matches(ref, list(ids), 1, 0.4)
+            hint = f"Utilise l'id « {close[0]} » qui existe dans la page." if close else "Ajoute cet élément dans la page."
+            issues.append(Issue(line, f"l'élément « {ref} » n'existe pas dans la page", hint, kind="dom"))
+    return issues[:12]
+
+
 LANG_ALIASES = {"py": "python", "python3": "python", "js": "javascript", "node": "javascript", "mjs": "javascript",
                 "jsx": "javascript", "ts": "typescript", "htm": "html", "sh": "bash", "shell": "bash",
                 "c++": "cpp", "cs": "csharp", "c#": "csharp", "json5": "json"}
@@ -356,9 +393,9 @@ async def check(code: str, lang: str) -> List[Issue]:
     elif lang == "json":
         issues = _check_json(code)
     elif lang == "html":
-        issues = _check_html(code)
+        issues = await _check_html_page(code)
     elif lang in ("css", "java", "c", "cpp", "csharp", "typescript", "php", "rust", "go", "kotlin", "swift", "dart"):
-        issues = _check_brackets(code)
+        issues = _check_brackets(code, hash_comments=lang in ("c", "cpp", "php"))
     else:
         issues = []
     nlines = max(1, code.count("\n") + 1)

@@ -70,6 +70,26 @@ async def test_json_et_html():
     assert errs and "div" in errs[0].message
 
 
+@pytest.mark.skipif(shutil.which("node") is None, reason="node absent")
+async def test_page_web_complete():
+    """Le JavaScript et le CSS d'une page sont vérifiés, à la bonne ligne du fichier HTML."""
+    page = (
+        "<!DOCTYPE html>\n<html>\n<head>\n<style>\nbody { background: #111;\n</style>\n</head>\n<body>\n"
+        "<div id=\"messages\"></div>\n<input id=\"saisie\"><button id=\"envoyer\">Envoyer</button>\n"
+        "<script>\nconst zone = document.getElementById('message');\n"
+        "document.getElementById('envoyer').addEventListener('click', () => {\n"
+        "  zone.textContent = 'ok';\n);\n</script>\n</body>\n</html>\n"
+    )
+    lines = {i.line: i for i in errors_only(await check(page, "html"))}
+    assert 5 in lines                                   # accolade du <style> jamais fermée
+    assert 12 in lines and "messages" in lines[12].hint  # id inexistant, l'id proche est proposé
+    assert 15 in lines                                   # parenthèse en trop dans le <script>
+    ok = page.replace("#111;\n", "#111; }\n").replace("'message'", "'messages'").replace("\n);\n", "\n});\n")
+    assert errors_only(await check(ok, "html")) == []
+    assert errors_only(await check("<ul><li>a</li></ul>\n<script src=\"x.js\"></script>\n", "html")) == []
+    assert errors_only(await check("#messages {\n  color: #fff;\n}\n", "css")) == []   # « # » n'est pas un commentaire en CSS
+
+
 def test_correction_d_une_seule_ligne():
     code = "a = 1\nb = 2\nc = 3"
     assert replace_line(code, 2, "b = 20") == "a = 1\nb = 20\nc = 3"
