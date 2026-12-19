@@ -5262,10 +5262,10 @@ window.NXAuthScene = (function(){
     modelSheet.querySelector('.sheet-close').setAttribute('aria-label', on ? 'Retour' : 'Fermer');
     requestAnimationFrame(() => refreshSheetScroll(modelSheet));
   }
-  $id('eff-row').addEventListener('click', () => { if (isSending || isElisa()) return; showEffortPane(true); });
+  $id('eff-row').addEventListener('click', () => { if (isSending) return; showEffortPane(true); });
   modelSheet.querySelector('.sheet-close').addEventListener('click', e => { if (modelSheet.classList.contains('eff-open')) { e.stopImmediatePropagation(); showEffortPane(false); } }, true);
   sheetHooks.model = { open: () => showEffortPane(false) };
-  document.querySelectorAll('#eff-list .opt').forEach(b => b.addEventListener('click', () => { if (isSending || isElisa()) return; setEffort(b.dataset.eff); }));
+  document.querySelectorAll('#eff-list .opt').forEach(b => b.addEventListener('click', () => { if (isSending) return; setEffort(b.dataset.eff); }));
   $id('adv-switch').addEventListener('click', () => { if (isSending || isElisa()) return; advanced = !advanced; lsSet(ADV_KEY, advanced ? '1' : '0'); applyModelUI(); });
   function setModel(m){
     if (!MODELS[m] || isSending) return;
@@ -5278,14 +5278,14 @@ window.NXAuthScene = (function(){
   function applyModelUI(){
     $id('model-btn-name').textContent = MODELS[model].name;
     $id('model-btn-eff').textContent = EFFORTS[effort].name;
-    $id('model-btn-eff').hidden = isElisa();
+    $id('model-btn-eff').hidden = false;
     document.querySelectorAll('#model-list .opt').forEach(o => { const on = o.dataset.model === model; o.classList.toggle('selected', on); o.setAttribute('aria-checked', String(on)); });
     document.querySelectorAll('#eff-list .opt').forEach(b => { const on = b.dataset.eff === effort; b.classList.toggle('selected', on); b.setAttribute('aria-checked', String(on)); });
-    $id('eff-row').classList.toggle('off', isElisa());
-    $id('eff-row-val').textContent = isElisa() ? '—' : EFFORTS[effort].name + (advanced ? ' · avancée' : '');
-    $id('eff-row-tag').hidden = isElisa() || effort !== 'moyen';
+    $id('eff-row').classList.toggle('off', false);
+    $id('eff-row-val').textContent = EFFORTS[effort].name + (advanced && !isElisa() ? ' · avancée' : '');
+    $id('eff-row-tag').hidden = effort !== 'moyen';
     $id('adv-switch').setAttribute('aria-checked', String(advanced));
-    $id('model-btn-eff').textContent = EFFORTS[effort].name + (advanced ? '+' : '');
+    $id('model-btn-eff').textContent = EFFORTS[effort].name + (advanced && !isElisa() ? '+' : '');
     input.placeholder = isElisa() ? 'Décris ton image' : isOxy() ? 'Demander à OXYGÈNE' : 'Demander à NEXO';
     const noAtt = isElisa();
     [cameraBtn, galleryBtn, fileBtn].forEach(b => { b.disabled = noAtt; });
