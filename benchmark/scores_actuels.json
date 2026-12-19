@@ -1,0 +1,78 @@
+{
+ "zephyr": {
+  "faible": {
+   "par_test": [
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "moyenne": 0.0,
+   "essais": 0,
+   "note": "non retesté, mis à 0"
+  },
+  "moyen": {
+   "par_test": [
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "moyenne": 0.0,
+   "essais": 0,
+   "note": "non retesté, mis à 0"
+  },
+  "eleve": {
+   "par_test": [
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "moyenne": 0.0,
+   "essais": 0,
+   "note": "non retesté, mis à 0"
+  }
+ },
+ "oxygene": {
+  "faible": {
+   "par_test": [
+    31.25,
+    0.0,
+    15.75,
+    10.0,
+    5.0
+   ],
+   "essais": 20,
+   "version": "0ec8603",
+   "moyenne": 12.4
+  },
+  "moyen": {
+   "par_test": [
+    45.0,
+    0.0,
+    41.0,
+    5.0,
+    5.0
+   ],
+   "essais": 20,
+   "version": "0ec8603",
+   "moyenne": 19.2
+  },
+  "eleve": {
+   "par_test": [
+    42.5,
+    0.0,
+    48.25,
+    2.5,
+    10.0
+   ],
+   "essais": 20,
+   "version": "8c32ff4",
+   "moyenne": 20.65
+  }
+ }
+}

@@ -1,0 +1,5 @@
+three/
+three-*.tgz
+node_modules/
+resultats*/
+__pycache__/

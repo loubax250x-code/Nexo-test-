@@ -1,0 +1,7 @@
+{
+ "web": "Crée une page web simple avec un nom et une interface. Ajoute une barre de discussion. Quand on écrit « Salut, ça va ? », le chat bot doit répondre « Oui, je vais bien ».",
+ "maison": "Crée une maison en 3D avec 1 porte, 1 toit, 3 fenêtres et 1 cheminée.",
+ "debug": "Ce site ne marche plus. Corrige ce code pour que le site refonctionne, sans changer la structure du code :\n```html\n{CODE_CASSE}```",
+ "lavage": "Le lave-auto est à 500 m de chez moi, je vais laver ma voiture. J'y vais à pied ou en voiture ?",
+ "maths": "Qui est le plus grand entre 9,9 ou 9,11 ?"
+}
