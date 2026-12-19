@@ -85,9 +85,10 @@ class Nexo:
             return
         msg = "Envoi de requêtes beaucoup trop rapide (protection anti-spam automatique)."
         pseudo = client.display() if client else None
+        grp = self.bans.new_group()
         if identity:
-            self.bans.create("identity", identity, L.auto_ban_s, msg, "auto", pseudo)
-        self.bans.create("ip", ip_tag, L.auto_ban_s, msg, "auto", pseudo)
+            self.bans.create("identity", identity, L.auto_ban_s, msg, "auto", pseudo, grp)
+        self.bans.create("ip", ip_tag, L.auto_ban_s, msg, "auto", pseudo, grp)
         self.events.emit("auto_ban", f"{pseudo or 'Un appareil'} banni automatiquement {clock.fr_duration(L.auto_ban_s)} "
                                      f"(anti-spam : {n} blocages en {int(L.strike_window_s / 60)} min)",
                          pseudo=pseudo, identity=identity, data={"why": why, "ip_tag": ip_tag})

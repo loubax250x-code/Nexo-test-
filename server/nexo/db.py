@@ -80,7 +80,8 @@ CREATE TABLE IF NOT EXISTS bans (
     message TEXT,
     source TEXT NOT NULL,
     pseudo TEXT,
-    lifted_at INTEGER
+    lifted_at INTEGER,
+    grp TEXT
 );
 CREATE INDEX IF NOT EXISTS bans_target ON bans(target_type, target);
 CREATE TABLE IF NOT EXISTS modchat (
@@ -145,6 +146,13 @@ class DB:
             self.conn.execute("PRAGMA foreign_keys=ON")
             self.conn.execute("PRAGMA secure_delete=ON")   # un compte supprimé est vraiment effacé du fichier
             self.conn.executescript(SCHEMA)
+            self._migrate()
+
+    def _migrate(self) -> None:
+        """Ajoute les colonnes apparues après la première version (bases déjà créées)."""
+        cols = {r[1] for r in self.conn.execute("PRAGMA table_info(bans)")}
+        if "grp" not in cols:
+            self.conn.execute("ALTER TABLE bans ADD COLUMN grp TEXT")
 
     def execute(self, sql: str, params: Iterable[Any] = ()) -> sqlite3.Cursor:
         with self.lock:

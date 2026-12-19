@@ -554,7 +554,8 @@ async def account_create(request: Request, body: AccountBody):
     if existing and existing["identity"] != c.identity:
         raise Reject(409, {"error": "Ce compte appartient à un autre appareil."})
     if not existing:
-        ok, wait, _ = nexo.limiter.check([("acc:" + c.ip_tag, nexo.settings.limits.accounts_per_ip)])
+        ok, wait, _ = nexo.limiter.check([("acc:" + c.ip_tag, nexo.settings.limits.accounts_per_ip),
+                                          ("accn:" + c.subnet, nexo.settings.limits.accounts_per_subnet)])
         if not ok:
             nexo.note_block(c.ip_tag, c.identity, "action", c)
             raise Reject(429, {"error": "rate_limit", "message": "Trop de comptes créés depuis ce réseau. Réessaie plus tard.",
@@ -606,7 +607,7 @@ async def account_update(request: Request, body: AccountBody):
 @router.post("/account/delete")
 async def account_delete(request: Request, body: AccountBody):
     nexo = N(request)
-    c = gate(nexo, request, "action")
+    c = gate(nexo, request, "action", allow_banned=True)
     acc = nexo.db.one("SELECT id, identity, username FROM accounts WHERE seed=?", (body.seed.strip(),))
     if not acc or acc["identity"] != c.identity:
         return {"ok": True}
@@ -643,7 +644,7 @@ async def moderation_chat(request: Request, body: ModChatBody):
     ban = nexo.bans.find(c.identity, c.account_id, c.ip_tag)
     if not ban:
         raise Reject(403, {"error": "not_banned"})
-    chat = nexo.bans.chat(c.identity, ban["id"])
+    chat = nexo.bans.chat(c.identity, ban)
     if len(chat["user"]) >= 2:
         return JSONResponse({"error": "limit", "chat": chat}, status_code=429)
     text = clean_text(body.message, 500)
@@ -654,4 +655,4 @@ async def moderation_chat(request: Request, body: ModChatBody):
     who = c.display()
     nexo.events.emit("ban_chat", f"{who} (banni) écrit : « {text[:200]} »", pseudo=who, identity=c.identity,
                      account_id=c.account_id, data={"ban_id": ban["id"]})
-    return {"ok": True, "chat": nexo.bans.chat(c.identity, ban["id"])}
+    return {"ok": True, "chat": nexo.bans.chat(c.identity, ban)}

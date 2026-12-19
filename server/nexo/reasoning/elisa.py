@@ -43,20 +43,38 @@ def clean_request(prompt: str) -> str:
     return p.strip(" .!?") or prompt.strip()
 
 
+_SHOTS = [("un chien noir qui court dans un parc", "a black dog running in a park"),
+          ("une maison en bois dans la forêt sous la neige", "a wooden house in the forest under the snow"),
+          ("un chat blanc qui dort sur un lit", "a white cat sleeping on a bed"),
+          ("un château sur une colline, style peinture", "a castle on a hill, painting style"),
+          ("une fille aux cheveux roux qui lit un livre", "a girl with red hair reading a book")]
+
+
 async def translate(manager, text: str) -> Optional[str]:
-    """Traduit une description FR -> EN avec OXYGÈNE. Renvoie None si impossible."""
+    """Traduit une description FR -> EN avec OXYGÈNE (exemples + indices du glossaire).
+    Renvoie None si impossible : on garde alors le texte d'origine."""
+    from .glossary import fix_leftovers, hints
     from .templates import get_template
     from ..models.registry import MODELS
     tpl = get_template(MODELS["oxygene"].template)
-    prompt = tpl.build("You translate image descriptions from French to English. Reply with the English translation only, "
-                       "nothing else.", [("user", text[:600])])
+    hist = []
+    for fr, en in _SHOTS:
+        hist += [("user", fr), ("assistant", en)]
+    found = hints(text)
+    user = text[:600]
+    if found:
+        user += "\n(Vocabulary: " + "; ".join(f"{fr} = {en}" for fr, en in found) + ")"
+    prompt = tpl.build("You are a translator. Translate the French image description into simple English. "
+                       "Use the vocabulary given. Reply with the English translation only.", hist + [("user", user)])
     try:
         async with manager.session("oxygene") as w:
-            out, _ = await w.complete(prompt, n_predict=120, temperature=0.1, repeat_penalty=1.0, stop=tpl.stops + ["\n\n"])
+            out, _ = await w.complete(prompt, n_predict=120, temperature=0.0, repeat_penalty=1.0,
+                                      stop=tpl.stops + ["\n"])
     except Exception:  # noqa: BLE001
         return None
     out = out.strip().strip('"').strip("«»").strip()
-    out = out.split("\n")[0].strip()
+    out = re.sub(r"\s*\(?vocabulary:.*$", "", out, flags=re.I).strip()
+    out = fix_leftovers(out, found)
     if len(out) < 3 or len(out) > 800:
         return None
     return out

@@ -76,8 +76,10 @@ def check_ban(nexo, client: Client) -> None:
         raise Reject(403, nexo.bans.payload(ban, client.identity or ""))
 
 
-def gate(nexo, request: Request, kind: str) -> Client:
-    """kind : heavy (message à une IA) | action (compte, signalement…) | light (lecture) | resume."""
+def gate(nexo, request: Request, kind: str, allow_banned: bool = False) -> Client:
+    """kind : heavy (message à une IA) | action (compte, signalement…) | light (lecture) | resume.
+    allow_banned : une personne bannie peut quand même supprimer son compte (ses données lui appartiennent) ;
+    le ban de l'appareil et du réseau reste actif."""
     c = resolve(nexo, request)
     L = nexo.settings.limits
     if kind == "light":
@@ -85,7 +87,8 @@ def gate(nexo, request: Request, kind: str) -> Client:
         return c
     if not c.identity:
         raise Reject(401, {"error": "identity", "message": "Identité de l'appareil manquante. Recharge la page."})
-    check_ban(nexo, c)
+    if not allow_banned:
+        check_ban(nexo, c)
     if kind == "resume":
         _limit(nexo, c, [("resume:" + c.identity, L.light_per_ip)], "resume")
         return c

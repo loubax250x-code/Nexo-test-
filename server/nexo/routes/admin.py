@@ -193,6 +193,7 @@ def bans(request: Request, all: int = 0):
     rows = nexo.bans.list(active_only=not all)
     for r in rows:
         r["target"] = r["target"] if r["target_type"] == "account" else r["target"][:6]
+        r.pop("grp", None)
     return {"bans": rows}
 
 
@@ -204,15 +205,18 @@ def ban_create(request: Request, body: BanBody):
         raise Reject(404, {"error": "compte introuvable"})
     secs = None if body.minutes is None or body.minutes <= 0 else min(body.minutes, 60 * 24 * 3650) * 60
     msg = clean_text(body.message, 300) or "Décision interne"
+    grp = nexo.bans.new_group()
     ids = []
     if "account" in body.scope:
-        ids.append(nexo.bans.create("account", str(a["id"]), secs, msg, "admin", a["username"]))
+        ids.append(nexo.bans.create("account", str(a["id"]), secs, msg, "admin", a["username"], grp))
     if "identity" in body.scope and a["identity"]:
-        ids.append(nexo.bans.create("identity", a["identity"], secs, msg, "admin", a["username"]))
+        ids.append(nexo.bans.create("identity", a["identity"], secs, msg, "admin", a["username"], grp))
     if "ip" in body.scope and a["identity"]:
         tag = nexo.db.scalar("SELECT last_ip_tag FROM identities WHERE id=?", (a["identity"],))
         if tag:
-            ids.append(nexo.bans.create("ip", tag, secs, msg, "admin", a["username"]))
+            ids.append(nexo.bans.create("ip", tag, secs, msg, "admin", a["username"], grp))
+    if not ids:
+        raise Reject(400, {"error": "aucune cible"})
     dur = "définitivement" if secs is None else fr_duration(secs)
     nexo.events.emit("ban", f"{a['username']} banni {dur} : {msg}", pseudo=a["username"], account_id=a["id"],
                      data={"bans": ids})
@@ -359,7 +363,10 @@ def put_prompt(request: Request, key: str, body: PromptBody):
 @router.delete("/prompts/{key}")
 def reset_prompt(request: Request, key: str):
     nexo = auth(request)
+    if key not in prompts.DEFAULTS:
+        raise Reject(404, {"error": "introuvable"})
     nexo.db.execute("DELETE FROM kv WHERE k=?", (f"prompt:{key}",))
+    nexo.events.emit("prompt", f"Prompt système de {key.upper()} remis par défaut")
     return {"ok": True}
 
 

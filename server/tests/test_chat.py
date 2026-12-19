@@ -1,0 +1,177 @@
+"""Routes des IA : Zéphyr (3 niveaux), Oxygène (vérification ligne par ligne), Elisa (15/30/60 steps)."""
+from __future__ import annotations
+
+import json
+
+from nexo import clock as nclock
+
+
+def _ndjson(text: str) -> list:
+    return [json.loads(line) for line in text.split("\n") if line.strip()]
+
+
+# ------------------------------------------------------------------ ZÉPHYR
+async def test_zephyr_faible_direct(nx, clock):
+    c = await nx.device()
+    r = await c.post("/chat-flash", json={"message": "Comment vas-tu ?"})
+    assert r.status_code == 200
+    j = r.json()
+    assert j["ok"] is True and j["reply"]
+    assert len(nx.worker("zephyr").prompts) == 1          # faible : une seule génération, aucune réflexion
+    assert nx.nexo.db.scalar("SELECT COUNT(*) FROM requests WHERE model='zephyr' AND status='ok'") == 1
+
+
+async def test_zephyr_prompt_systeme_date_en_direct(nx, clock):
+    c = await nx.device()
+    await c.post("/chat-flash", json={"message": "Salut"})
+    prompt = nx.worker("zephyr").prompts[-1]
+    assert "ZÉPHYR" in prompt and "Lubin Lagarde" in prompt and "Maxime" in prompt
+    assert "NEXO 3 ORIGINEL" in prompt
+    assert nclock.fr_date() in prompt                      # la date du jour, en direct
+    assert "2018" not in prompt
+
+
+async def test_zephyr_heure_exacte(nx, clock):
+    c = await nx.device()
+    r = await c.post("/chat-flash", json={"message": "Quelle heure est-il ?"})
+    reply = r.json()["reply"]
+    h = nclock.local_dt(nclock.now_ms()).hour
+    assert f"{h} h" in reply
+
+
+async def test_zephyr_eleve_stream_planification(nx, clock):
+    c = await nx.device()
+    r = await c.post("/chat", json={"message": "Explique-moi pourquoi le ciel est bleu", "effort": "eleve", "stream": True})
+    assert r.status_code == 200
+    assert r.headers["content-type"].startswith("application/x-ndjson")
+    evs = _ndjson(r.text)
+    assert evs[-1]["t"] == "final" and evs[-1]["reply"]
+    assert any(e["t"] in ("think", "step") for e in evs[:-1])
+    assert len(nx.worker("zephyr").prompts) >= 3          # planification + réflexion + génération + relecture
+
+
+async def test_zephyr_moyen_reflechit_avant(nx, clock):
+    c = await nx.device()
+    r = await c.post("/chat", json={"message": "Donne-moi une idée de recette", "effort": "moyen", "stream": True})
+    evs = _ndjson(r.text)
+    assert evs[-1]["t"] == "final"
+    assert len(nx.worker("zephyr").prompts) >= 2
+
+
+async def test_zephyr_historique_et_infos_perso(nx, clock):
+    c = await nx.device()
+    hist = [{"role": "user", "content": "Je m'appelle Noah"}, {"role": "assistant", "content": "Enchanté Noah !"}]
+    await c.post("/chat-flash", json={"message": "Tu te souviens de moi ?", "history": hist,
+                                      "user_info": "J'aime le foot"})
+    prompt = nx.worker("zephyr").prompts[-1]
+    assert "Je m'appelle Noah" in prompt and "J'aime le foot" in prompt
+
+
+async def test_modele_pas_encore_installe(nx, clock):
+    nx.nexo.store.is_ready = lambda key: False
+    c = await nx.device()
+    r = await c.post("/chat-flash", json={"message": "Salut"})
+    assert r.status_code == 200
+    assert r.json()["reply"] == "" and "s'installe" in r.json()["error"]
+
+
+# ------------------------------------------------------------------ OXYGÈNE
+async def _codex(c, msg: str, effort: str, sid: str = "s1") -> list:
+    r = await c.post("/chat-pro-codex", json={"message": msg, "effort": effort, "session_id": sid})
+    assert r.status_code == 200, r.text
+    return _ndjson(r.text)
+
+
+async def test_oxygene_faible_code_direct_sans_verification(nx, clock):
+    c = await nx.device()
+    evs = await _codex(c, "Écris une fonction somme en Python", "faible")
+    final = evs[-1]
+    assert final["t"] == "final"
+    assert final["files"][0]["name"] == "main.py"
+    assert "def somme(liste)\n" in final["files"][0]["code"]       # l'erreur reste : aucune vérification
+    assert "vérifié" not in final["response"]
+    assert len(nx.worker("oxygene").prompts) == 1
+
+
+async def test_oxygene_eleve_corrige_seulement_la_ligne_fautive(nx, clock):
+    c = await nx.device()
+    evs = await _codex(c, "Écris une fonction somme en Python", "eleve")
+    final = evs[-1]
+    code = final["files"][0]["code"]
+    assert code.split("\n")[0] == "def somme(liste):"              # ligne 1 corrigée
+    assert code.split("\n")[1:] == ["    return sum(liste)", "", "print(somme([1, 2, 3]))"]   # le reste intact
+    assert "Code vérifié : aucune erreur détectée." in final["response"]
+    steps = [e.get("v", "") for e in evs if e["t"] == "step"]
+    assert any(s.startswith("Objectif 1") for s in steps)
+    assert any("Erreur ligne 1" in s for s in steps)
+    assert any("seulement la ligne 1" in s for s in steps)
+    fix_prompts = [p for p in nx.worker("oxygene").prompts if "corriges une seule ligne" in p]
+    assert fix_prompts and "def somme(liste)" in fix_prompts[0] and "print(" not in fix_prompts[0]
+
+
+async def test_oxygene_moyen_planifie_reflechit_relit(nx, clock):
+    c = await nx.device()
+    evs = await _codex(c, "Écris une fonction somme en Python", "moyen")
+    kinds = [e.get("k") for e in evs if e["t"] == "step"]
+    assert "plan" in kinds and "write" in kinds and "review" in kinds
+    assert any(e["t"] == "think" for e in evs)
+    final = evs[-1]
+    assert final["files"][0]["code"].startswith("def somme(liste):")   # la relecture a corrigé l'erreur
+
+
+async def test_oxygene_prompt_systeme(nx, clock):
+    c = await nx.device()
+    await _codex(c, "Écris un hello world", "faible")
+    p = nx.worker("oxygene").prompts[-1]
+    assert "OXYGÈNE" in p and "494 millions" in p and nclock.fr_date() in p
+
+
+async def test_oxygene_reprise_et_stop(nx, clock):
+    c = await nx.device()
+    await _codex(c, "Écris un hello world", "faible", sid="abc")
+    r = await c.post("/chat-pro-codex", json={"session_id": "abc", "resume": True})
+    evs = _ndjson(r.text)
+    assert evs and evs[-1]["t"] == "final"                      # la réponse est retrouvée après coupure réseau
+    r = await c.post("/chat-pro-codex", json={"session_id": "inconnue", "resume": True})
+    assert r.json() == {"lost": True}
+    r = await c.post("/chat-pro-codex-stop", json={"session_id": "abc"})
+    assert r.json() == {"ok": True}
+    # un autre appareil ne peut pas lire la session de quelqu'un d'autre
+    other = await nx.device()
+    await _codex(c, "Écris un hello world", "faible", sid="secret")
+    r = await other.post("/chat-pro-codex", json={"session_id": "secret", "resume": True})
+    assert r.json() == {"lost": True}
+
+
+# ------------------------------------------------------------------ ELISA
+async def test_elisa_steps_par_niveau_et_traduction(nx, clock):
+    c = await nx.device()
+    for effort, steps in (("faible", 15), ("moyen", 30), ("eleve", 60)):
+        clock.advance(31)
+        r = await c.post("/chat-image", json={"message": "un chat roux sur un canapé bleu", "effort": effort})
+        j = r.json()
+        assert r.status_code == 200 and j["ok"] is True, j
+        assert j["steps"] == steps
+        assert j["image_url"].startswith("data:image/jpeg;base64,")
+    sent = nx.worker("elisa").prompts
+    assert sent[0] == "a ginger cat on a blue sofa|15"          # traduit en anglais par OXYGÈNE
+    assert sent[2].endswith("|60")
+
+
+async def test_elisa_sans_effort_moyen_par_defaut(nx, clock):
+    c = await nx.device()
+    r = await c.post("/chat-image", json={"message": "a red car"})
+    assert r.json()["steps"] == 30
+
+
+async def test_elisa_refuse_contenu_interdit(nx, clock):
+    c = await nx.device()
+    r = await c.post("/chat-image", json={"message": "une femme nue"})
+    assert r.status_code == 200 and "image_url" not in r.json()
+    assert nx.worker("elisa") is None                           # le modèle n'a même pas été réveillé
+
+
+async def test_elisa_message_vide(nx, clock):
+    c = await nx.device()
+    r = await c.post("/chat-image", json={"message": "   "})
+    assert r.status_code == 400

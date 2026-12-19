@@ -192,42 +192,50 @@ class ModelManager:
         while True:
             await asyncio.sleep(5)
             try:
-                now = time.time()
-                for k, w in list(self.workers.items()):
-                    if not w.alive():
-                        self.workers.pop(k, None)
-                        self.nexo.events.emit("model_crash", f"{MODELS[k].name} s'est arrêté tout seul (relancé à la prochaine demande)",
-                                              data={"model": k})
-                        continue
-                    if self.in_use[k] == 0 and now - self.last_used[k] > self.settings.idle_for(k):
-                        await self.unload(k, "aucune requête, mise en veille")
-                if not self.workers:
-                    self.baseline_used = memory.used_mb()
+                await self.reap_once()
             except Exception:  # noqa: BLE001
                 log.exception("reaper")
 
+    async def reap_once(self, now: Optional[float] = None) -> None:
+        """Éteint les IA qui ne servent plus et repère celles qui se sont arrêtées toutes seules."""
+        now = time.time() if now is None else now
+        for k, w in list(self.workers.items()):
+            if not w.alive():
+                self.workers.pop(k, None)
+                self.nexo.events.emit("model_crash", f"{MODELS[k].name} s'est arrêté tout seul (relancé à la prochaine demande)",
+                                      data={"model": k})
+                continue
+            if self.in_use[k] == 0 and now - self.last_used[k] > self.settings.idle_for(k):
+                await self.unload(k, "aucune requête, mise en veille")
+        if not self.workers:
+            self.baseline_used = memory.used_mb()
+
     async def _watchdog(self) -> None:
-        budget = self.settings.memory.ai_budget_mb
         while True:
             await asyncio.sleep(1.0)
             try:
-                ai = self.ai_usage_mb() if self.workers else 0
-                self.last_ai_mb = ai
-                if ai > budget:
-                    self._over += 1
-                else:
-                    self._over = 0
-                if self._over >= 2:              # 2 mesures d'affilée au-dessus du budget
-                    self._over = 0
-                    cool = self.settings.memory.trip_cooldown_s
-                    self.nexo.breaker.trip(cool, "memory")
-                    await self.unload_all("mémoire dépassée")
-                    self.nexo.events.emit("memory_trip",
-                                          f"Mémoire des IA dépassée ({ai / 1024:.2f} Go > {budget / 1024:.2f} Go) : "
-                                          f"toutes les IA coupées, serveur en pause {int(cool)} s",
-                                          data={"ai_mb": ai, "budget_mb": budget})
+                await self.check_memory()
             except Exception:  # noqa: BLE001
                 log.exception("watchdog")
+
+    async def check_memory(self) -> bool:
+        """Une mesure. Deux mesures d'affilée au-dessus de 6,5 Go : tout est coupé et le serveur
+        se met en pause (1 min). Renvoie True si la coupure a eu lieu."""
+        budget = self.settings.memory.ai_budget_mb
+        ai = self.ai_usage_mb() if self.workers else 0
+        self.last_ai_mb = ai
+        self._over = self._over + 1 if ai > budget else 0
+        if self._over < 2:
+            return False
+        self._over = 0
+        cool = self.settings.memory.trip_cooldown_s
+        self.nexo.breaker.trip(cool, "memory")
+        await self.unload_all("mémoire dépassée")
+        self.nexo.events.emit("memory_trip",
+                              f"Mémoire des IA dépassée ({ai / 1024:.2f} Go > {budget / 1024:.2f} Go) : "
+                              f"toutes les IA coupées, serveur en pause {int(cool)} s",
+                              data={"ai_mb": ai, "budget_mb": budget})
+        return True
 
     async def shutdown(self) -> None:
         for t in self._tasks:

@@ -55,6 +55,7 @@ class LimitsCfg(_Strict):
     # Création d'identité / de compte par IP
     identity_per_ip: Window = Window(requests=6, window_s=3600)
     accounts_per_ip: Window = Window(requests=3, window_s=3600)
+    accounts_per_subnet: Window = Window(requests=10, window_s=3600)
     # Escalade : 3 blocages en 10 min -> bannissement auto de 10 min
     strikes_before_ban: int = 3
     strike_window_s: float = 600
