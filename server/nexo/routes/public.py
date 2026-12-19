@@ -18,7 +18,6 @@ import asyncio
 import json
 import logging
 import re
-import secrets
 import time
 from typing import List, Optional
 
@@ -39,7 +38,7 @@ from ..reasoning.prompts import system_prompt
 from ..reasoning.templates import get_template
 from ..security.passwords import hash_password
 from ..security.sanitize import clean_text, clean_username, data_image, neutralize_prompt
-from .gate import Client, Reject, check_ban, gate, resolve
+from .gate import Client, Reject, gate, resolve
 
 log = logging.getLogger("nexo.routes")
 router = APIRouter()

@@ -9,8 +9,6 @@ Pour l'heure, la date, son identité et les calculs, Zéphyr utilise ses outils
 """
 from __future__ import annotations
 
-import re
-from typing import List
 
 from . import facts
 from .common import GenContext, clean_reply, heuristic_plan, numbered_items, sentences, usable

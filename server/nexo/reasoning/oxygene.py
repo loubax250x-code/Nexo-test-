@@ -9,12 +9,11 @@ Moyen  : planification (objectifs) > réflexion > génération > relecture de so
 """
 from __future__ import annotations
 
-import re
 from typing import List, Optional, Tuple
 
 from . import facts
 from .codecheck import Issue, check, errors_only
-from .codefiles import CodeFile, extract, import_position, insert_line, numbered, replace_line
+from .codefiles import CodeFile, extract, import_position, insert_line, replace_line
 from .common import GenContext, clean_reply, numbered_items, sentences, usable
 
 RENAME = ("Qwen", "Alibaba Cloud", "Alibaba")

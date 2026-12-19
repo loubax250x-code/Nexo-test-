@@ -13,7 +13,7 @@ from __future__ import annotations
 import asyncio
 import json
 import time
-from typing import Callable, Optional
+from typing import Optional
 
 from .identity import is_loopback, valid_ip
 
