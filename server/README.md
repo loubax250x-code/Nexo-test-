@@ -26,6 +26,18 @@ Téléphone / PC ──HTTPS──> Cloudflare ──tunnel──> cloudflared (
   (1 à 3 s) et se rendort après 3 minutes sans requête.
 - Toutes les IA reçoivent la **date et l'heure exactes** (heure de Paris) dans leur prompt système.
 - Les demandes d'images en français sont traduites en anglais par OXYGÈNE (ELISA ne lit que l'anglais).
+- Ce que le vérificateur d'OXYGÈNE Élevé contrôle :
+  - Python (compilation + pyflakes), JavaScript (`node --check`), JSON, HTML (balises), CSS, accolades des autres langages ;
+  - pour une page web : le JavaScript des `<script>` et le CSS des `<style>` (lignes exactes du fichier),
+    les `id`/classes utilisés par le script mais absents de la page, les `onclick` vers une fonction absente,
+    un bouton qui ne fait rien (aucun script qui réagit au clic, `script.js` jamais écrit), un formulaire qui
+    recharge la page, une `const` modifiée, un commentaire « ajoutez ici... » à la place du code.
+  - Quand la correction est sûre (ex. ajouter l'id sur la balise), elle est faite directement sur cette ligne ;
+    sinon OXYGÈNE réécrit seulement la ligne. Ce qu'il n'arrive pas à corriger est annoncé dans sa réponse,
+    et il ne dit jamais « vérifié » pour un langage qu'il ne sait pas contrôler.
+  - Mesure réelle (demande « petite interface de discussion NEXO », 5 essais chacun, testés dans un navigateur) :
+    pages qui marchent **Faible 1/5, Élevé 3/5**. Les erreurs de logique (ex. le modèle choisit d'envoyer le
+    message à une API qui n'existe pas) restent hors de portée d'un vérificateur et d'un modèle de 0,5 B.
 - Prompts système modifiables depuis le site Analytique (sans redémarrer).
 
 > **Conseil pour ZÉPHYR.** Fyrra-Elia-1-200M est très petit et répond souvent à côté (il dit par exemple
