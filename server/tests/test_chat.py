@@ -187,6 +187,41 @@ async def test_oxygene_rappelle_le_style_demande(nx, clock):
     assert write and "fond très foncé" in write[0]
 
 
+@pytest.mark.skipif(shutil.which("node") is None, reason="node absent")
+async def test_oxygene_eleve_fichier_script_jamais_ecrit_et_commentaire_inacheve(nx, clock):
+    """<script src="script.js"> sans script.js : la ligne est remplacée par le script. Puis le commentaire
+    « ajoutez ici » en fin de bloc est remplacé par le vrai code, avec les lignes voisines montrées au modèle."""
+    page = ("<!DOCTYPE html>\n<html>\n<body>\n    <ul id=\"messages\"></ul>\n    <input id=\"m\" type=\"text\">\n"
+            "    <button id=\"go\">Envoyer</button>\n    <script src=\"script.js\"></script>\n</body>\n</html>\n```")
+    script = ("document.getElementById('go').addEventListener('click', () => {\n"
+              "  const t = document.getElementById('m').value;\n"
+              "  // Ajoutez ici une fonctionnalité pour afficher le message\n});\n")
+    ligne = "  document.getElementById('messages').append(t);"
+
+    def fake(key, prompt):
+        if prompt.rstrip().endswith("<script>"):
+            return script
+        if "Écris en UNE seule ligne" in prompt:
+            assert "#messages" in prompt and "const t =" in prompt     # le contexte est bien montré
+            return ligne
+        if prompt.rstrip().endswith("```html"):
+            return page
+        return default_script(key, prompt)
+
+    nx.script = fake
+    c = await nx.device()
+    evs = await _codex(c, "Crée une page web avec un bouton Envoyer", "eleve")
+    final = evs[-1]
+    steps = [e.get("v", "") for e in evs if e["t"] == "step"]
+    code = final["files"][0]["code"]
+    assert any("script.js" in s and "jamais été écrit" in s for s in steps)
+    assert any("Je remplace seulement la ligne 7 par le <script>" in s for s in steps)
+    assert any("code inachevé" in s for s in steps)
+    assert "script.js" not in code and ligne.strip() in code and "Ajoutez ici" not in code
+    assert code.split("\n")[:6] == page.split("\n")[:6]                      # le début de la page est intact
+    assert "Code vérifié : aucune erreur détectée." in final["response"]
+
+
 async def test_oxygene_ne_pretend_pas_verifier_un_langage_inconnu(nx, clock):
     nx.script = lambda k, p: ("Voici :\n```\nLIGNE 10 AFFICHER BONJOUR\n```" if "écris directement le code" in p
                               else default_script(k, p))

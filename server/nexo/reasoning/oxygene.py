@@ -88,12 +88,34 @@ async def _write_code(ctx: GenContext, extra: str, temp: float,
     return text, files
 
 
+_LOCAL_SRC = re.compile(r"""<script\b[^>]*\bsrc\s*=\s*["'](?!https?:|//|data:)([^"']+)["'][^>]*>\s*</script\s*>""", re.I)
+
+
 async def _errors(files: List[CodeFile]) -> List[Tuple[CodeFile, Issue]]:
+    names = {f.name.lower() for f in files}
     out = []
     for f in files:
-        for it in errors_only(await check(f.code, f.lang)):
-            out.append((f, it))
+        code = f.code
+        missing = [m for m in _LOCAL_SRC.finditer(code) if f.lang == "html"
+                   and m.group(1).split("/")[-1].split("?")[0].lower() not in names]
+        if not missing:
+            out += [(f, it) for it in errors_only(await check(code, f.lang))]
+            continue
+        # <script src="script.js"> alors que script.js n'a jamais été écrit : la page est vérifiée comme si
+        # cette balise n'existait pas, et le fichier manquant est signalé sur sa ligne
+        for m in missing:
+            code = code[:m.start()] + re.sub(r"[^\n]", " ", m.group(0)) + code[m.end():]
+        issues = [it for it in errors_only(await check(code, f.lang)) if it.kind != "no_script"]
+        for m in missing:
+            ln = f.code.count("\n", 0, m.start()) + 1
+            issues.insert(0, Issue(ln, f"le fichier « {m.group(1)} » n'a jamais été écrit : ce script n'est pas chargé "
+                                       "et la page ne réagit pas", "Écris le script directement dans la page.",
+                                   kind="no_script", insert=False))
+        out += [(f, it) for it in issues]
     return out
+
+
+_CLASS_ID = re.compile(r"""\b(id|class)\s*=\s*["']([^"']+)["']""", re.I)
 
 
 async def _fix_line(ctx: GenContext, f: CodeFile, it: Issue) -> Optional[str]:
@@ -102,12 +124,25 @@ async def _fix_line(ctx: GenContext, f: CodeFile, it: Issue) -> Optional[str]:
         return None
     old = lines[it.line - 1]
     lang = f.lang if f.lang != "text" else ""
-    msg = (f"Ligne de code :\n```{lang}\n{old}\n```\nErreur : {it.message}."
-           + (f" {it.hint}" if it.hint else "") + "\n\nÉcris la ligne corrigée.")
-    out = await ctx.gen(FIX_SYSTEM, [("user", msg)], prefix=f"```{lang}\n", n=160, temp=0.1, rp=1.0,
+    if it.kind == "todo":
+        # le code annoncé par le commentaire dépend de ce qui l'entoure : on montre les lignes voisines
+        # et les éléments de la page, mais OXYGÈNE ne réécrit toujours QUE cette ligne
+        a, b = max(1, it.line - 10), min(len(lines), it.line + 3)
+        ctx_lines = "\n".join(f"{i:>3} | {lines[i - 1]}" for i in range(a, b + 1))
+        els = sorted({("#" if k.lower() == "id" else ".") + v.split()[0] for k, v in _CLASS_ID.findall(f.code) if v.strip()})[:20]
+        js = "javascript" if lang == "html" else lang
+        msg = (f"Code autour de la ligne {it.line} :\n```\n{ctx_lines}\n```\n"
+               + (f"Éléments de la page : {', '.join(els)}\n" if els and lang == "html" else "")
+               + f"Problème ligne {it.line} : {it.message}.\nÉcris en UNE seule ligne de code {js} ce que ce commentaire "
+                 "annonce, avec les variables et les éléments qui existent déjà.")
+        lang = js
+    else:
+        msg = (f"Ligne de code :\n```{lang}\n{old}\n```\nErreur : {it.message}."
+               + (f" {it.hint}" if it.hint else "") + "\n\nÉcris la ligne corrigée.")
+    out = await ctx.gen(FIX_SYSTEM, [("user", msg)], prefix=f"```{lang}\n", n=200, temp=0.1, rp=1.0,
                         stop=["\n```", "```", "\n"])
     new = out.split("\n")[0].rstrip()
-    if not new.strip() or new == old:
+    if not new.strip() or new == old or (it.kind == "todo" and new.lstrip().startswith(("//", "#", "/*"))):
         return None
     # garde l'indentation d'origine si le modèle l'a perdue
     ind_old = old[: len(old) - len(old.lstrip())]
@@ -134,9 +169,9 @@ async def _write_script(ctx: GenContext, f: CodeFile, it: Issue) -> Optional[str
         return None
     lines = f.lines()
     near = lines[min(it.line, len(lines)) - 1] if lines else ""
-    ind = near[: len(near) - len(near.lstrip())]
+    ind = near[: len(near) - len(near.lstrip())] + ("    " if it.insert else "")   # dans <body>, ou à la place de la balise
     inner = [ind + "    " + ln if ln.strip() and not ln.startswith(ind + "    ") else ln for ln in body.split("\n")]
-    return "\n".join([ind + "    <script>"] + inner + [ind + "    </script>"])
+    return "\n".join([ind + "<script>"] + inner + [ind + "</script>"])
 
 
 async def _verify_and_fix(ctx: GenContext, files: List[CodeFile]) -> List[Tuple[CodeFile, Issue]]:
@@ -158,7 +193,7 @@ async def _verify_and_fix(ctx: GenContext, files: List[CodeFile]) -> List[Tuple[
                 fixes += 1
                 continue
             old_code = f.code
-            f.code = insert_line(f.code, it.line, script)
+            f.code = insert_line(f.code, it.line, script) if it.insert else replace_line(f.code, it.line, script)
             errs_after = errors_only(await check(f.code, f.lang))
             # le script ajouté doit être du JavaScript valide ; ses id manquants seront corrigés juste après
             if any(e.kind in ("syntax", "no_script") for e in errs_after):
@@ -167,7 +202,8 @@ async def _verify_and_fix(ctx: GenContext, files: List[CodeFile]) -> List[Tuple[
                 await ctx.step("fix", "Mon script avait une erreur, je ne l'ajoute pas")
             else:
                 n = script.count("\n") + 1
-                await ctx.step("fix", f"J'ajoute seulement le <script> (lignes {it.line} à {it.line + n - 1}), sans réécrire la page")
+                what = "J'ajoute seulement le <script>" if it.insert else f"Je remplace seulement la ligne {it.line} par le <script>"
+                await ctx.step("fix", f"{what} (lignes {it.line} à {it.line + n - 1}), sans réécrire la page")
             fixes += 1
             continue
         if it.fix_line and it.insert:

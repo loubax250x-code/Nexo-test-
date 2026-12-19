@@ -155,10 +155,21 @@ async def test_page_web_bouton_sans_script():
     errs = errors_only(await check(page, "html"))
     assert len(errs) == 1 and errs[0].kind == "no_script" and errs[0].line == 6 and errs[0].insert
     inerte = page.replace("</body>", "<script>// ici le code de l'IA</script>\n</body>")
-    assert [e.kind for e in errors_only(await check(inerte, "html"))] == ["no_script"]   # un commentaire ne fait rien
+    assert "no_script" in [e.kind for e in errors_only(await check(inerte, "html"))]   # un commentaire ne fait rien
     ok = page.replace("</body>", "<script>document.querySelector('form').addEventListener('submit', e => "
                                  "{ e.preventDefault(); });</script>\n</body>")
     assert errors_only(await check(ok, "html")) == []
+
+
+@pytest.mark.skipif(shutil.which("node") is None, reason="node absent")
+async def test_commentaire_inacheve_en_fin_de_bloc():
+    code = ("function envoyer(m) {\n  if (m) {\n    console.log(m);\n"
+            "    // Vous pouvez ici ajouter une fonctionnalité pour afficher les messages\n  }\n}\n")
+    errs = errors_only(await check(code, "javascript"))
+    assert len(errs) == 1 and errs[0].kind == "todo" and errs[0].line == 4
+    # un commentaire qui décrit la ligne suivante n'est pas « inachevé »
+    ok = "function f(m) {\n  // Ajoutez le message à la liste\n  liste.push(m);\n}\n"
+    assert errors_only(await check(ok, "javascript")) == []
 
 
 async def test_page_web_formulaire_qui_recharge_la_page():

@@ -19,6 +19,7 @@ import re
 import shutil
 import sys
 import tempfile
+import unicodedata
 from dataclasses import dataclass
 from html.parser import HTMLParser
 from pathlib import Path
@@ -374,6 +375,30 @@ def _js_decls(bare: str, br: Optional[_Brackets] = None) -> list:
     return out
 
 
+_TODO = re.compile(r"^\s*//\s*(.*\b(?:a completer|vous pouvez|ajoutez|ajouter|ajoute ici|implementez|implementer|"
+                   r"fonctionnalite|ici le code|votre code|mettre ici|placez)\b.*)$", re.I)
+
+
+def _plain_fr(text: str) -> str:
+    t = unicodedata.normalize("NFD", text.lower())
+    return "".join(ch for ch in t if unicodedata.category(ch) != "Mn")
+
+
+def _js_todos(lines: List[str], off: int) -> List[Issue]:
+    """Commentaire « ajoute ici... » qui termine un bloc : le code promis n'a jamais été écrit."""
+    out = []
+    for i, ln in enumerate(lines):
+        m = _TODO.match(_plain_fr(ln))
+        if not m:
+            continue
+        nxt = next((x.strip() for x in lines[i + 1:] if x.strip()), "}")
+        if nxt.startswith("}"):
+            out.append(Issue(i + 1, f"code inachevé : la ligne n'est qu'un commentaire « {ln.strip()[2:].strip()[:80]} », "
+                                    "le code qu'il annonce n'a jamais été écrit", "Remplace ce commentaire par le vrai code.",
+                             kind="todo"))
+    return out[:3]
+
+
 def _js_lint(code: str, off: int = 0) -> List[Issue]:
     """Erreurs que « node --check » ne voit pas mais qui font planter le code dès qu'il tourne."""
     bare = _js_blank(code)
@@ -413,7 +438,7 @@ def _js_lint(code: str, off: int = 0) -> List[Issue]:
                                        "(ça plante à l'exécution)", "Remplace const par let sur cette ligne.",
                                 kind="runtime", fix_line=fixed if fixed != src else None))
             break
-    return issues
+    return issues + _js_todos(lines, off)
 
 
 # ------------------------------------------------------------------ autres langages
