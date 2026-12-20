@@ -161,11 +161,16 @@ html[data-anim="none"] *, html[data-anim="none"] *::before, html[data-anim="none
 .msg-like-btn.liked svg{ fill:currentColor; }
 .ia-time{ font-size:12px; color:var(--muted); margin-left:6px; }
 
-/* Avatar de l'IA (logo pixel) */
+/* Avatar de l'IA (logo NEXO) */
 .ai-av{ width:30px; height:30px; flex:none; border-radius:50%; display:grid; place-items:center; background:var(--bg-2); color:var(--ink); margin-top:1px; }
-.ai-av svg{ width:18px; height:18px; }
-.ai-av.spin svg{ animation:nx-spin 1.6s linear infinite; }
-@keyframes nx-spin{ to{ transform:rotate(360deg); } }
+.ai-av svg{ width:20px; height:20px; overflow:visible; }
+/* Réflexion : le logo s'estompe et un trait fait le tour de son contour (comme l'intro) */
+.ai-av .nx-fl{ transition:opacity .45s ease; }
+.ai-av .nx-tr{ fill:none; stroke:currentColor; stroke-width:5; stroke-linejoin:round; stroke-linecap:round; stroke-dasharray:.3 .7; opacity:0; transition:opacity .35s ease; }
+.ai-av.spin .nx-fl{ animation:nx-think 1.8s ease-in-out infinite; }
+.ai-av.spin .nx-tr{ opacity:1; animation:nx-trace 1.4s linear infinite; }
+@keyframes nx-trace{ to{ stroke-dashoffset:-1; } }
+@keyframes nx-think{ 0%,100%{ opacity:.22; } 50%{ opacity:.5; } }
 @keyframes nx-hop{ 0%,100%{ transform:translateY(0) scale(1,1); } 30%{ transform:translateY(-3px) scale(.95,1.05); } 60%{ transform:translateY(0) scale(1.06,.94); } }
 .ai-av.ghost{ visibility:hidden; }
 
@@ -780,6 +785,64 @@ html.no-account #auth{ display:flex; }
 </style>
 </head>
 <body>
+<!-- =====================================================================
+     INTRO : le logo NEXO se dessine, se remplit, brille puis s'efface (3 s).
+     Elle attend que la page soit entièrement chargée avant de se lancer :
+     tant que le site charge, l'écran reste sombre et rien n'est joué.
+     ===================================================================== -->
+<div id="intro" aria-hidden="true">
+<style>
+#intro{ position:fixed; inset:0; z-index:2147483000; display:grid; place-items:center; background:#1d1a16; transition:opacity .5s cubic-bezier(.7,0,.3,1), visibility .5s; }
+#intro.fade-out{ opacity:0; visibility:hidden; pointer-events:none; }
+#intro svg{ width:min(42vw,240px); height:auto; overflow:visible; opacity:0; }
+#intro .ni-fill{ fill:#f6f0e4; opacity:0; }
+#intro .ni-line{ fill:none; stroke:#f6f0e4; stroke-width:.9; stroke-dasharray:1; stroke-dashoffset:1; }
+#intro .ni-shine{ transform:translateX(-60px); }
+#intro.play svg{ opacity:1; animation:ni-zoom 2.5s cubic-bezier(.2,.8,.2,1) both; }
+#intro.play .ni-line{ animation:ni-draw 1.1s cubic-bezier(.65,0,.35,1) .1s forwards, ni-hide .3s ease 1.35s forwards; }
+#intro.play .ni-fill{ animation:ni-show .4s ease-out 1.1s forwards; }
+#intro.play .ni-shine{ animation:ni-shine .6s cubic-bezier(.4,0,.2,1) 1.6s forwards; }
+@keyframes ni-draw{ to{ stroke-dashoffset:0; } }
+@keyframes ni-hide{ to{ opacity:0; } }
+@keyframes ni-show{ to{ opacity:1; } }
+@keyframes ni-shine{ to{ transform:translateX(170px); } }
+@keyframes ni-zoom{ from{ transform:scale(.92); } to{ transform:scale(1); } }
+@media (prefers-reduced-motion:reduce){
+  #intro.play svg, #intro.play .ni-line, #intro.play .ni-shine{ animation:none; }
+  #intro.play .ni-line{ opacity:0; }
+  #intro.play .ni-fill{ animation:ni-show .3s ease forwards; }
+}
+</style>
+<svg viewBox="0 18 100 64" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <clipPath id="ni-clip"><path d="M2 79.9 35.6 20.1 91.7 20.1 98 30.2 70.7 79.9 30.7 79.9 42.6 59.6 48.2 70.1 63.7 70.1 86.1 30.2 57.4 30.2 63.4 40 57.4 51.2 45.4 30.2 42.4 30.2 14.6 79.9Z"/></clipPath>
+    <linearGradient id="ni-grad" x1="0" x2="1">
+      <stop offset="0" stop-color="#fff" stop-opacity="0"/>
+      <stop offset=".5" stop-color="#fff" stop-opacity=".95"/>
+      <stop offset="1" stop-color="#fff" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <path class="ni-fill" d="M2 79.9 35.6 20.1 91.7 20.1 98 30.2 70.7 79.9 30.7 79.9 42.6 59.6 48.2 70.1 63.7 70.1 86.1 30.2 57.4 30.2 63.4 40 57.4 51.2 45.4 30.2 42.4 30.2 14.6 79.9Z"/>
+  <path class="ni-line" pathLength="1" d="M2 79.9 35.6 20.1 91.7 20.1 98 30.2 70.7 79.9 30.7 79.9 42.6 59.6 48.2 70.1 63.7 70.1 86.1 30.2 57.4 30.2 63.4 40 57.4 51.2 45.4 30.2 42.4 30.2 14.6 79.9Z"/>
+  <g clip-path="url(#ni-clip)"><g transform="skewX(-30)"><rect class="ni-shine" x="0" y="0" width="24" height="110" fill="url(#ni-grad)"/></g></g>
+</svg>
+</div>
+<script>
+(function(){
+  var el = document.getElementById('intro'), started = false;
+  function go(){
+    if (started) return; started = true;
+    requestAnimationFrame(function(){
+      el.classList.add('play');
+      setTimeout(function(){ el.classList.add('fade-out'); }, 2500);
+      setTimeout(function(){ el.style.display = 'none'; }, 3050);
+    });
+  }
+  // on ne lance l'animation qu'une fois tout le site chargé (12 s max, au cas où une ressource bloque)
+  if (document.readyState === 'complete') go(); else window.addEventListener('load', go);
+  setTimeout(go, 12000);
+})();
+</script>
 <div id="app">
   <div id="top-notice" role="status" aria-live="polite"><span class="tn-ic" data-logo></span><span class="tn-tx"><span class="tn-top"><span class="tn-title" id="top-notice-title">NEXO</span></span><span id="top-notice-text"></span></span></div>
 
@@ -1497,15 +1560,17 @@ window.NX_PIXEL = (function(){
   return { grid: G, W: W, H: H, svg: SVG, fill: fill };
 })();
 /* =====================================================================
-   LOGO NEXO (6 « N » en étoile) — dessiné en code, aucune image
+   LOGO NEXO (le « N » dans son parallélogramme) — dessiné en code, aucune image
    Sert au menu, aux paramètres, aux notifications, à l'onglet du navigateur
    et à l'avatar des réponses. La mascotte pixel reste dans l'interface principale.
    ===================================================================== */
 window.NX_LOGO = (function(){
-  var D = "M38.2 63.6 37.9 97.1 43.3 97.1 44.2 79.2 58.3 97.3 64.3 97.4 64.5 80.1 60.7 76.5 59.4 76.8 58.5 87.7 40.0 64.5ZM82.3 51.5 77.8 53.8 77.4 55.0 87.9 63.8 56.6 65.7 54.8 66.6 79.3 89.4 83.3 86.0 83.3 84.9 68.7 71.2 94.1 69.4 96.9 63.4ZM35.0 46.5 3.2 61.8 5.0 66.1 6.4 66.8 24.4 57.8 14.2 83.2 19.0 89.0 35.3 78.4 35.4 73.3 34.2 72.6 22.2 79.6 35.5 47.7ZM19.4 13.0 15.2 16.5 15.2 17.6 30.4 31.8 4.6 33.7 2.0 39.1 16.3 51.3 20.7 49.1 21.4 47.9 11.7 39.1 43.7 37.3 44.7 36.5ZM80.7 12.3 67.0 24.0 66.9 29.3 68.0 30.0 76.7 23.3 63.2 56.9 63.6 58.0 97.9 38.5 96.3 34.0 95.1 33.5 75.5 44.7 85.5 17.4ZM35.5 2.5 35.3 22.9 39.8 27.2 41.1 26.9 41.9 11.6 63.3 38.0 64.5 38.3 64.9 2.9 59.0 2.9 58.4 21.2 42.8 2.6Z";
+  var D = "M2 79.9 35.6 20.1 91.7 20.1 98 30.2 70.7 79.9 30.7 79.9 42.6 59.6 48.2 70.1 63.7 70.1 86.1 30.2 57.4 30.2 63.4 40 57.4 51.2 45.4 30.2 42.4 30.2 14.6 79.9Z";
   var SVG = '<svg class="nx-n" viewBox="0 0 100 100" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="' + D + '"/></svg>';
   function fill(root){ (root || document).querySelectorAll('[data-logo]').forEach(function(el){ if (!el.firstChild) el.innerHTML = SVG; }); }
-  return { d: D, svg: SVG, fill: fill, favicon: 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><path fill="#1d1a16" fill-rule="evenodd" d="' + D + '"/></svg>') };
+  // version animée (avatar des réponses) : remplissage + contour qui fait le tour pendant la réflexion
+  var SVG_ANIM = '<svg class="nx-n nx-anim" viewBox="0 0 100 100" aria-hidden="true"><path class="nx-fl" fill="currentColor" d="' + D + '"/><path class="nx-tr" pathLength="1" d="' + D + '"/></svg>';
+  return { d: D, svg: SVG, svgAnim: SVG_ANIM, fill: fill, favicon: 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><path fill="#1d1a16" fill-rule="evenodd" d="' + D + '"/></svg>') };
 })();
 document.getElementById('nx-favicon').href = NX_LOGO.favicon;
 NX_LOGO.fill();
@@ -1847,7 +1912,7 @@ window.NXMascot = (function(){
         if (outward) { ctx.fillStyle = '#d9a05b'; rect(hx, hy - 1, bl, 2); ctx.fillStyle = '#b07a3c'; for (var z = 2; z < bl; z += 3) px(hx + z, hy - 1); }
         else { ctx.fillStyle = '#d9a05b'; rect(hx - 1, hy - bl, 2, bl); ctx.fillStyle = '#b07a3c'; for (var z2 = 2; z2 < bl; z2 += 3) px(hx - 1, hy - z2); }
       } else if (t === 'miniN') {
-        ctx.fillStyle = C.ink; rect(hx - 1, hy - 4, 1, 4); rect(hx + 2, hy - 4, 1, 4); px(hx, hy - 3); px(hx + 1, hy - 2);
+        ctx.fillStyle = C.ink; rect(hx, hy - 4, 4, 1); px(hx, hy - 3); px(hx + 3, hy - 3); px(hx - 1, hy - 2); px(hx + 2, hy - 2); rect(hx - 1, hy - 1, 4, 1);
       }
     }
     if (M.toolL === 'duck') {
@@ -1988,7 +2053,7 @@ window.NXMascot = (function(){
     ctx.fillStyle = C.canvasW; ctx.fillRect(ox, oy, cw * k, ch * k);
     if (e.custom) {
       if (e.custom === 'scribble') e.blobs.forEach(function(b, i){ if (i < e.blobs.length * e.progress) drawBlob(ox + b.x * k, oy + b.y * k, b.r * k, b.col); });
-      else if (e.custom === 'logo') { ctx.save(); ctx.beginPath(); ctx.rect(ox * Q, oy * Q, cw * k * e.progress * Q, ch * k * Q); ctx.clip(); drawN(ox + 7 * k, oy + 5 * k, 4.6 * k, 0, 1); ctx.restore(); }
+      else if (e.custom === 'logo') { ctx.save(); ctx.beginPath(); ctx.rect(ox * Q, oy * Q, cw * k * e.progress * Q, ch * k * Q); ctx.clip(); drawN(ox + 7 * k, oy + 5 * k, 6 * k, 0, 1); ctx.restore(); }
       if (e.wipe > 0) { ctx.globalAlpha = Math.min(1, e.wipe) * e.alpha; ctx.fillStyle = C.canvasW; ctx.fillRect(ox, oy, cw * k, ch * k); ctx.globalAlpha = e.alpha; }
       ctx.globalAlpha = 1; return;
     }
@@ -2760,14 +2825,14 @@ window.NXMascot = (function(){
   }
 
   // =====================================================================
-  // ANIMATIONS DRÔLES AVEC LE LOGO N (tous les modèles)
+  // ANIMATIONS DRÔLES AVEC LE LOGO NEXO (tous les modèles)
   // =====================================================================
   function dazed(sec){ var t0 = 0; return wait(sec, function(k, t, dt){ t0 -= dt; if (t0 <= 0) { t0 = .2; var o = mpos(13.5, -2), a = T * 6; spawn({ t:'g', g:'star', x:o.x + Math.cos(a) * 12, y:o.y + Math.sin(a) * 3, vx:0, vy:0, life:.35, age:0, col:C.star, k:1 }); } }); }
-  // 1) Une roue N géante le poursuit : il s'enfuit et saute par-dessus au dernier moment
+  // 1) Un logo NEXO géant fonce sur lui en glissant et en rebondissant : il s'enfuit et saute par-dessus au dernier moment
   function* wheelChase(){
     if (!stillHome() || W < 150) return;
-    var home = homeSpot(), dir = M.x < W / 2 ? 1 : -1, r = 17;
-    var w = { x:dir > 0 ? -r - 8 : W + r + 8, y:home.y - r, r:r, rot:0, vx:dir * 35, vy:0, roll:true, alpha:1 };
+    var home = homeSpot(), dir = M.x < W / 2 ? 1 : -1, r = 17, gy = home.y - r * .62;
+    var w = { x:dir > 0 ? -r * 2 - 8 : W + r * 2 + 8, y:gy, r:r, rot:0, vx:dir * 35, vy:0, alpha:1 };
     bigNs.push(w);
     M.prop = null; pose.sit = false; M.anchored = false;
     yield* face('open', null, .7, function(){ pose.lookX = -dir; });
@@ -2776,11 +2841,13 @@ window.NXMascot = (function(){
     var step = 0, guard = 0;
     while (guard++ < 900) {
       var dt = yield, edge = dir > 0 ? W - 16 : 16;
+      w.y = gy - Math.abs(Math.sin(T * 9)) * 5; w.rot = dir * .06 * Math.sin(T * 18);   // il rebondit et tremble à toute vitesse
+      if (Math.random() < .25) puff(w.x - dir * r, gy + r * .6, 1, C.dust, 10, 4);
       if (Math.abs(M.x - edge) > 1) M.x += dir * Math.min(58 * dt, Math.abs(edge - M.x));
       step += dt * 11; var ph = Math.floor(step) % 2;
       pose.liftL = ph ? 2 : 0; pose.liftR = ph ? 0 : 2; pose.armL = ph ? 'up' : 'wide'; pose.armR = ph ? 'wide' : 'up'; pose.eyes = 'squint';
       if (Math.random() < .04) sweat();
-      if (Math.abs(w.x - M.x) < r + 14 * M.s) break;
+      if (Math.abs(w.x - M.x) < r * 2 + 14 * M.s) break;
     }
     pose.liftL = pose.liftR = 0; pose.eyes = 'wide'; pose.armL = pose.armR = 'up';
     var base = M.y;
@@ -2797,21 +2864,21 @@ window.NXMascot = (function(){
   function* logoDrop(){
     M.prop = null; pose.sit = false; M.anchored = false;
     var r = 12, headY = function(){ return M.y - 25 * M.s * M.sy; };
-    var n = { x:M.x + 2, y:-r - 10, r:r, rot:.4, vx:0, vy:0, alpha:1 };
+    var n = { x:M.x + 2, y:-r - 10, r:r, rot:0, vx:0, vy:0, alpha:1 };
     bigNs.push(n);
     yield* face('open', null, .5, function(){ pose.lookX = 1; });
     pose.lookX = 0;
     var vy = 0, guard = 0;
     while (guard++ < 400) {
-      var dt = yield; vy += 650 * dt; n.y += vy * dt; n.rot += 3 * dt;
+      var dt = yield; vy += 650 * dt; n.y += vy * dt; n.rot = .05 * Math.sin(n.y * .08);   // il tombe à plat en se balançant un peu
       if (n.y > headY() - 60) { pose.eyes = 'wide'; pose.lookY = -1; pose.armL = pose.armR = 'wide'; }
-      if (n.y + r * .75 >= headY()) break;
+      if (n.y + r * .62 >= headY()) break;
     }
     puff(M.x, M.y - 2, 14, C.dust, 44, 4);
     if (navigator.vibrate) try { navigator.vibrate(20); } catch(_){}
     pose.eyes = 'x'; pose.lookY = 0; pose.armL = pose.armR = 'out';
-    yield* wait(.1, function(k){ M.sy = 1 - .7 * k; M.sx = 1 + .55 * k; n.y = headY() - r * .75; });
-    yield* wait(.9, function(k){ n.y = headY() - r * .75; n.rot = .4 + Math.sin(k * 25) * .04; });
+    yield* wait(.1, function(k){ M.sy = 1 - .7 * k; M.sx = 1 + .55 * k; n.y = headY() - r * .62; n.rot = 0; });
+    yield* wait(.9, function(k){ n.y = headY() - r * .62; n.rot = Math.sin(k * 25) * .05 * (1 - k); });
     n.vx = (Math.random() < .5 ? -1 : 1) * 70; n.vy = -180; n.g = 600; n.vr = 7; n.fade = 1.6;
     yield* wait(.35, function(k){ var e = outBack(k); M.sy = .3 + .7 * e; M.sx = 1.55 - .55 * e; });
     M.sx = M.sy = 1; pose.armL = pose.armR = 'down';
@@ -2820,36 +2887,47 @@ window.NXMascot = (function(){
     yield* wait(.7);
     pose.eyes = 'open';
   }
-  // 3) Il lance le logo comme un boomerang… qui revient lui taper sur la tête
-  function* boomerang(){
+  // 3) Le logo devient une planche : il saute dessus, surfe un aller-retour dans les airs…
+  //    puis la planche freine d'un coup et il est éjecté (salto raté, il atterrit sonné)
+  function* logoSurf(){
     if (!stillHome()) return;
     M.prop = null; pose.sit = false; M.anchored = false;
-    M.tool = 'miniN'; pose.armR = 'hold';
-    yield* face('wink', null, .6);
-    pose.armR = 'up'; pose.eyes = 'squint'; yield* wait(.3);
-    pose.armR = 'out'; M.tool = null; pose.eyes = 'joy';
-    var hand = mpos(31, 11), dir = M.x < W / 2 ? 1 : -1, A = Math.min(W * .4, 120), B = 46;
-    var n = { x:hand.x, y:hand.y, r:5, rot:0, vx:0, vy:0, alpha:1 };
+    var home = homeSpot(), dir = M.x < W / 2 ? 1 : -1, r = 16, top = r * .62;
+    var n = { x:M.x + dir * (r + 14), y:home.y - top, r:r, rot:0, vx:0, vy:0, alpha:.02 };   // > 0 : sinon il serait retiré tout de suite
     bigNs.push(n);
-    yield* wait(2.3, function(k){
+    puff(n.x, home.y - 2, 10, C.dust, 30, 8);
+    yield* wait(.25, function(k){ n.alpha = Math.max(.02, k); });
+    n.alpha = 1;
+    yield* face('wide', null, .4, function(){ pose.lookX = dir; });
+    yield* face('wink', null, .4);
+    M.flip = dir < 0;
+    yield* jumpTo(function(){ return { x:n.x, y:n.y - top }; }, .45, 22, { eyes:'joy', mouth:'open', noLand:true });
+    pose.armL = pose.armR = 'wide'; pose.eyes = 'joy';
+    var x0 = n.x, y0 = n.y, A = Math.max(40, Math.min(W * .38, 120)), B = 50;
+    yield* wait(2.4, function(k){
       var a = k * Math.PI * 2;
-      n.x = hand.x + dir * A * Math.sin(a); n.y = hand.y - B * (1 - Math.cos(a)) / 2;
-      n.rot += .45; n.r = 5 + 5 * Math.sin(Math.PI * k);
-      pose.lookX = n.x > M.x + 4 ? 1 : (n.x < M.x - 4 ? -1 : 0); pose.lookY = n.y < M.y - 45 ? -1 : 0;
-      pose.armR = k < .2 ? 'out' : 'down';
-      pose.eyes = k > .8 ? 'wide' : 'joy';
+      n.x = x0 + dir * A * Math.sin(a); n.y = y0 - B * (1 - Math.cos(a)) / 2;
+      n.rot = dir * .22 * Math.cos(a);                       // la planche penche dans les virages
+      M.x = n.x; M.y = n.y - top; M.rot = n.rot * .6;
+      M.flip = Math.cos(a) * dir < 0;
+      pose.armL = k % .25 < .125 ? 'wide' : 'up'; pose.armR = pose.armL === 'wide' ? 'up' : 'wide';
+      pose.eyes = k > .85 ? 'wide' : 'joy';
+      if (Math.random() < .35) puff(n.x - Math.sign(Math.cos(a)) * dir * r, n.y + top * .6, 1, C.dust, 8, 2);
     });
-    var head = mpos(13.5, 0), sx0 = n.x, sy0 = n.y;
-    yield* wait(.12, function(k){ n.x = lerp(sx0, head.x, k); n.y = lerp(sy0, head.y, k); });
-    puff(head.x, head.y, 8, C.dust, 30, 6);
-    n.vx = -dir * 50; n.vy = -120; n.g = 500; n.vr = 9; n.fade = 1.3;
-    pose.eyes = 'x'; pose.lookX = pose.lookY = 0;
-    yield* wait(.2, function(k){ M.sy = 1 - .25 * Math.sin(k * Math.PI); });
-    M.sy = 1; pose.sit = true;
+    // la planche s'arrête net : éjecté !
+    if (navigator.vibrate) try { navigator.vibrate(15); } catch(_){}
+    puff(n.x, n.y, 8, C.dust, 26, 4);
+    n.vx = dir * 40; n.vy = -60; n.g = 500; n.vr = dir * 6; n.fade = 1.2;
+    var sx = M.x, sy = M.y, tx = clamp(homeSpot().x - dir * 10, 20, W - 20), gy = homeSpot().y;
+    pose.eyes = 'x'; pose.armL = pose.armR = 'up';
+    yield* wait(.75, function(k){ M.x = lerp(sx, tx, k); M.y = lerp(sy, gy, k) - 38 * Math.sin(k * Math.PI); M.rot = -dir * Math.PI * 2 * ease(k); });
+    M.x = tx; M.y = gy; M.rot = 0; M.flip = false;
+    yield* land(1.2);
+    pose.sit = true;
     yield* dazed(1.1);
     pose.sit = false;
     yield* face('happy', null, .3); sweat();
-    yield* wait(.6);
+    yield* face('laugh', null, .6);
     pose.eyes = 'open';
   }
 
@@ -3630,15 +3708,15 @@ window.NXMascot = (function(){
   // VIE DE TOUS LES JOURS
   // =====================================================================
   var POOLS = {
-    zephyr:  { home:[talk, wave, hops, dance, expressions, walkPhrase, barTrip, cigarShort, gust, soapBubbles, yoyoPlay, wheelChase, logoDrop, boomerang, swordFight],
+    zephyr:  { home:[talk, wave, hops, dance, expressions, walkPhrase, barTrip, cigarShort, gust, soapBubbles, yoyoPlay, wheelChase, logoDrop, logoSurf, swordFight],
                perch:[talk, wave, expressions, soapBubbles, yoyoPlay, cigarShort] },
-    oxygene: { home:[coffee, cigarShort, stunt, hammerHole, bugSquash, expressions, walkPhrase, barTrip, hops, laptopBoom, duckDebug, hotKeys, wheelChase, logoDrop, boomerang, swordFight],
+    oxygene: { home:[coffee, cigarShort, stunt, hammerHole, bugSquash, expressions, walkPhrase, barTrip, hops, laptopBoom, duckDebug, hotKeys, wheelChase, logoDrop, logoSurf, swordFight],
                perch:[coffee, expressions, duckDebug, hotKeys] },
-    elisa:   { home:[paintWall, tagWall, oops, expressions, walkPhrase, barTrip, wave, hops, paintLogo, baguetteDuel, photoShot, wheelChase, logoDrop, boomerang, swordFight],
+    elisa:   { home:[paintWall, tagWall, oops, expressions, walkPhrase, barTrip, wave, hops, paintLogo, baguetteDuel, photoShot, wheelChase, logoDrop, logoSurf, swordFight],
                perch:[expressions, wave, photoShot] }
   };
-  var BIG = [swordFight, stunt, hammerHole, barTrip, tagWall, paintWall, bugSquash, gust, wheelChase, laptopBoom, paintLogo, boomerang, logoDrop];
-  var MOVING = [swordFight, stunt, hammerHole, barTrip, tagWall, paintWall, bugSquash, walkPhrase, oops, gust, wheelChase, paintLogo, baguetteDuel, boomerang, logoDrop];
+  var BIG = [swordFight, stunt, hammerHole, barTrip, tagWall, paintWall, bugSquash, gust, wheelChase, laptopBoom, paintLogo, logoSurf, logoDrop];
+  var MOVING = [swordFight, stunt, hammerHole, barTrip, tagWall, paintWall, bugSquash, walkPhrase, oops, gust, wheelChase, paintLogo, baguetteDuel, logoSurf, logoDrop];
   function* base(sec){
     if (cfg.model === 'oxygene') yield* codeFor(sec);
     else if (cfg.model === 'elisa') yield* paintEasel(sec);
@@ -3910,7 +3988,7 @@ window.NXMascot = (function(){
   }, { passive: true });
 
   var PLAY = { talk:talk, wave:wave, hops:hops, dance:dance, expressions:expressions, walkPhrase:walkPhrase, letterHop:letterHop, barTrip:barTrip,
-    wheelChase:wheelChase, logoDrop:logoDrop, boomerang:boomerang, gust:gust, soapBubbles:soapBubbles, yoyoPlay:yoyoPlay,
+    wheelChase:wheelChase, logoDrop:logoDrop, logoSurf:logoSurf, gust:gust, soapBubbles:soapBubbles, yoyoPlay:yoyoPlay,
     laptopBoom:laptopBoom, duckDebug:duckDebug, hotKeys:hotKeys, paintLogo:paintLogo, baguetteDuel:baguetteDuel, photoShot:photoShot,
     swordFight:swordFight, stunt:stunt, hammerHole:hammerHole, bugSquash:bugSquash, coffee:coffee, cigar:cigarShort, paintWall:paintWall, tagWall:tagWall, oops:oops };
   return { configure: configure, think: think, release: release, poke: poke, pause: pause, resume: resume, tap: tap,
@@ -5092,7 +5170,7 @@ window.NXAuthScene = (function(){
   const ELISA_LOADING_PHRASES = ["Je dessine", "Je pose les couleurs", "Je crée l'image"];
   function makeAiAvatar(spin){
     const av = document.createElement('div'); av.className = 'ai-av' + (spin ? ' spin' : '');
-    av.innerHTML = NX_LOGO.svg;
+    av.innerHTML = NX_LOGO.svgAnim;
     return av;
   }
   function stopAiAvatar(av){ if (av) av.classList.remove('spin'); }
