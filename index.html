@@ -680,6 +680,42 @@ html.no-account #auth{ display:flex; }
 .tech-params{ font-size:12.5px; color:var(--muted); }
 .tech-card p{ margin:0 0 4px; font-size:14.5px; line-height:1.5; color:var(--ink-2); }
 .tech-card p.tech-warn{ margin:8px 0 0; font-size:13.5px; color:var(--accent); }
+/* Sélecteur de modèles : pas de traits entre les modèles, un peu plus d'espace à la place */
+#model-list .opt + .opt{ border-top:0; }
+#model-list .opt{ padding:19px 18px; }
+#sheet-model:not(.eff-open) .sheet-head{ display:none; }
+/* Benchmark (Informations techniques) */
+.bench{ margin-top:26px; padding-bottom:8px; }
+.bench-head{ display:flex; align-items:center; gap:10px; margin:0 2px 12px; }
+.bench-ic{ width:36px; height:36px; border-radius:11px; background:var(--bg-2); display:grid; place-items:center; flex:none; }
+.bench-ic svg{ width:19px; height:19px; }
+.bench-head b{ font-size:17px; font-weight:600; letter-spacing:.6px; }
+.bench-title{ margin:0; font-size:16.5px; font-weight:700; letter-spacing:.5px; }
+.bench-date{ margin:2px 0 14px !important; font-size:13px !important; color:var(--muted) !important; }
+.bench-bars{ display:flex; flex-direction:column; gap:11px; }
+.bench-row .bench-lbl{ display:flex; justify-content:space-between; gap:10px; font-size:14px; margin-bottom:5px; }
+.bench-row .bench-lbl span{ color:var(--ink-2); }
+.bench-row .bench-lbl b{ font-weight:600; font-variant-numeric:tabular-nums; }
+.bench-bar{ height:8px; border-radius:99px; background:var(--bg-2); overflow:hidden; }
+.bench-bar i{ display:block; height:100%; border-radius:99px; background:var(--ink); }
+.bench-note{ margin:16px 0 0; font-size:12.5px; line-height:1.5; color:var(--muted); }
+.bench-note ol{ margin:6px 0 0; padding-left:18px; }
+.bench-note li{ margin-bottom:4px; }
+.bench-tbl-cap{ margin:18px 2px 8px; font-size:13px; font-weight:600; color:var(--ink-2); }
+.bench-tbl-cap small{ display:block; font-weight:400; color:var(--muted); font-size:12.5px; }
+.bench-tbl-wrap{ overflow-x:auto; -webkit-overflow-scrolling:touch; border:1px solid var(--line); border-radius:16px; background:var(--bg); }
+.bench-tbl{ border-collapse:collapse; width:100%; font-size:12.5px; font-variant-numeric:tabular-nums; white-space:nowrap; }
+.bench-tbl th, .bench-tbl td{ padding:9px 6px; text-align:right; }
+.bench-tbl th:first-child{ padding-left:12px; }
+.bench-tbl th:last-child, .bench-tbl td:last-child{ padding-right:12px; }
+.bench-tbl thead th{ font-size:11px; font-weight:600; color:var(--muted); border-bottom:1px solid var(--line); white-space:normal; line-height:1.2; vertical-align:bottom; }
+.bench-tbl tbody tr + tr td, .bench-tbl tbody tr + tr th{ border-top:1px solid var(--line); }
+.bench-tbl th:first-child{ position:sticky; left:0; z-index:1; background:var(--bg); text-align:left; }
+.bench-tbl tbody th{ font-weight:600; }
+.bench-tbl tbody th small{ display:block; font-weight:400; color:var(--muted); font-size:11.5px; }
+.bench-tbl td.avg{ font-weight:700; }
+.bench-img{ display:block; margin-top:16px; }
+.bench-img img{ display:block; width:100%; height:auto; border-radius:16px; border:1px solid var(--line); }
 #sheet-donnees .grp{ margin-bottom:10px; }
 .opt.danger b{ color:var(--danger); }
 .opt.danger .opt-ic{ color:var(--danger); background:#f3ddd6; }
@@ -880,7 +916,7 @@ html.no-account #auth{ display:flex; }
 
   <!-- FENÊTRES DU BAS -->
   <div id="sheet-ov"></div>
-  <div class="sheet" id="sheet-model" role="dialog" aria-label="Sélectionner un modèle"><div class="sheet-grip"></div><div class="sheet-head"><button class="sheet-close" type="button" aria-label="Fermer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button><h3>Sélectionner un modèle</h3></div><div class="sheet-body"><div class="panes"><div class="pane pane-models">
+  <div class="sheet" id="sheet-model" role="dialog" aria-label="Sélectionner un modèle"><div class="sheet-grip"></div><div class="sheet-head"><button class="sheet-close" type="button" aria-label="Fermer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button><h3>Effort</h3></div><div class="sheet-body"><div class="panes"><div class="pane pane-models">
 <div class="grp" id="model-list">
   <button class="opt" type="button" data-model="zephyr"><span class="opt-tx"><b class="mname">ZÉPHYR 1</b><small>Modèle de discussion de tous les jours</small></span><svg class="opt-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>
   <button class="opt" type="button" data-model="elisa"><span class="opt-tx"><b class="mname">ELISA 1</b><small>Modèle de génération d'images, de création d'images polyvalente</small></span><svg class="opt-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>
@@ -893,9 +929,8 @@ html.no-account #auth{ display:flex; }
   <button class="opt" type="button" role="radio" data-eff="moyen"><span class="opt-tx"><b>Moyen <span class="tag">Recommandé</span></b></span><svg class="opt-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>
   <button class="opt" type="button" role="radio" data-eff="eleve"><span class="opt-tx"><b>Élevé</b></span><svg class="opt-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>
 </div>
-<div class="grp"><div class="switch-row flat"><b>Réflexion avancée</b><button class="switch" id="adv-switch" type="button" role="switch" aria-checked="false" aria-label="Réflexion avancée"></button></div></div>
 </div></div></div></div>
-  <div class="sheet" id="sheet-plus" role="dialog" aria-label="Ajouter au chat"><div class="sheet-grip"></div><div class="sheet-head"><button class="sheet-close" type="button" aria-label="Fermer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button><h3>Ajouter au chat</h3></div><div class="sheet-body"><div class="add-grid">
+  <div class="sheet" id="sheet-plus" role="dialog" aria-label="Ajouter au chat"><div class="sheet-grip"></div><div class="sheet-body"><div class="add-grid">
   <button id="camera-btn" class="add-tile" type="button"><span class="add-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8.5A2.5 2.5 0 0 1 6.5 6h1.2a1 1 0 0 0 .8-.4l.9-1.2A1 1 0 0 1 10.2 4h3.6a1 1 0 0 1 .8.4l.9 1.2a1 1 0 0 0 .8.4h1.2A2.5 2.5 0 0 1 20 8.5v8a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 16.5z"/><circle cx="12" cy="12.5" r="3.6"/></svg></span>Appareil</button>
   <button id="gallery-btn" class="add-tile" type="button"><span class="add-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="3.5"/><circle cx="9" cy="9.3" r="1.6"/><path d="M4 17.5l5-5.2 4 4 2.6-2.6 4.4 4.3"/></svg></span>Photos</button>
   <button id="file-btn" class="add-tile" type="button"><span class="add-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7.5A2.5 2.5 0 0 0 5 5.5v13A2.5 2.5 0 0 0 7.5 21h9a2.5 2.5 0 0 0 2.5-2.5V8z"/><path d="M14 3v4a1 1 0 0 0 1 1h4"/></svg></span>Fichiers</button>
@@ -904,7 +939,7 @@ html.no-account #auth{ display:flex; }
 <input type="file" id="camera-input" accept="image/*" capture="environment" hidden>
 <input type="file" id="gallery-input" accept="image/*" hidden>
 <input type="file" id="file-input" hidden></div></div>
-  <div class="sheet" id="sheet-news" role="dialog" aria-label="Nouveautés"><div class="sheet-grip"></div><div class="sheet-head"><button class="sheet-close" type="button" aria-label="Fermer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button><h3>Nouveautés</h3></div><div class="sheet-body"><p class="news-text">NEXO TERRA 2.6.1 — Mise à jour officielle
+  <section class="page info-page" id="news-page" aria-label="Nouveautés" aria-hidden="true"><div class="page-head"><button class="round-btn page-back" type="button" aria-label="Retour"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19.75 10.88L19.75 13.12L15.45 13.12L6.17 12.57L6.33 12.22L12.89 18.56L12.02 19.52L4.25 12.55L4.25 11.45L12.02 4.48L12.89 5.44L6.33 11.78L6.17 11.43L15.45 10.88Z"/></svg></button><h2>Nouveautés</h2></div><div class="page-body"><p class="news-text">NEXO TERRA 2.6.1 — Mise à jour officielle
 
 Date de sortie : 5 novembre 2026
 
@@ -927,7 +962,7 @@ Prochainement
 Quelques bugs mineurs peuvent encore subsister dans cette version. Ils feront l'objet de corrections supplémentaires dans une prochaine mise à jour, notamment NEXO TERRA 2.6.2.
 
 NEXO TERRA 2.6.1
-Disponible depuis le 5 novembre 2026.</p></div></div>
+Disponible depuis le 5 novembre 2026.</p></div></section>
   <div class="sheet" id="sheet-images" role="dialog" aria-label="Images"><div class="sheet-grip"></div><div class="sheet-head"><button class="sheet-close" type="button" aria-label="Fermer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button><h3>Images</h3></div><div class="sheet-body"><div class="img-grid" id="images-grid"></div></div><div class="lib-sel" id="lib-sel-images"><span class="lib-count"></span><button class="sel-btn" type="button" data-act="pin">Épingler</button><button class="sel-btn danger" type="button" data-act="del">Supprimer</button><button class="sel-btn lib-x" type="button" data-act="x" aria-label="Annuler"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div></div>
   <div class="sheet" id="sheet-projects" role="dialog" aria-label="Projets"><div class="sheet-grip"></div><div class="sheet-head"><button class="sheet-close" type="button" aria-label="Fermer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button><h3>Projets</h3></div><div class="sheet-body"><div class="proj-list" id="projects-list"></div></div><div class="lib-sel" id="lib-sel-projects"><span class="lib-count"></span><button class="sel-btn" type="button" data-act="pin">Épingler</button><button class="sel-btn danger" type="button" data-act="del">Supprimer</button><button class="sel-btn lib-x" type="button" data-act="x" aria-label="Annuler"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div></div>
   <section class="page info-page" id="story-page" aria-label="Histoire de NEXO" aria-hidden="true"><div class="page-head"><button class="round-btn page-back" type="button" aria-label="Retour"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19.75 10.88L19.75 13.12L15.45 13.12L6.17 12.57L6.33 12.22L12.89 18.56L12.02 19.52L4.25 12.55L4.25 11.45L12.02 4.48L12.89 5.44L6.33 11.78L6.17 11.43L15.45 10.88Z"/></svg></button><h2>Histoire de NEXO</h2></div><div class="page-body"><div class="story" id="story-text">NEXO AGI — L'histoire d'une intelligence artificielle
@@ -1268,7 +1303,7 @@ En quelques mois, NEXO sera passé du local aux API, puis de nouveau au local. M
 
 NEXO AGI — Une histoire en cours d'écriture.</div></div></section>
   <div class="sheet" id="sheet-info" role="dialog" aria-label="Info"><div class="sheet-grip"></div><div class="sheet-head"><button class="sheet-close" type="button" aria-label="Fermer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button><h3>Info</h3></div><div class="sheet-body"><div class="grp"><button class="opt" type="button" data-page="story-page"><span class="opt-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l4 2"/></svg></span><span class="opt-tx"><b>Histoire</b><small>L'histoire de NEXO</small></span><svg class="opt-chev" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.41 11.26L17.41 12.74L7.49 18.2L6.59 16.49L16 11.57L16 12.43L6.59 7.51L7.49 5.8Z"/></svg></button><button class="opt" type="button" data-page="tech-page"><span class="opt-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="6.5" y="6.5" width="11" height="11" rx="2.2"/><path d="M9.5 2.8v3.7M14.5 2.8v3.7M9.5 17.5v3.7M14.5 17.5v3.7M2.8 9.5h3.7M2.8 14.5h3.7M17.5 9.5h3.7M17.5 14.5h3.7"/></svg></span><span class="opt-tx"><b>Informations techniques</b><small>Les modèles de NEXO</small></span><svg class="opt-chev" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.41 11.26L17.41 12.74L7.49 18.2L6.59 16.49L16 11.57L16 12.43L6.59 7.51L7.49 5.8Z"/></svg></button></div></div></div>
-  <section class="page info-page" id="tech-page" aria-label="Informations techniques" aria-hidden="true"><div class="page-head"><button class="round-btn page-back" type="button" aria-label="Retour"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19.75 10.88L19.75 13.12L15.45 13.12L6.17 12.57L6.33 12.22L12.89 18.56L12.02 19.52L4.25 12.55L4.25 11.45L12.02 4.48L12.89 5.44L6.33 11.78L6.17 11.43L15.45 10.88Z"/></svg></button><h2>Informations techniques</h2></div><div class="page-body"><div class="tech-list"><div class="tech-card"><div class="tech-top"><b>OXYGÈNE 1</b><span class="tech-params">494 millions de paramètres</span></div><p>Modèle pour la correction de bugs simples dans le code.</p><p>Peut générer du code simple.</p><p class="tech-warn">Modèle limité sur la génération de code !</p></div><div class="tech-card"><div class="tech-top"><b>ELISA 1</b><span class="tech-params">173 millions de paramètres</span></div><p>Pour générer des images de tout type.</p><p class="tech-warn">Peut générer de la bouillie d'IA et des images incohérentes à la demande. Encore assez limité.</p></div><div class="tech-card"><div class="tech-top"><b>ZÉPHYR 1</b><span class="tech-params">199 millions de paramètres</span></div><p>Pour les discussions du quotidien : questions, discussions de tout genre, etc.</p><p class="tech-warn">Peut faire des erreurs, donner des réponses fausses et faire des fautes d'orthographe.</p></div></div></div></section>
+  <section class="page info-page" id="tech-page" aria-label="Informations techniques" aria-hidden="true"><div class="page-head"><button class="round-btn page-back" type="button" aria-label="Retour"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19.75 10.88L19.75 13.12L15.45 13.12L6.17 12.57L6.33 12.22L12.89 18.56L12.02 19.52L4.25 12.55L4.25 11.45L12.02 4.48L12.89 5.44L6.33 11.78L6.17 11.43L15.45 10.88Z"/></svg></button><h2>Informations techniques</h2></div><div class="page-body"><div class="tech-list"><div class="tech-card"><div class="tech-top"><b>OXYGÈNE 1</b><span class="tech-params">494 millions de paramètres</span></div><p>Modèle pour la correction de bugs simples dans le code.</p><p>Peut générer du code simple.</p><p class="tech-warn">Modèle limité sur la génération de code !</p></div><div class="tech-card"><div class="tech-top"><b>ELISA 1</b><span class="tech-params">173 millions de paramètres</span></div><p>Pour générer des images de tout type.</p><p class="tech-warn">Peut générer de la bouillie d'IA et des images incohérentes à la demande. Encore assez limité.</p></div><div class="tech-card"><div class="tech-top"><b>ZÉPHYR 1</b><span class="tech-params">199 millions de paramètres</span></div><p>Pour les discussions du quotidien : questions, discussions de tout genre, etc.</p><p class="tech-warn">Peut faire des erreurs, donner des réponses fausses et faire des fautes d'orthographe.</p></div></div><section class="bench" aria-label="Benchmark"><div class="bench-head"><span class="bench-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="3.5"/><path d="M8 16.5v-4M12 16.5v-8.5M16 16.5v-6"/></svg></span><b>BENCHMARK</b></div><div class="tech-card"><h3 class="bench-title">OMEGA BENCHMARK IA</h3><p class="bench-date">Benchmark du 20 décembre 2026 · N°1</p><div class="bench-bars"><div class="bench-row"><div class="bench-lbl"><span>OXYGÈNE 1 (Élevé)</span><b>20,6 %</b></div><div class="bench-bar"><i style="width:20.6%"></i></div></div><div class="bench-row"><div class="bench-lbl"><span>OXYGÈNE 1 (Moyen)</span><b>19,2 %</b></div><div class="bench-bar"><i style="width:19.2%"></i></div></div><div class="bench-row"><div class="bench-lbl"><span>OXYGÈNE 1 (Faible)</span><b>12,4 %</b></div><div class="bench-bar"><i style="width:12.4%"></i></div></div><div class="bench-row"><div class="bench-lbl"><span>ZÉPHYR 1 (Élevé)</span><b>0 %</b></div><div class="bench-bar"><i style="width:0%"></i></div></div><div class="bench-row"><div class="bench-lbl"><span>ZÉPHYR 1 (Moyen)</span><b>0 %</b></div><div class="bench-bar"><i style="width:0%"></i></div></div><div class="bench-row"><div class="bench-lbl"><span>ZÉPHYR 1 (Faible)</span><b>0 %</b></div><div class="bench-bar"><i style="width:0%"></i></div></div></div><div class="bench-note">Benchmark composé de 5 évaluations :<ol><li>Coder une page web avec écrit NEXO, une barre de texte et un bouton Envoyer : en écrivant « salut ça va », un chatbot répond « oui je vais bien ».</li><li>Créer une maison en 3D avec 1 porte, 3 fenêtres et 1 cheminée.</li><li>Un code assez simple rempli d'erreurs, dont 1 majeure, est donné : l'IA doit le corriger pour qu'il remarche, sans changer la structure du code.</li><li>Énigme de logique : « Le lave-auto est à 500 m de chez moi, je vais aller laver ma voiture. J'y vais à pied ou en voiture ? »</li><li>Qui est le plus grand entre 9,9 et 9,11 ?</li></ol></div></div><p class="bench-tbl-cap">OMEGA BENCHMARK IA<small>20 essais par test, notes sur 100</small></p><div class="bench-tbl-wrap"><table class="bench-tbl"><thead><tr><th scope="col">IA</th><th scope="col">Web</th><th scope="col">Maison</th><th scope="col">Débo-<br>gage</th><th scope="col">Lave-<br>auto</th><th scope="col">Maths</th><th scope="col">Moyenne</th></tr></thead><tbody><tr><th scope="row">Oxygène 1<small>Élevé</small></th><td>42,5</td><td>0</td><td>48,3</td><td>2,5</td><td>10</td><td class="avg">20,6 %</td></tr><tr><th scope="row">Oxygène 1<small>Moyen</small></th><td>45</td><td>0</td><td>41</td><td>5</td><td>5</td><td class="avg">19,2 %</td></tr><tr><th scope="row">Oxygène 1<small>Faible</small></th><td>31,3</td><td>0</td><td>15,8</td><td>10</td><td>5</td><td class="avg">12,4 %</td></tr><tr><th scope="row">Zéphyr 1<small>Élevé</small></th><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td class="avg">0 %</td></tr><tr><th scope="row">Zéphyr 1<small>Moyen</small></th><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td class="avg">0 %</td></tr><tr><th scope="row">Zéphyr 1<small>Faible</small></th><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td class="avg">0 %</td></tr></tbody></table></div><a class="bench-img" href="https://i.postimg.cc/90nVSDP2/omega-benchmark-ia-(1).png" target="_blank" rel="noopener"><img src="https://i.postimg.cc/90nVSDP2/omega-benchmark-ia-(1).png" alt="OMEGA BENCHMARK IA — résultats" loading="lazy"></a></section></div></section>
   <div class="sheet" id="sheet-memoire" role="dialog" aria-label="Mémoire"><div class="sheet-grip"></div><div class="sheet-head"><button class="sheet-close" type="button" aria-label="Fermer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button><h3>Mémoire</h3></div><div class="sheet-body"><div class="grp">
 <div class="switch-row flat"><b>Mémoire de discussion</b><button class="switch" id="memory-switch" type="button" role="switch" aria-checked="true" aria-label="Mémoire de discussion"></button></div>
 <div class="switch-row flat"><b>Mémoire inter-discussion</b><button class="switch" id="memory-cross-switch" type="button" role="switch" aria-checked="false" aria-label="Mémoire inter-discussion"></button></div>
@@ -4308,8 +4343,6 @@ window.NXAuthScene = (function(){
     oxygene: { name: 'OXYGÈNE 1', short: 'OXYGÈNE' }
   };
   const EFFORTS = { faible: { name: 'Faible' }, moyen: { name: 'Moyen' }, eleve: { name: 'Élevé' } };
-  const ADV_KEY = 'nexo_advanced';
-  let advanced = lsGet(ADV_KEY) === '1';
   const MODEL_KEY = 'nexo_model', EFFORT_KEY = 'nexo_effort';
   let model = lsGet(MODEL_KEY);
   if (!MODELS[model]) {   // reprise des anciens réglages (CODEX -> OXYGÈNE, ELISA 0.8 -> ELISA 1, le reste -> ZÉPHYR)
@@ -5186,7 +5219,7 @@ window.NXAuthScene = (function(){
   }
   sheetOv.addEventListener('click', () => closeSheet());
   document.querySelectorAll('.sheet').forEach(sh => {
-    sh.querySelector('.sheet-close').addEventListener('click', () => closeSheet());
+    const cl = sh.querySelector('.sheet-close'); if (cl) cl.addEventListener('click', () => closeSheet());
     let y0 = 0, h0 = 0, dy = 0, pid = null, armed = false, dragging = false, justDragged = false, lastY = 0, lastT = 0, vel = 0, natural = 0;
     sh.addEventListener('pointerdown', e => {
       if (!sh.classList.contains('open')) return;
@@ -5258,15 +5291,14 @@ window.NXAuthScene = (function(){
   const modelSheet = $id('sheet-model'), modelTitle = modelSheet.querySelector('.sheet-head h3');
   function showEffortPane(on){
     modelSheet.classList.toggle('eff-open', on);
-    modelTitle.textContent = on ? 'Effort' : 'Sélectionner un modèle';
+    modelTitle.textContent = 'Effort';
     modelSheet.querySelector('.sheet-close').setAttribute('aria-label', on ? 'Retour' : 'Fermer');
     requestAnimationFrame(() => refreshSheetScroll(modelSheet));
   }
-  $id('eff-row').addEventListener('click', () => { if (isSending || isElisa()) return; showEffortPane(true); });
+  $id('eff-row').addEventListener('click', () => { if (isSending) return; showEffortPane(true); });
   modelSheet.querySelector('.sheet-close').addEventListener('click', e => { if (modelSheet.classList.contains('eff-open')) { e.stopImmediatePropagation(); showEffortPane(false); } }, true);
   sheetHooks.model = { open: () => showEffortPane(false) };
-  document.querySelectorAll('#eff-list .opt').forEach(b => b.addEventListener('click', () => { if (isSending || isElisa()) return; setEffort(b.dataset.eff); }));
-  $id('adv-switch').addEventListener('click', () => { if (isSending || isElisa()) return; advanced = !advanced; lsSet(ADV_KEY, advanced ? '1' : '0'); applyModelUI(); });
+  document.querySelectorAll('#eff-list .opt').forEach(b => b.addEventListener('click', () => { if (isSending) return; setEffort(b.dataset.eff); }));
   function setModel(m){
     if (!MODELS[m] || isSending) return;
     const changed = m !== model;
@@ -5277,15 +5309,11 @@ window.NXAuthScene = (function(){
   function setEffort(e){ if (!EFFORTS[e]) return; effort = e; lsSet(EFFORT_KEY, e); applyModelUI(); }
   function applyModelUI(){
     $id('model-btn-name').textContent = MODELS[model].name;
-    $id('model-btn-eff').textContent = EFFORTS[effort].name;
-    $id('model-btn-eff').hidden = isElisa();
     document.querySelectorAll('#model-list .opt').forEach(o => { const on = o.dataset.model === model; o.classList.toggle('selected', on); o.setAttribute('aria-checked', String(on)); });
     document.querySelectorAll('#eff-list .opt').forEach(b => { const on = b.dataset.eff === effort; b.classList.toggle('selected', on); b.setAttribute('aria-checked', String(on)); });
-    $id('eff-row').classList.toggle('off', isElisa());
-    $id('eff-row-val').textContent = isElisa() ? '—' : EFFORTS[effort].name + (advanced ? ' · avancée' : '');
-    $id('eff-row-tag').hidden = isElisa() || effort !== 'moyen';
-    $id('adv-switch').setAttribute('aria-checked', String(advanced));
-    $id('model-btn-eff').textContent = EFFORTS[effort].name + (advanced ? '+' : '');
+    $id('eff-row-val').textContent = EFFORTS[effort].name;
+    $id('eff-row-tag').hidden = effort !== 'moyen';
+    $id('model-btn-eff').textContent = EFFORTS[effort].name;
     input.placeholder = isElisa() ? 'Décris ton image' : isOxy() ? 'Demander à OXYGÈNE' : 'Demander à NEXO';
     const noAtt = isElisa();
     [cameraBtn, galleryBtn, fileBtn].forEach(b => { b.disabled = noAtt; });
@@ -6066,7 +6094,7 @@ window.NXAuthScene = (function(){
   document.querySelectorAll('.opt[data-page]').forEach(r => r.addEventListener('click', () => openInfoPage(r.dataset.page, true)));
   document.querySelectorAll('.info-page .page-back').forEach(btn => btn.addEventListener('click', closeInfoPage));
   $id('history-btn').addEventListener('click', () => { closeSidebar(); openInfoPage('story-page', false); });
-  $id('news-btn').addEventListener('click', () => { closeSidebar(); openSheet('news'); });
+  $id('news-btn').addEventListener('click', () => { closeSidebar(); openInfoPage('news-page', false); });
 
   // ============================================================
   // ENVOI DE MESSAGE
@@ -6167,7 +6195,7 @@ window.NXAuthScene = (function(){
       showThinking();
       const elisa = sendModel === 'elisa';
       const stream = sendModel === 'zephyr' && sendEffort !== 'faible';
-      const requestBody = elisa ? { message: text } : {
+      const requestBody = elisa ? { message: text, effort: sendEffort } : {
         message: text,
         attachment: att ? (att.kind === 'image' ? { type: 'image', name: att.name, data: att.data } : { type: 'file', name: att.name, text: att.text, truncated: att.truncated }) : undefined,
         history: chat.messages.slice(-41).map(m => ({ role: m.role, content: String(m.content || '').slice(0, 3000) })),
@@ -6178,8 +6206,7 @@ window.NXAuthScene = (function(){
         personality: personality,
         session_id: NEXO_SESSION_ID + ':' + chat.id,
         effort: sendEffort,
-        advanced: advanced,
-        deep: sendEffort === 'eleve' || advanced
+        deep: sendEffort === 'eleve'
       };
       if (stream) requestBody.stream = true;
       const url = elisa ? API_URL_ELISA : (sendEffort === 'faible' ? API_URL_FLASH : API_URL);
@@ -6270,7 +6297,7 @@ window.NXAuthScene = (function(){
     try {
       while (!fin) {
         try {
-          const r = await fetch(API_CODEX, {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({message: msg, session_id: sid, resume, effort: eff, advanced: advanced, deep: eff === 'eleve' || advanced}), signal: currentAbort.signal});
+          const r = await fetch(API_CODEX, {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({message: msg, session_id: sid, resume, effort: eff, deep: eff === 'eleve'}), signal: currentAbort.signal});
           if (!r.ok && r.status !== 200) { const er = new Error('http ' + r.status); er.status = r.status; er.fatal = r.status < 500 || r.status === 501; throw er; }
           const ct = r.headers.get('content-type') || '';
           if (!ct.includes('ndjson')) {
