@@ -5285,7 +5285,6 @@ window.NXAuthScene = (function(){
   document.querySelectorAll('#model-list .opt').forEach(o => o.addEventListener('click', () => {
     if (isSending) return;
     setModel(o.dataset.model);
-    setTimeout(() => { if (openSheetEl && openSheetEl.id === 'sheet-model') closeSheet(); }, 220);
   }));
   // Panneau « Effort » dans la même fenêtre (glisse vers la gauche, comme un sous-menu)
   const modelSheet = $id('sheet-model'), modelTitle = modelSheet.querySelector('.sheet-head h3');
