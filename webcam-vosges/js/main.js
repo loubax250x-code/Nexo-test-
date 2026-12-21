@@ -14,8 +14,13 @@ const $ = id => document.getElementById(id);
 // vitesses : 1 jour = 24 s (×1), 5 s (×2), 1 s (×4)  → heures de jeu par seconde réelle
 const SPEEDS = { 0: 0, 1: 1, 2: 24 / 5, 4: 24 };
 const q = new URLSearchParams(location.search);
-const QUAL = clamp(+(q.get('q') || 1), 0.4, 1);
-const GW = Math.round(1280 * QUAL / 2) * 2, GH = Math.round(720 * QUAL / 2) * 2;
+// définition interne : 1280×720 par défaut, 1600×900 quand l'image est affichée en grand
+let QUAL = 1, GW = 1280, GH = 720;
+function pickQuality() {
+  const px = ($('gl').clientWidth || 1280) * (window.devicePixelRatio || 1);
+  QUAL = q.get('q') ? clamp(+q.get('q'), 0.4, 1.5) : px > 1500 ? 1.25 : 1;
+  GW = Math.round(1280 * QUAL / 2) * 2; GH = Math.round(720 * QUAL / 2) * 2;
+}
 const TEST = q.has('test');
 
 const st = { speed: 1, real: 0, frame: 0, wet: 0, drift: [0, 0], flash: 0 };
@@ -40,6 +45,7 @@ function newWorld(ms, s) {
 async function boot(saved) {
   const bar = $('loadbar'), msg = $('loadmsg');
   try {
+    pickQuality();
     renderer = new Renderer($('gl'), GW, GH);
   } catch (e) {
     msg.textContent = 'Ce navigateur ne permet pas le rendu WebGL 2 nécessaire à la webcam : ' + e.message;
@@ -58,7 +64,7 @@ async function boot(saved) {
   if (saved && saved.speed !== undefined) setSpeed(saved.speed);
   // sapins proches
   for (let k = 0; k < 3; k++) { const f = makeFir(31 + k * 17, k); renderer.addSprite('fir' + k, f.color, f.snow); }
-  overlay = new Overlay($('ov'), renderer);
+  overlay = new Overlay($('ov'), renderer, Math.max(1, QUAL));
   traffic = new Traffic(renderer);
   hud = new HUD();
   bar.style.width = '100%';

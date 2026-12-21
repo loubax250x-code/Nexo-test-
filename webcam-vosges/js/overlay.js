@@ -78,8 +78,8 @@ function makeRailTex(r) {
 }
 
 export class Overlay {
-  constructor(canvas, renderer) {
-    this.c = canvas; canvas.width = W; canvas.height = H;
+  constructor(canvas, renderer, scale = 1) {
+    this.c = canvas; this.os = scale; canvas.width = Math.round(W * scale); canvas.height = Math.round(H * scale);
     this.g = canvas.getContext('2d');
     this.R = renderer;
     this.r = new RNG(4242);
@@ -300,6 +300,7 @@ export class Overlay {
   draw(world, L, st, traffic) {
     const g = this.g, r = this.r;
     if (!this.streetLights && this.R.depth) this._initLights();
+    g.setTransform(this.os, 0, 0, this.os, 0, 0);
     g.clearRect(0, 0, W, H);
     const Lr = this.lightRGB(L);
     const bright = clamp((Lr[0] + Lr[1] + Lr[2]) / 3, 0.02, 1.6);
