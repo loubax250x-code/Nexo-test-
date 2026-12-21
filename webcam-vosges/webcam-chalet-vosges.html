@@ -1135,7 +1135,9 @@ void main(){
       alb = mix(alb, alb*vec3(1.25, 1.1, 0.8), 0.5*vn(p.xz*0.05));
       if(mat == MFLOOR){ alb = mix(vec3(0.07, 0.06, 0.05), alb*0.6, 0.4); effD = depth*0.6*(0.6 + 0.8*nz); }
       float bumpT = (d1 - 0.5)*7.5;
-      snow = sst(1.5, 5., effD - bumpT + (vn(p.xz*1.7) - 0.5)*2.);
+      // les creux gardent plus de neige que les bosses… mais seulement s'il y a de la neige !
+      float dk = sst(0.2, 2.5, depth);
+      snow = sst(1.5, 5., effD - bumpT*dk + (vn(p.xz*1.7) - 0.5)*2.*dk)*dk;
       if(mat == MSHOULDER){ snow = max(snow, sst(1., 12., uRB.w)*0.95); alb = vec3(0.24, 0.23, 0.21); }
       if(t > 500.) snow = sst(1., 4.5, effD);
     } else if(mat == MFIR || mat == MBEECH){
