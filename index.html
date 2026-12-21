@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="theme-color" content="#f6f0e4">
 <title>NEXO IA</title>
 <link rel="icon" type="image/svg+xml" id="nx-favicon" href="data:,">
@@ -290,7 +291,7 @@ html[data-anim="none"] *, html[data-anim="none"] *::before, html[data-anim="none
 /* ---------- Fenêtres du bas (glissables) ---------- */
 #sheet-ov{ position:fixed; inset:0; z-index:60; background:rgba(40,30,18,.26); opacity:0; pointer-events:none; transition:opacity .3s; }
 #sheet-ov.open{ opacity:1; pointer-events:auto; }
-.sheet{ position:fixed; z-index:61; left:0; right:0; bottom:0; margin:0 auto; width:100%; max-width:560px; max-height:92dvh; display:flex; flex-direction:column;
+.sheet{ position:fixed; z-index:61; left:0; right:0; bottom:0; margin:0 auto; width:100%; max-width:560px; max-height:92vh; max-height:92dvh; display:flex; flex-direction:column;
   background:var(--card); border-radius:28px 28px 0 0; box-shadow:var(--shadow-lg); padding:0 0 calc(var(--safe-b) + 14px);
   transform:translateY(105%); visibility:hidden; transition:transform .42s var(--ease), height .35s var(--ease), visibility 0s .42s; touch-action:none; }
 .sheet.open{ transform:translateY(0); visibility:visible; transition:transform .42s var(--ease), height .35s var(--ease), visibility 0s; }
@@ -953,7 +954,7 @@ html.no-account #auth{ display:flex; }
       <p>Il appartient à chaque utilisateur de vérifier les informations obtenues auprès de sources fiables et adaptées avant toute utilisation.</p>
       <h3>6. Signalement des anomalies</h3>
       <p>Malgré les efforts de développement et de maintenance, certains dysfonctionnements ou bugs peuvent survenir lors de l'utilisation de NEXO.</p>
-      <p>Les utilisateurs sont invités à signaler les problèmes rencontrés à l'aide du bouton « Signaler un bug », accessible depuis les paramètres de l'application.</p>
+      <p>Les utilisateurs sont invités à signaler les problèmes rencontrés à l'aide du bouton « Signaler un problème », accessible depuis les paramètres de l'application.</p>
       <p>Ces signalements permettent d'identifier les anomalies et de contribuer à l'amélioration du service.</p>
       <h3>7. Développement et maintenance</h3>
       <p>NEXO est actuellement développé et maintenu par une équipe de deux personnes.</p>
@@ -1497,6 +1498,7 @@ try{localStorage.removeItem('nexo_anim');}catch(e){}
 (function(){
   try { var k = '__nexo_t'; localStorage.setItem(k, '1'); localStorage.removeItem(k); }
   catch (e) {
+    try { if (localStorage.length > 0) return; } catch (_) {}   // stockage seulement PLEIN (pas bloqué) : on garde le vrai, sinon compte et discussions semblent perdus
     var mem = {};
     var shim = {
       getItem: function(k){ return Object.prototype.hasOwnProperty.call(mem, k) ? mem[k] : null; },
@@ -1739,7 +1741,7 @@ window.NXMascot = (function(){
     return lines;
   }
   function userName(){ return cfg.user || ''; }
-  function withUser(t){ var n = userName(); return n ? t.replace(/\{user\}/g, n) : t.replace(/,?\s*\{user\}/g, '').replace(/^\s*,\s*/, ''); }
+  function withUser(t){ var n = userName(); return n ? t.replace(/\{user\}/g, function(){ return n; }) : t.replace(/,?\s*\{user\}/g, '').replace(/^\s*,\s*/, ''); }
 
   // ---------- Bulle de texte ----------
   var bubbleIn = null, typeTimer = 0;
@@ -4481,7 +4483,7 @@ window.NXAuthScene = (function(){
     if (nxGreetCache[key] === undefined) nxGreetCache[key] = Math.floor(Math.random() * list.length);
     const name = (lsGet('nexo_username') || '').trim();
     const t = list[nxGreetCache[key] % list.length];
-    const out = name ? t.replace(/\{user\}/g, '\u0001' + name + '\u0002') : t.replace(/,?\s*\{user\}/g, '');
+    const out = name ? t.replace(/\{user\}/g, () => '\u0001' + name + '\u0002') : t.replace(/,?\s*\{user\}/g, '');
     return { text: out.replace(/ ([?!:;])/g, '\u00a0$1'), name };
   }
   // Construit le titre : le prénom et les derniers mots en couleur (comme l'exemple)
@@ -4531,18 +4533,23 @@ window.NXAuthScene = (function(){
 
   // Identité signée (modération) : jeton ajouté à toutes les requêtes vers le serveur NEXO
   let nxToken = lsGet('nexo_token');
+  if (nxToken === 'undefined' || nxToken === 'null') nxToken = null;   // ancien bug : un jeton vide avait pu être enregistré
   const _nxFetch = window.fetch.bind(window);
   let nxTokenP = null;
   async function nxEnsureToken(){
     if (nxToken) return nxToken;
-    if (!nxTokenP) nxTokenP = _nxFetch(NX_API + '/identity').then(r => r.json()).then(j => {
+    if (!nxTokenP) nxTokenP = _nxFetch(NX_API + '/identity').then(r => { if (!r.ok) throw new Error('identity ' + r.status); return r.json(); }).then(j => {
+      if (!j || typeof j.token !== 'string' || !j.token) throw new Error('identity');
       nxToken = j.token; lsSet('nexo_token', nxToken); return nxToken; }).catch(() => { nxTokenP = null; return null; });
     return nxTokenP;
   }
   window.fetch = async function(url, opts){
-    if (typeof url === 'string' && url.indexOf(NX_API) === 0 && url.indexOf('/identity') < 0){
-      const tok = await nxEnsureToken();
-      opts = Object.assign({}, opts); opts.headers = Object.assign({}, opts.headers || {});
+    if (typeof url === 'string' && url.indexOf(NX_API + '/') === 0 && url.indexOf('/identity') < 0){   // « / » final : le jeton ne part jamais vers un autre domaine
+      opts = Object.assign({}, opts);
+      const sig = opts.signal;
+      // le jeton ne doit jamais bloquer l'app : 8 s max, et le bouton Arrêter reste actif
+      const tok = await Promise.race([nxEnsureToken(), sleep(8000).then(() => null),
+        new Promise(r => { if (sig) { if (sig.aborted) r(null); else sig.addEventListener('abort', () => r(null), { once: true }); } })]); opts.headers = Object.assign({}, opts.headers || {});
       if (tok) opts.headers['X-Nexo-Token'] = tok;
       const r = await _nxFetch(url, opts);
       if (r.status === 403){ try { const j = await r.clone().json(); if (j && j.banned) showBan(j); } catch(e){} }
@@ -4563,16 +4570,122 @@ window.NXAuthScene = (function(){
       const parsed = raw ? JSON.parse(raw) : [];
       if (!Array.isArray(parsed)) return [];
       return parsed.filter(c => c && typeof c === 'object' && c.id != null && Array.isArray(c.messages))
-                   .map(c => { c.title = String(c.title || ''); return c; });
+                   .map(c => { c.title = String(c.title || ''); c.messages = c.messages.filter(m => m && typeof m === 'object'); return c; });
     } catch(e){ return []; }
   }
   let storageWarned = false;
-  function saveConversations(){
-    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(conversations)); }
+  // Ce qui est écrit sur l'appareil : un chat verrouillé n'y laisse que son contenu chiffré
+  function storable(c){
+    if (!c.locked || !c.enc) return c;
+    return { id: c.id, title: 'Chat verrouillé', messages: [], locked: true, pinSalt: c.pinSalt, enc: c.enc, pinned: c.pinned, createdAt: c.createdAt, updatedAt: c.updatedAt };
+  }
+  function writeConversations(){
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(conversations.map(storable))); storageWarned = false; }
     catch(e){
       if (!storageWarned) { storageWarned = true; showError("Stockage plein : supprime d'anciennes discussions, sinon les nouvelles ne seront pas sauvegardées.", 8000); }
     }
   }
+  function saveConversations(){
+    writeConversations();
+    conversations.forEach(c => { if (lockKeys.has(c.id)) sealChat(c); });
+  }
+
+  // ---------- Chats verrouillés : contenu chiffré (AES-GCM, clé tirée du code à 4 chiffres) ----------
+  const LOCK_ITER = 300000;      // ne pas changer : les chats déjà verrouillés ne s'ouvriraient plus
+  const lockKeys = new Map();    // id -> { key, plain, job } : seulement tant que le chat est ouvert
+  const canEncrypt = !!(window.crypto && crypto.subtle);
+  let busyChat = null;           // discussion dont la réponse est en cours
+  function toB64(buf){ const u = new Uint8Array(buf); let r = ''; for (let i = 0; i < u.length; i += 32768) r += String.fromCharCode.apply(null, u.subarray(i, i + 32768)); return btoa(r); }
+  function fromB64(t){ return Uint8Array.from(atob(t), c => c.charCodeAt(0)); }
+  async function lockKey(pin, salt){
+    const te = new TextEncoder(), raw = await crypto.subtle.importKey('raw', te.encode(pin), 'PBKDF2', false, ['deriveKey']);
+    return crypto.subtle.deriveKey({ name: 'PBKDF2', hash: 'SHA-256', salt: te.encode('nexo-lock:' + salt), iterations: LOCK_ITER }, raw, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
+  }
+  async function encText(key, text){
+    const iv = crypto.getRandomValues(new Uint8Array(12));
+    return toB64(iv) + '.' + toB64(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, new TextEncoder().encode(text)));
+  }
+  async function decText(key, enc){
+    const p = String(enc).split('.');
+    return new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: fromB64(p[0]) }, key, fromB64(p[1])));
+  }
+  const lockPlain = c => JSON.stringify({ title: c.title, messages: c.messages });
+  // Chiffre la dernière version du chat puis l'enregistre (une seule opération à la fois par chat)
+  function sealChat(c){
+    const k = lockKeys.get(c.id); if (!k) return Promise.resolve();
+    if (!k.job) k.job = (async () => {
+      await null;   // sinon, sans rien à chiffrer, « job » resterait bloqué et plus rien ne serait enregistré
+      try {
+        while (lockKeys.get(c.id) === k) {   // refermé entre-temps : surtout ne pas enregistrer le contenu vidé
+          const p = lockPlain(c); if (p === k.plain) break;
+          const enc = await encText(k.key, p);
+          if (lockKeys.get(c.id) !== k) break;
+          c.enc = enc; k.plain = p; writeConversations();
+        }
+      } finally { k.job = null; }
+    })();
+    return k.job;
+  }
+  // Un chat verrouillé qu'on a quitté : tout est chiffré, puis le texte et la clé sont effacés de la mémoire
+  async function relock(c){
+    const k = lockKeys.get(c.id); if (!k) return;
+    try { await sealChat(c); } catch(e){ return; }
+    if (c.id === unlockedId || c === busyChat || lockKeys.get(c.id) !== k || k.plain !== lockPlain(c)) return;
+    lockKeys.delete(c.id); c.messages = []; c.title = 'Chat verrouillé';
+  }
+  function relockAll(){
+    conversations.forEach(c => { if (c.id !== unlockedId) relock(c); });
+    [...lockKeys.keys()].forEach(id => { if (id !== currentChatId && !(busyChat && busyChat.id === id) && !conversations.some(c => c.id === id)) lockKeys.delete(id); });
+  }
+  // Vérifie le code et ouvre le contenu
+  async function openLocked(chat, pin){
+    if (!chat.enc) {   // ancien format, enregistré en clair : on le chiffre dès la première ouverture
+      if ((await pinHash(chat.pinSalt, pin)) !== chat.pinHash) return false;
+      if (canEncrypt) try {
+        const key = await lockKey(pin, chat.pinSalt), plain = lockPlain(chat);
+        chat.enc = await encText(key, plain); delete chat.pinHash;
+        lockKeys.set(chat.id, { key, plain, job: null }); saveConversations();
+      } catch(e){}
+      return true;
+    }
+    if (!canEncrypt) return false;
+    let plain, key;
+    try { key = await lockKey(pin, chat.pinSalt); plain = await decText(key, chat.enc); } catch(e){ return false; }
+    if (lockKeys.has(chat.id)) return true;   // pas encore refermé : la version en mémoire est la plus récente
+    const d = JSON.parse(plain);
+    chat.title = String(d.title || ''); chat.messages = Array.isArray(d.messages) ? d.messages : [];
+    lockKeys.set(chat.id, { key, plain: lockPlain(chat), job: null });
+    return true;
+  }
+  // 5 codes faux : on attend, de plus en plus longtemps (30 s, 1 min, 2 min… 15 min max)
+  const PIN_TRIES_KEY = 'nexo_pin_tries';
+  function pinTries(){ try { const t = JSON.parse(lsGet(PIN_TRIES_KEY) || '{}'); return t && typeof t === 'object' ? t : {}; } catch(e){ return {}; } }
+  function pinWait(id){ const t = pinTries()[id]; return t && t.until > Date.now() ? Math.ceil((t.until - Date.now()) / 1000) : 0; }
+  function pinResult(id, ok){
+    const all = pinTries();
+    if (ok) delete all[id];
+    else { const t = all[id] || (all[id] = { n: 0, until: 0 }); t.n++; if (t.n >= 5) t.until = Date.now() + Math.min(900, 30 * Math.pow(2, t.n - 5)) * 1000; }
+    lsSet(PIN_TRIES_KEY, JSON.stringify(all));
+  }
+
+  // Plusieurs onglets : on reprend ce qu'un autre onglet vient d'enregistrer (avant, chaque onglet écrasait l'autre)
+  window.addEventListener('storage', e => {
+    if (e.key === 'nexo_account' && !e.newValue) { location.reload(); return; }   // compte supprimé ailleurs
+    if (e.key !== STORAGE_KEY) return;
+    const mine = conversations, before = mine.find(c => c.id === currentChatId);
+    conversations = loadConversations();
+    mine.forEach(c => {
+      if (c !== busyChat && !lockKeys.has(c.id)) return;   // réponse en cours ou chat déverrouillé ici : notre version reste
+      const i = conversations.findIndex(x => x.id === c.id);
+      if (i >= 0) conversations[i] = c; else if (c === busyChat) conversations.unshift(c); else lockKeys.delete(c.id);
+    });
+    if (before) {
+      const after = getCurrentChat();
+      if (!after) { currentChatId = null; createNewChat(); return; }   // supprimé dans l'autre onglet
+      if (after !== before && JSON.stringify(after.messages) !== JSON.stringify(before.messages)) renderMessages();
+    }
+    renderChatList();
+  });
   function getCurrentChat(){
     if (draftChat && draftChat.id === currentChatId) return draftChat;
     return conversations.find(c => c.id === currentChatId);
@@ -4638,39 +4751,49 @@ window.NXAuthScene = (function(){
     sidebar.addEventListener('touchstart', e => { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; dx = 0; }, { passive: true });
     sidebar.addEventListener('touchmove', e => { if (x0 === null) return; dx = e.touches[0].clientX - x0; if (Math.abs(e.touches[0].clientY - y0) > Math.abs(dx)) { x0 = null; sidebar.style.transform = ''; sidebar.style.transition = ''; return; }
       if (dx < 0) { sidebar.style.transition = 'none'; sidebar.style.transform = 'translateX(' + dx + 'px)'; } }, { passive: true });
+    sidebar.addEventListener('touchcancel', () => { x0 = null; sidebar.style.transition = ''; sidebar.style.transform = ''; });
     sidebar.addEventListener('touchend', () => { if (x0 === null) return; x0 = null; sidebar.style.transition = ''; sidebar.style.transform = ''; if (dx < -70) closeSidebar(); });
   })();
 
   function haltForNav(){ if (isSending) { stopGeneration(); showTopNotice('Réponse interrompue', null, 2200); } }
-  // opts.ephemeral : chat éphémère (jamais sauvegardé) — opts.lock : { salt, hash } chat verrouillé
+  // opts.ephemeral : chat éphémère (jamais sauvegardé) — opts.lock : { salt, key, enc } chat verrouillé
   function createNewChat(opts){
     haltForNav();
     opts = opts || {};
     draftChat = { id: 'chat_' + Date.now(), title: 'Nouvelle conversation', messages: [], createdAt: Date.now() };
     if (opts.ephemeral) draftChat.ephemeral = true;
-    if (opts.lock) { draftChat.locked = true; draftChat.pinSalt = opts.lock.salt; draftChat.pinHash = opts.lock.hash; }
+    if (opts.lock) {
+      draftChat.locked = true; draftChat.pinSalt = opts.lock.salt;
+      if (opts.lock.key) { draftChat.enc = opts.lock.enc; lockKeys.set(draftChat.id, { key: opts.lock.key, plain: '', job: null }); }
+      else draftChat.pinHash = opts.lock.hash;   // navigateur sans chiffrement
+    }
     currentChatId = draftChat.id;
     unlockedId = draftChat.locked ? draftChat.id : null;
+    relockAll();
     renderChatList(); renderMessages(); closeSidebar();
   }
   function deleteChats(ids){
     conversations = conversations.filter(c => !ids.includes(c.id));
     saveConversations(); selected.clear();
     if (ids.includes(currentChatId)) { currentChatId = null; draftChat = null; createNewChat(); openSidebar(); return; }
-    renderChatList(); renderMessages();
+    renderChatList();   // la discussion ouverte n'a pas changé : on ne touche pas à la réponse en cours
   }
   function selectChat(id){
     const target = conversations.find(c => c.id === id);
     if (target && target.locked && id !== unlockedId) { unlockChat(target); return; }
-    if (id !== currentChatId) { haltForNav(); unlockedId = target && target.locked ? id : null; }
+    if (!target || id === currentChatId) { closeSidebar(); return; }
+    haltForNav(); unlockedId = target.locked ? id : null;
     currentChatId = id; draftChat = null;
+    relockAll();
     renderChatList(); renderMessages(); closeSidebar();
   }
   $id('new-chat-btn').addEventListener('click', () => createNewChat());
   async function unlockChat(chat){
     const pin = await askPin({ title: 'Chat verrouillé', text: 'Entre le code à 4 chiffres',
-      check: async p => (await pinHash(chat.pinSalt, p)) === chat.pinHash });
-    if (pin === null || !conversations.includes(chat)) return;
+      check: async p => { if (pinWait(chat.id)) return false; const ok = await openLocked(chat, p); pinResult(chat.id, ok); if (ok && !pinState) relockAll(); return ok; },   // fenêtre fermée pendant la vérification : on referme
+      bad: () => { const w = pinWait(chat.id); return w ? 'Trop d’essais. Réessaie dans ' + (w < 60 ? w + ' s.' : Math.ceil(w / 60) + ' min.') : 'Code incorrect.'; } });
+    if (pin === null || !conversations.includes(chat)) { relockAll(); return; }
+    if (chat.enc && !lockKeys.has(chat.id)) { showError("Le chat s'est refermé, réessaie."); return; }
     unlockedId = chat.id;
     selectChat(chat.id);
   }
@@ -4680,7 +4803,8 @@ window.NXAuthScene = (function(){
   function renderChatList(){
     const list = $id('chat-list');
     list.innerHTML = '';
-    const pinned = conversations.filter(c => c.pinned), rest = conversations.filter(c => !c.pinned);
+    const byDate = (a, b) => (b.updatedAt || b.createdAt || 0) - (a.updatedAt || a.createdAt || 0);   // la dernière utilisée en haut
+    const pinned = conversations.filter(c => c.pinned).sort(byDate), rest = conversations.filter(c => !c.pinned).sort(byDate);
     const addItem = chat => {
       const item = document.createElement('div');
       item.className = 'chat-item' + (chat.id === currentChatId ? ' active' : '') + (selected.has(chat.id) ? ' selected' : '');
@@ -4837,11 +4961,20 @@ window.NXAuthScene = (function(){
   }
 
   // ---------- Image ELISA ----------
+  // Adresse d'image venant du serveur : seulement http(s), blob ou image intégrée (jamais « javascript: »)
+  function safeImageUrl(u){
+    u = String(u || '').trim(); if (!u) return null;
+    if (/^data:image\//i.test(u)) return u;
+    try { return /^(https?|blob):$/.test(new URL(u, location.href).protocol) ? u : null; } catch(e){ return null; }
+  }
   function openLightbox(url){ $id('lb-img').src = url; $id('lb-dl').href = url; $id('img-lightbox').classList.add('show'); }
+  // l'attribut « download » est ignoré pour un autre domaine : le lien faisait quitter NEXO
+  $id('lb-dl').addEventListener('click', e => { e.preventDefault(); const u = $id('lb-img').getAttribute('src'); if (u) downloadElisaImage(u, $id('lb-dl')); });
   $id('lb-close').addEventListener('click', () => $id('img-lightbox').classList.remove('show'));
   $id('img-lightbox').addEventListener('click', e => { if (e.target.id === 'img-lightbox') $id('img-lightbox').classList.remove('show'); });
   function createElisaImageBlock(imageUrl){
     const box = document.createElement('div'); box.className = 'elisa-img-block';
+    imageUrl = safeImageUrl(imageUrl); if (!imageUrl) return box;
     const img = document.createElement('img'); img.className = 'elisa-generated-img'; img.src = imageUrl; img.alt = 'Image générée par ELISA';
     img.addEventListener('click', () => openLightbox(imageUrl));
     img.addEventListener('error', () => { box.remove(); showError("L'image créée par ELISA n'a pas pu être chargée."); });
@@ -4853,19 +4986,20 @@ window.NXAuthScene = (function(){
   async function downloadElisaImage(imageUrl, btn){
     const lbl = btn.textContent; btn.disabled = true; btn.textContent = '…';
     try {
-      const blob = await (await fetch(imageUrl)).blob();
+      const res = await fetch(imageUrl); if (!res.ok) throw new Error('http ' + res.status);
+      const blob = await res.blob();
       let ext = 'png'; if (blob.type && blob.type.includes('/')) ext = blob.type.split('/')[1].split('+')[0];
       const u = URL.createObjectURL(blob), a = document.createElement('a');
       a.href = u; a.download = 'nexo-elisa-' + Date.now() + '.' + ext; document.body.appendChild(a); a.click(); a.remove();
-      URL.revokeObjectURL(u);
-    } catch (err) { window.open(imageUrl, '_blank'); }
+      setTimeout(() => URL.revokeObjectURL(u), 5000);
+    } catch (err) { window.open(imageUrl, '_blank', 'noopener'); }
     finally { btn.disabled = false; btn.textContent = lbl; }
   }
 
   // ============================================================
   // MARKDOWN, BLOCS DE CODE, BOÎTES ENRICHIES
   // ============================================================
-  const CODE_FENCE_REGEX = /```(\w*)\n?([\s\S]*?)```/g;
+  const CODE_FENCE_REGEX = /```(?:([^\n`]*)\n([\s\S]*?)(?:```|$)|([\s\S]*?)```)/g;   // « c++ », « c# »… et bloc coupé avant la fin
   const ICON_COPY_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="12" rx="2.5"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg>';
   const ICON_CHECK_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
   const ICON_LIKE_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 11v9H4.5A1.5 1.5 0 0 1 3 18.5v-6A1.5 1.5 0 0 1 4.5 11z"/><path d="M7 11l4-8a2.5 2.5 0 0 1 2.5 2.5V9h5.2a2 2 0 0 1 2 2.3l-1.2 7A2 2 0 0 1 17.5 20H7"/></svg>';
@@ -4908,6 +5042,7 @@ window.NXAuthScene = (function(){
     pin:'<path d="M12 21s-6-5.6-6-11a6 6 0 0 1 12 0c0 5.4-6 11-6 11z"/><circle cx="12" cy="10" r="2"/>',
     sourire:'<circle cx="12" cy="12" r="9"/><path d="M8.5 14.2a4.2 4.2 0 0 0 7 0M9 9.5h.01M15 9.5h.01"/>'
   };
+  const hasIcon = n => Object.prototype.hasOwnProperty.call(NEXO_ICONS, n);
   function nxIconEl(name){
     const sp = document.createElement('span'); sp.className = 'nx-ico'; sp.setAttribute('aria-hidden', 'true');
     sp.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">' + NEXO_ICONS[name] + '</svg>';
@@ -4921,7 +5056,7 @@ window.NXAuthScene = (function(){
       const tok = m[0]; let el;
       if (tok.charAt(0) === ':') {
         const nm = tok.slice(1, -1);
-        parent.appendChild(NEXO_ICONS[nm] ? nxIconEl(nm) : document.createTextNode(tok));
+        parent.appendChild(hasIcon(nm) ? nxIconEl(nm) : document.createTextNode(tok));
         last = m.index + tok.length; continue;
       }
       if (tok.startsWith('**')) { el = document.createElement('strong'); el.textContent = tok.slice(2, -2); }
@@ -4943,7 +5078,7 @@ window.NXAuthScene = (function(){
     let s = line.trim();
     if (s.charAt(0) === '|') s = s.slice(1);
     if (s.charAt(s.length - 1) === '|' && s.slice(-2) !== '\\|') s = s.slice(0, -1);
-    return s.split(/(?<!\\)\|/).map(c => c.trim().replace(/\\\|/g, '|'));
+    return s.replace(/\\\|/g, '\u0001').split('|').map(c => c.trim().replace(/\u0001/g, '|'));   // pas de « lookbehind » : il empêchait tout le site de démarrer sur iPhone avant iOS 16.4
   }
   function makeRichBox(header, inner){
     const words = String(header || '').replace(/:{2,}/g, ' ').trim().split(/\s+/).filter(Boolean);
@@ -4954,7 +5089,7 @@ window.NXAuthScene = (function(){
       else if (words[0].charAt(0) !== '@' && !richColor(words[0]) && words.length > 1 && (richColor(words[1]) || words[1].charAt(0) === '@')) { words.shift(); }
     }
     for (let k = 0; k < 2 && words.length; k++) {
-      if (words[0].charAt(0) === '@') { const n = richNorm(words[0]); if (NEXO_ICONS[n]) icon = n; words.shift(); }
+      if (words[0].charAt(0) === '@') { const n = richNorm(words[0]); if (hasIcon(n)) icon = n; words.shift(); }
       else if (!color && richColor(words[0])) color = richColor(words.shift());
       else break;
     }
@@ -5025,10 +5160,10 @@ window.NXAuthScene = (function(){
         tb.appendChild(tbody); wrap.appendChild(tb); container.appendChild(wrap);
         continue;
       }
-      if (/^\s{0,3}>\s?/.test(line)) {
+      if (depth < 8 && /^\s{0,3}>\s?/.test(line)) {
         flushPara(); flushList();
         const q = []; while (i < lines.length && /^\s{0,3}>\s?/.test(lines[i])) { q.push(lines[i].replace(/^\s{0,3}>\s?/, '')); i++; }
-        const bq = document.createElement('div'); bq.className = 'md-quote'; renderMarkdownInto(bq, q.join('\n'), 1); container.appendChild(bq);
+        const bq = document.createElement('div'); bq.className = 'md-quote'; renderMarkdownInto(bq, q.join('\n'), depth + 1); container.appendChild(bq);
         continue;
       }
       if ((m = line.match(/^\s{0,3}(#{1,4})\s+(.+)$/))) {
@@ -5038,7 +5173,7 @@ window.NXAuthScene = (function(){
       if ((m = line.match(/^\s*([-*•])\s+(.+)$/)) || (m = line.match(/^\s*(\d+)[.)]\s+(.+)$/))) {
         const type = /\d/.test(m[1]) ? 'ol' : 'ul';
         flushPara();
-        if (!list || listType !== type) { list = document.createElement(type); list.className = 'md-list'; listType = type; container.appendChild(list); }
+        if (!list || listType !== type) { list = document.createElement(type); list.className = 'md-list'; listType = type; if (type === 'ol' && +m[1] !== 1) list.start = +m[1]; container.appendChild(list); }
         const li = document.createElement('li'); mdInline(li, m[2]); list.appendChild(li); i++; continue;
       }
       flushList(); para.push(line); i++;
@@ -5059,7 +5194,7 @@ window.NXAuthScene = (function(){
     while ((match = CODE_FENCE_REGEX.exec(text)) !== null) {
       const before = text.slice(lastIndex, match.index);
       if (before.trim()) bubbleEl.appendChild(createBubbleTextPart(before.trim()));
-      bubbleEl.appendChild(createCodeBlock(match[2].replace(/\n$/, ''), (match[1] || '').trim()));
+      bubbleEl.appendChild(createCodeBlock((match[2] != null ? match[2] : match[3]).replace(/\n$/, ''), (match[1] || '').trim().slice(0, 40)));
       lastIndex = CODE_FENCE_REGEX.lastIndex;
     }
     const after = text.slice(lastIndex);
@@ -5159,6 +5294,7 @@ window.NXAuthScene = (function(){
       chat.updatedAt = Date.now();
       saveConversations(); renderChatList(); renderMessages();
       input.value = msg.content || ''; fitTextarea(input, 140); syncReady();
+      if (msg.attachment) showTopNotice('Pense à rajouter ta pièce jointe.', null, 3500);
       input.focus(); try { input.setSelectionRange(input.value.length, input.value.length); } catch(_){}
     }
   });
@@ -5569,7 +5705,7 @@ window.NXAuthScene = (function(){
     if (pinState !== st) return;
     st.busy = false;
     if (ok) { pinClose(st.val); return; }
-    pinErr.textContent = st.o.bad || 'Code incorrect.';
+    pinErr.textContent = (typeof st.o.bad === 'function' ? st.o.bad() : st.o.bad) || 'Code incorrect.';
     void pinDots.offsetWidth; pinDots.classList.add('bad');
     if (navigator.vibrate) try { navigator.vibrate(60); } catch(_){}
     st.val = ''; setTimeout(() => { if (pinState === st) pinRender(); }, 180);
@@ -5600,9 +5736,11 @@ window.NXAuthScene = (function(){
     if (first === null) return;
     const again = await askPin({ title: 'Confirme le code', text: 'Entre-le une 2e fois', check: p => p === first, bad: 'Les codes ne correspondent pas.' });
     if (again === null) return;
-    const salt = randHex(8), hash = await pinHash(salt, first);
+    const lock = { salt: randHex(8) };
+    if (canEncrypt) { lock.key = await lockKey(first, lock.salt); lock.enc = await encText(lock.key, JSON.stringify({ title: '', messages: [] })); }
+    else lock.hash = await pinHash(lock.salt, first);
     leaveSettings();
-    createNewChat({ lock: { salt, hash } });
+    createNewChat({ lock });
     showTopNotice('Chat verrouillé créé.', null, 2500, 'Chat verrouillé');
   });
 
@@ -5635,7 +5773,7 @@ window.NXAuthScene = (function(){
     const ok = await nexoConfirm({ title: 'Nettoyer ton compte ?', text: "Tes discussions, images et ton historique seront supprimés. Ton compte reste.", okLabel: 'Nettoyer', danger: true });
     if (!ok) return;
     haltForNav();
-    conversations = []; selected.clear(); saveConversations();
+    conversations = []; lockKeys.clear(); selected.clear(); saveConversations();
     await Promise.all([IDB.clear('images'), IDB.clear('files')]);
     closeSheet();
     currentChatId = null; draftChat = null; unlockedId = null;
@@ -5676,6 +5814,22 @@ window.NXAuthScene = (function(){
       return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
     } catch(e){ return ''; }
   }
+  // Empreinte lente du mot de passe (PBKDF2 par-dessus SHA-256) : une simple SHA-256 se casse en quelques secondes.
+  // Format : pbkdf2$<itérations>$<hex>
+  async function slowHash(sha, salt){
+    if (!sha) return '';
+    try {
+      const te = new TextEncoder(), raw = await crypto.subtle.importKey('raw', te.encode(sha), 'PBKDF2', false, ['deriveBits']);
+      const bits = await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: te.encode(salt), iterations: 600000 }, raw, 256);
+      return 'pbkdf2$600000$' + Array.from(new Uint8Array(bits)).map(b => b.toString(16).padStart(2, '0')).join('');
+    } catch(e){ return ''; }
+  }
+  // Comptes créés avant : l'ancienne empreinte rapide est remplacée au démarrage
+  async function accountUpgradeHash(){
+    const a = getAccount(); if (!a || !/^[0-9a-f]{64}$/.test(a.pass_hash || '')) return;
+    const h = await slowHash(a.pass_hash, a.salt || ''), b = getAccount();
+    if (h && b && b.pass_hash === a.pass_hash) { b.pass_hash = h; saveAccount(b); }
+  }
   function randHex(n){
     const a = new Uint8Array(n);
     try { crypto.getRandomValues(a); } catch(e){ for (let i = 0; i < n; i++) a[i] = Math.random() * 256 | 0; }
@@ -5706,11 +5860,13 @@ window.NXAuthScene = (function(){
   $id('acc-delete').addEventListener('click', async () => {
     const ok = await nexoConfirm({ title: 'Supprimer ton compte ?', text: 'Ton profil et tes discussions seront effacés de cet appareil. Cette action est définitive.', okLabel: 'Supprimer', danger: true });
     if (!ok) return;
+    haltForNav(); conversations = []; draftChat = null; lockKeys.clear();   // plus rien ne doit se réenregistrer après l'effacement
     const a = getAccount();
     await accountToServer('delete', { seed: a ? a.seed : NEXO_SESSION_ID, email: a ? a.email : '' });
     const keep = { nexo_anim: 1, nexo_token: 1 }, keys = [];
     try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k && k.indexOf('nexo_') === 0 && !keep[k]) keys.push(k); } } catch(e){}
     keys.forEach(k => { try { localStorage.removeItem(k); } catch(e){} });
+    await Promise.race([Promise.all([IDB.clear('images'), IDB.clear('files')]), sleep(3000)]);   // la suppression de la base peut être bloquée par un autre onglet : on la vide d'abord
     try { indexedDB.deleteDatabase('nexo_store'); } catch(e){}
     setTimeout(() => location.reload(), 150);
   });
@@ -5795,7 +5951,7 @@ window.NXAuthScene = (function(){
     if (auBusy) return;
     auBusy = true; auCheckName();
     const salt = randHex(16), pass = auPass.value;
-    const acc = { email: '', created_at: Date.now(), seed: NEXO_SESSION_ID, salt: salt, pass_hash: await hashPass(pass, salt), synced: false };
+    const acc = { email: '', created_at: Date.now(), seed: NEXO_SESSION_ID, salt: salt, pass_hash: await slowHash(await hashPass(pass, salt), salt), synced: false };
     lsSet(USERNAME_STORAGE_KEY, name);
     if (auData.avatar && !lsSet(AVATAR_STORAGE_KEY, auData.avatar)) showError("Photo trop lourde, tu pourras la changer dans Paramètres › Compte.");
     if (!saveAccount(acc)) showError("Le compte n'a pas pu être enregistré sur cet appareil.");
@@ -5967,13 +6123,13 @@ window.NXAuthScene = (function(){
       dbp = new Promise((res, rej) => {
         const r = indexedDB.open('nexo_store', 1);
         r.onupgradeneeded = () => { const d = r.result; d.createObjectStore('images', {keyPath: 'id'}); d.createObjectStore('files', {keyPath: 'id'}); };
-        r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error);
+        r.onsuccess = () => { r.result.onversionchange = () => { r.result.close(); dbp = null; }; res(r.result); }; r.onerror = () => rej(r.error);
       });
       return dbp;
     }
     async function tx(store, mode, fn){
       const d = await open();
-      return new Promise((res, rej) => { const t = d.transaction(store, mode); const q = fn(t.objectStore(store)); t.oncomplete = () => res(q && q.result); t.onerror = () => rej(t.error); });
+      return new Promise((res, rej) => { const t = d.transaction(store, mode); const q = fn(t.objectStore(store)); t.oncomplete = () => res(q && q.result); t.onerror = t.onabort = () => rej(t.error); });
     }
     return {
       put: (s, v) => tx(s, 'readwrite', o => o.put(v)).catch(() => null),
@@ -5984,10 +6140,13 @@ window.NXAuthScene = (function(){
     };
   })();
   function saveImage(url, prompt){ return IDB.put('images', {id: 'i_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6), url, prompt: String(prompt || '').slice(0, 200), ts: Date.now()}); }
-  async function saveFiles(files){
+  // Chat éphémère, verrouillé ou supprimé entre-temps : rien ne va dans « Images » ni « Projets »
+  const isPrivate = chat => !!(chat.ephemeral || chat.locked || !conversations.includes(chat));
+  async function saveFiles(files, chat){
     const out = [];
     for (const f of (files || [])) {
       const id = 'f_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
+      if (isPrivate(chat)) { out.push({id, name: f.name, ext: f.ext, code: f.code, lines: f.code ? f.code.split('\n').length : 0}); continue; }   // le fichier reste dans le chat
       await IDB.put('files', {id, name: f.name, ext: f.ext, code: f.code, ts: Date.now()});
       out.push({id, name: f.name, ext: f.ext, lines: f.code ? f.code.split('\n').length : 0});
     }
@@ -5996,12 +6155,12 @@ window.NXAuthScene = (function(){
   (async function(){
     try {
       if (lsGet('nexo_img_backfill')) return;
-      for (const c of conversations) c.messages.forEach((m, i) => { if (m.image_url) IDB.put('images', {id: 'old_' + c.id + '_' + i, url: m.image_url, prompt: '', ts: c.createdAt || Date.now()}); });
+      for (const c of conversations) c.messages.forEach((m, i) => { if (m.image_url && !c.locked) IDB.put('images', {id: 'old_' + c.id + '_' + i, url: m.image_url, prompt: '', ts: c.createdAt || Date.now()}); });
       lsSet('nexo_img_backfill', '1');
     } catch (e) {}
   })();
   const EXT_MAP = {python: 'py', javascript: 'js', markdown: 'md', text: 'txt', texte: 'txt', htm: 'html'};
-  function cleanName(n){ return String(n || '').split(/[\\/]/).pop().replace(/[^\w.\- ]/g, '').trim().slice(0, 60); }
+  function cleanName(n){ return String(n || '').split(/[\\/]/).pop().replace(/[^\p{L}\p{N}_.\- ]/gu, '').trim().slice(0, 60); }
   function mkFile(lang, name, code){
     name = cleanName(name); lang = String(lang || '').trim().toLowerCase();
     let ext = name.includes('.') ? name.split('.').pop().toLowerCase() : (EXT_MAP[lang] || lang || 'txt');
@@ -6018,7 +6177,7 @@ window.NXAuthScene = (function(){
     const c = document.createElement('button'); c.type = 'button'; c.className = 'cx-file';
     c.innerHTML = '<span class="cx-file-ic">' + IC_FILE + '</span><span class="cx-file-tx"><b></b><small></small></span>';
     c.querySelector('b').textContent = f.name; c.querySelector('small').textContent = sub;
-    c.addEventListener('click', onClick || (() => openFileById(f.id)));
+    c.addEventListener('click', onClick || (() => { if (typeof f.code === 'string') openFile(f); else openFileById(f.id); }));
     return c;
   }
   function addFileCards(bubble, files){
@@ -6245,10 +6404,13 @@ window.NXAuthScene = (function(){
       chat.title = titleSrc.length > 30 ? titleSrc.slice(0, 30) + '…' : titleSrc;
       if (draftChat && draftChat.id === chat.id && !chat.ephemeral) {
         conversations.unshift(chat); draftChat = null;
-        if (conversations.length > MAX_CHATS_BEFORE_AUTODELETE) conversations.pop();
+        if (conversations.length > MAX_CHATS_BEFORE_AUTODELETE) {   // la plus ancienne, jamais une épinglée
+          const old = conversations.filter(c => c !== chat && !c.pinned).sort((a, b) => (a.updatedAt || 0) - (b.updatedAt || 0))[0];
+          if (old) conversations.splice(conversations.indexOf(old), 1);
+        }
       }
     }
-    isSending = true;
+    isSending = true; busyChat = chat;
     lastSendTimestamp = now;
 
     const userMsg = { role: 'user', content: text };
@@ -6261,7 +6423,7 @@ window.NXAuthScene = (function(){
     const userBubbleEl = appendBubble('user', text, true, null, userMsg.attachment || null, userMsgIndex);
     mascotSync();
     clearAttachment();
-    input.value = ''; input.style.height = 'auto'; syncReady();
+    input.value = ''; fitTextarea(input, 140); syncReady();
     stopRequested = false;
     currentAbort = new AbortController();
     setGenerating(true);
@@ -6275,9 +6437,10 @@ window.NXAuthScene = (function(){
       const requestBody = elisa ? { message: text, effort: sendEffort } : {
         message: text,
         attachment: att ? (att.kind === 'image' ? { type: 'image', name: att.name, data: att.data } : { type: 'file', name: att.name, text: att.text, truncated: att.truncated }) : undefined,
-        history: chat.messages.slice(-41).map(m => ({ role: m.role, content: String(m.content || '').slice(0, 3000) })),
+        history: chat.messages.slice(maxMemoryValue ? -41 : -1)   // mémoire coupée : les anciens messages ne partent plus
+          .map(m => ({ role: m.role, content: String(m.content || '').slice(0, 3000) })),
         max_memory: parseInt(maxMemoryValue, 10),
-        cross_memory: crossMemory && !chat.ephemeral,
+        cross_memory: crossMemory && !chat.ephemeral && !chat.locked,
         ephemeral: chat.ephemeral ? true : undefined,
         user_info: userInfo || undefined,
         personality: personality,
@@ -6293,7 +6456,7 @@ window.NXAuthScene = (function(){
       const data = stream ? await readProStream(response) : await response.json();
       const ms = Date.now() - tStart;
       let reply = String(data.reply || data.response || data.message || '').trim();
-      const imageUrl = elisa ? (data.image_url || null) : null;
+      const imageUrl = elisa ? safeImageUrl(data.image_url) : null;
       if (!reply && !imageUrl) {
         if (data.error) { const er = new Error(String(data.error)); throw er; }
         const er = new Error('vide'); er.empty = true; throw er;
@@ -6312,17 +6475,17 @@ window.NXAuthScene = (function(){
       const shownText = sp.text.trim() || (sp.files.length > 1 ? 'Voici tes fichiers :' : 'Voici ton fichier :');
       const iaBubbleEl = await appendBubbleAnimated('ia', shownText, imageUrl);
       const finalReply = (iaBubbleEl && iaBubbleEl._finalText != null) ? iaBubbleEl._finalText : shownText;
-      const savedFiles = await saveFiles(sp.files);
+      const savedFiles = await saveFiles(sp.files, chat);
       addFileCards(iaBubbleEl, savedFiles);
       addTime(iaBubbleEl, ms);
-      if (imageUrl && !chat.ephemeral) saveImage(imageUrl, text);
+      if (imageUrl && !isPrivate(chat)) saveImage(imageUrl, text);
       if (!elisa && data.reaction) { attachReactionBadge(userBubbleEl, data.reaction); if (chat.messages[userMsgIndex]) chat.messages[userMsgIndex].reaction = data.reaction; }
       if (data.ok === true) incrementSentMessageCount(text);
       const iaMessage = { role: 'ia', content: finalReply, ms };
       if (imageUrl) iaMessage.image_url = imageUrl;
       if (savedFiles.length) iaMessage.files = savedFiles;
       if (think) iaMessage.think = think;
-      chat.messages.push(iaMessage);
+      chat.messages.push(iaMessage); chat.updatedAt = Date.now();
       saveConversations();
     } catch (err) {
       hideThinking();
@@ -6331,7 +6494,7 @@ window.NXAuthScene = (function(){
     } finally {
       currentAbort = null; typingCancel = null; stopRequested = false;
       setGenerating(false);
-      isSending = false;
+      isSending = false; busyChat = null; relockAll();
       if (window.NXMascot) NXMascot.poke('done');
     }
   }
@@ -6360,6 +6523,7 @@ window.NXAuthScene = (function(){
 
   // ----- OXYGÈNE 1 : agent de code (outils, relecture, corrections, relance auto) -----
   function shortThought(v){ const w = cleanThought(v).split(' ').filter(Boolean); return w.length > 7 ? w.slice(0, 7).join(' ') + '…' : w.join(' '); }
+  const sleepOrStop = (ms, sig) => new Promise(r => { const t = setTimeout(r, ms); sig.addEventListener('abort', () => { clearTimeout(t); r(); }, { once: true }); });
   async function runCodex(chat, text, att, eff){
     let msg = text;
     if (att && att.kind === 'file') msg = (text || 'Voici mon fichier.') + '\n\n[Fichier joint : ' + att.name + ']\n' + att.text + (att.truncated ? '\n[... fichier tronqué]' : '');
@@ -6410,7 +6574,7 @@ window.NXAuthScene = (function(){
           if (tries > 6 && !navigator.onLine) throw e;
           if (tries > 40) throw e;
           resume = true;
-          await sleep(Math.min(1000 * tries, 4000));
+          await sleepOrStop(Math.min(1000 * tries, 4000), currentAbort.signal);
         }
       }
     } finally {
@@ -6420,13 +6584,13 @@ window.NXAuthScene = (function(){
     const think = finishReasoning();
     if (avEl) avEl.classList.remove('ghost');
     const files = (fin.files || []).map(f => mkFile('', f.name, f.code));
-    const saved = await saveFiles(files);
+    const saved = await saveFiles(files, chat);
     const content = String(fin.response || '').trim() || 'Terminé.';
-    const b = appendBubble('ia', content);
+    const b = currentChatId === chat.id ? appendBubble('ia', content) : null;   // on a pu changer de discussion entre-temps
     const m = {role: 'ia', content, ms, files: saved};
     if (think) m.think = think;
     renderExtras(b, m);
-    chat.messages.push(m); saveConversations();
+    chat.messages.push(m); chat.updatedAt = Date.now(); saveConversations();
     if (fin.ok === true) incrementSentMessageCount(text);
   }
 
@@ -6522,6 +6686,7 @@ window.NXAuthScene = (function(){
       if (!r.ok) return;
       const a = await r.json();
       if (!a || !a.active || !a.id) { if (anShownId) hideAnnonce(); return; }
+      a.id = String(a.id);   // un numéro (5) n'était jamais égal au texte enregistré (« 5 ») : l'annonce revenait sans arrêt
       if (lsGet(ANNONCE_SEEN_KEY) === a.id || anShownId === a.id) return;
       showAnnonce(a);
     } catch(_){}
@@ -6553,8 +6718,8 @@ window.NXAuthScene = (function(){
     if (j.chat) { nxChat = j.chat; if ($id('nx-chat').classList.contains('show')) chatRender(); }
     clearInterval(banTimer);
     const tick = () => { const left = j.ends_at - (Date.now() + off); $id('nx-ban-t').textContent = left > 3.15e11 ? 'Bannissement permanent' : 'Temps restant : ' + fmtRest(left);
-      if (left <= 0) { clearInterval(banTimer); nxPoll(); } };
-    tick(); banTimer = setInterval(tick, 1000);
+      if (left <= 0) { clearInterval(banTimer); setTimeout(nxPoll, 1000); } };
+    banTimer = setInterval(tick, 1000); tick();
   }
   $id('nx-down-ok').addEventListener('click', () => $id('nx-down').classList.remove('show'));
   function hideBan(){ clearInterval(banTimer); $id('nx-ban').classList.remove('show'); closeHelp(); closeChat(); }
@@ -6644,8 +6809,9 @@ window.NXAuthScene = (function(){
   createNewChat();
   syncReady();
   sbQueue();
-  if (getAccount()) { startAnnoncePolling(); accountRetrySync(); } else openAuth();
-  nxPoll(); setInterval(nxPoll, 30000);
+  if (getAccount()) { startAnnoncePolling(); accountUpgradeHash().then(accountRetrySync); } else openAuth();
+  nxPoll(); setInterval(() => { if (!document.hidden) nxPoll(); }, 30000);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) nxPoll(); });
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('service-worker.js').catch(function(){});
 })();
 </script>

@@ -1,0 +1,11 @@
+{
+  "name": "NEXO IA",
+  "short_name": "NEXO",
+  "lang": "fr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#1d1a16",
+  "theme_color": "#f6f0e4",
+  "icons": [{ "src": "nexo.png", "sizes": "1024x1024", "type": "image/png" }]
+}
