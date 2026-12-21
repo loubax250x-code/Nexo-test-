@@ -33,6 +33,7 @@ function newWorld(ms, s) {
   world = new World(seed, ms);
   world.advance(0.01, false);
   $('seed').textContent = String(seed);
+  const gd = new Date(ms); $('month').value = gd.getUTCMonth(); $('year').value = gd.getUTCFullYear();
   if (traffic) { traffic.cars = []; traffic.far = []; traffic.plow = null; }
 }
 
@@ -73,6 +74,7 @@ function applyTest() {
 }
 
 let last = 0, hudT = 0, stepPulse = -1;
+const perf = { avg: 0.016, half: false };
 function loop(ts) {
   const dt = Math.min(0.1, last ? (ts - last) / 1000 : 0.016);
   last = ts;
@@ -95,7 +97,11 @@ function loop(ts) {
   traffic.update(dt, world, U._, overlay);
   if (TEST && q.has('plow') && traffic.plow && !traffic.plow.placed) { traffic.plow.placed = true; traffic.plow.s = traffic.mid - traffic.plow.dir * (+q.get('plow') || 25); }
   U.uFlash = st.flash;
-  renderer.shade(U);
+  // carte graphique modeste : on ne redessine la scène 3D qu'une image sur deux (la couche 2D reste fluide)
+  if (dt < 0.099) perf.avg = perf.avg * 0.97 + dt * 0.03; // (ignore les retours d'onglet en arrière-plan)
+  if (st.frame > 90 && perf.avg > 0.04) perf.half = true;
+  const drawGL = !perf.half || st.frame % 2 === 0;
+  if (drawGL) renderer.shade(U);
   // sprites
   const L = U._;
   const s = Math.max(Math.sin(L.sun.el), 0) * (1 - 0.85 * L.ov);
@@ -113,7 +119,7 @@ function loop(ts) {
   overlay.occ = list.map(o => ({ x: o.x, y: o.y, w: o.w, h: o.h, dist: o.dist, crown: 0.9 }));
   list.push(...traffic.sprites(L, light, fogOf));
   list.sort((p, q2) => q2.dist - p.dist);
-  renderer.drawSprites(list, { expo: L.expo, fogCol, snowCol: [0.92, 0.94, 0.97] });
+  if (drawGL) renderer.drawSprites(list, { expo: L.expo, fogCol, snowCol: [0.92, 0.94, 0.97] });
   overlay.draw(world, L, st, traffic);
   if (ts - hudT > 250) {
     hudT = ts;
@@ -145,8 +151,6 @@ function snapshot() { try { window.claude?.hot?.snapshot?.(() => ({ seed, start:
     newWorld(Date.UTC(y, m, 1, 8), seed);
   });
   $('reseed').addEventListener('click', () => newWorld(world.t * 3600000, (Math.random() * 1e9) | 0));
-  $('year').value = new Date().getFullYear();
-  $('month').value = new Date().getMonth();
   const hot = window.claude?.hot;
   if (hot?.ready) hot.ready(d => boot(d)); else boot(hot?.data);
 }
