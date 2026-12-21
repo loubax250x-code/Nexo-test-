@@ -1,0 +1,24 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>test</title>
+<style>body{margin:0;background:#000}canvas{display:block}</style></head><body>
+<canvas id="gl"></canvas>
+<script type="module">
+import { Renderer } from './js/gl.js';
+import { World } from './js/world.js';
+import { computeUniforms } from './js/lighting.js';
+const q = new URLSearchParams(location.search);
+const sc = +(q.get('s') || 0.5);
+const W = Math.round(1280 * sc), H = Math.round(720 * sc);
+const t0 = performance.now();
+try {
+  const r = new Renderer(document.getElementById('gl'), W, H);
+  for (const p of r.precompute()) {}
+  const tg = performance.now();
+  const date = q.get('d') ? Date.parse(q.get('d')) : Date.UTC(2026, 11, 21, 11);
+  const world = new World(+(q.get('seed') || 5), date, +(q.get('spin') || 60));
+  if (q.get('snow')) { const v = +q.get('snow'); world.meadow.depth = v; world.meadow.swe = v * 2; world.bands.forEach(b => { b.g.depth = v; b.c.load = 6; }); world.trees.load = 6; world.roof.depth = v * 0.7; world.road.snow = 3; world.road.wear = 0.6; world.road.banks = 20; }
+  const U = computeUniforms(world, { real: 0, frame: 1, wet: 0, drift: [0, 0] });
+  if (q.get('cloud')) U.uCloud = +q.get('cloud');
+  r.shade(U);
+  document.title = 'OK ' + Math.round(tg - t0) + 'ms ' + JSON.stringify({ T: world.lastEnv.T1080.toFixed(1), reg: world.lastEnv.a.reg, cloud: U.uCloud.toFixed(2), P: U.uP.toFixed(2), snow: world.meadow.depth.toFixed(1), expo: U.uExpo.toFixed(2) });
+} catch (e) { document.title = 'ERR'; document.body.insertAdjacentHTML('beforeend', '<pre style="color:#fff">' + e.message + '</pre>'); console.error(e); }
+</script></body></html>

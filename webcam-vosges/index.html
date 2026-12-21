@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Webcam du chalet, Hautes-Vosges</title>
+<meta name="claude:search" content="Simulateur de webcam météo depuis le balcon d'un chalet des Hautes-Vosges à 1080 m, face à une vallée à 700 m. On accélère le temps (1 jour en 24, 5 ou 1 seconde) et on regarde la neige tomber, tenir, fondre sur le sol, les sapins, les toits et la route où passent voitures et déneigeuse. Météo réaliste avec redoux, vagues de froid, mer de nuages, orages et prévisions.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>Webcam du chalet · Hautes-Vosges</h1>
+  <p>Balcon à 1080 m, vue sur la vallée à 700 m et les ballons jusqu'à 1150 m. Climat simulé d'après les normales que tu as fournies.</p>
+</header>
+<main>
+  <section class="cam">
+    <div class="frame">
+      <canvas id="gl"></canvas>
+      <canvas id="ov"></canvas>
+      <div id="loading"><div><p id="loadmsg">Préparation de la scène…</p><div class="lb"><i id="loadbar"></i></div></div></div>
+    </div>
+    <div class="controls">
+      <div class="seg" role="group" aria-label="Vitesse du temps">
+        <button data-speed="0" aria-pressed="false" title="Pause (espace)">Pause</button>
+        <button data-speed="1" aria-pressed="true" title="Touche 1">×1 <small>1 jour = 24 s</small></button>
+        <button data-speed="2" aria-pressed="false" title="Touche 2">×2 <small>1 jour = 5 s</small></button>
+        <button data-speed="4" aria-pressed="false" title="Touche 4">×4 <small>1 jour = 1 s</small></button>
+      </div>
+      <span id="calc" class="calc" title="La météo est recalculée toutes les 2 h de jeu, soit toutes les 2 secondes en ×1">recalcul météo</span>
+      <div class="jump">
+        <label for="month">Aller au</label>
+        <select id="month"><option value="0">1er janvier</option><option value="1">1er février</option><option value="2">1er mars</option><option value="3">1er avril</option><option value="4">1er mai</option><option value="5">1er juin</option><option value="6">1er juillet</option><option value="7">1er août</option><option value="8">1er septembre</option><option value="9">1er octobre</option><option value="10">1er novembre</option><option value="11">1er décembre</option></select>
+        <input id="year" type="number" min="1990" max="2100" aria-label="Année">
+        <button id="goto">Aller</button>
+        <button id="reseed" title="Tire une nouvelle suite de temps à partir de maintenant">Nouvelle météo</button>
+        <span class="mute small">graine <b id="seed"></b></span>
+      </div>
+    </div>
+  </section>
+
+  <section class="grid">
+    <article class="card now">
+      <h2>Maintenant au chalet</h2>
+      <div class="big"><span id="nowT">–</span></div>
+      <p id="nowCond" class="cond">–</p>
+      <dl>
+        <dt>Ressenti</dt><dd id="nowFeel">–</dd>
+        <dt>Précipitations</dt><dd id="nowRate">–</dd>
+        <dt>Vent</dt><dd id="nowWind">–</dd>
+        <dt>Nuages</dt><dd id="nowCloud">–</dd>
+        <dt>Visibilité</dt><dd id="nowVis">–</dd>
+        <dt>Vallée (700 m)</dt><dd id="nowT7">–</dd>
+        <dt>Isotherme 0 °C</dt><dd id="iso0">–</dd>
+        <dt>Limite pluie-neige</dt><dd id="limSnow">–</dd>
+      </dl>
+    </article>
+    <article class="card">
+      <h2>Neige</h2>
+      <dl>
+        <dt>Au sol (1080 m)</dt><dd id="snowGround" class="hl">–</dd>
+        <dt>Fraîche sur 24 h</dt><dd id="snowFresh">–</dd>
+        <dt>Toit du chalet voisin</dt><dd id="snowRoof">–</dd>
+        <dt>Sur les sapins</dt><dd id="snowTrees">–</dd>
+        <dt>Rambarde du balcon</dt><dd id="snowRail">–</dd>
+        <dt>Stalactites</dt><dd id="ice">–</dd>
+        <dt>Fond de vallée (700 m)</dt><dd id="snowValley">–</dd>
+        <dt>Sommets (1150 m)</dt><dd id="snowTop">–</dd>
+      </dl>
+      <h3>Route du col</h3>
+      <dl>
+        <dt>État</dt><dd id="roadState">–</dd>
+        <dt>Neige sur la chaussée</dt><dd id="roadSnow">–</dd>
+        <dt>Sel</dt><dd id="roadSalt">–</dd>
+        <dt>Déneigeuse</dt><dd id="roadPlow">–</dd>
+        <dt>Bitume</dt><dd id="roadT">–</dd>
+      </dl>
+    </article>
+    <article class="card">
+      <h2>Situation</h2>
+      <p class="reg" id="regName">–</p>
+      <p class="mute" id="regDesc">–</p>
+      <dl>
+        <dt>Normale du jour</dt><dd id="normal">–</dd>
+        <dt>Écart à la normale</dt><dd id="anom">–</dd>
+        <dt>Tendance sur 24 h</dt><dd id="trend">–</dd>
+      </dl>
+      <h3>Mois en cours · <span id="mName"></span></h3>
+      <dl>
+        <dt>Température moyenne</dt><dd id="mT">–</dd>
+        <dt>Précipitations</dt><dd id="mP">–</dd>
+        <dt>Neige fraîche</dt><dd id="mS">–</dd>
+      </dl>
+    </article>
+    <article class="card wide">
+      <h2>Prévisions</h2>
+      <div id="fc" class="fc"></div>
+      <p class="small mute">Comme une vraie prévision, elle se trompe d'autant plus que l'échéance est lointaine.</p>
+    </article>
+    <article class="card wide">
+      <h2>30 derniers jours à 1080 m</h2>
+      <canvas id="chart"></canvas>
+      <p class="small mute">Barres : minimum → maximum du jour. Pointillés : normale. En bas : pluie (bleu) et neige (blanc).</p>
+    </article>
+    <article class="card">
+      <h2>Neige selon l'altitude</h2>
+      <div id="profile" class="profile"></div>
+    </article>
+  </section>
+</main>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
