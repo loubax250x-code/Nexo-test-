@@ -103,7 +103,7 @@ export class FireSystem {
     for (const c of this.conns) {
       if (c.kind === 'door') { if (c.door.open || c.door.gone) set(c.a, c.b, 0.35); }
       else if (c.kind === 'window') { if (c.win.broken) set(c.a, -1, 0.35); }
-      else set(c.a, c.b, c.vertical ? 0.3 : 0.4);
+      else if (!(c.area < 0.2)) set(c.a, c.b, c.vertical ? 0.3 : 0.4);
     }
     if (this.S) for (const e of this.S.list) if (e.sep && e.state !== 0 && e.sepArea) set(e.sep[0], e.sep[1], 0.7);
     return V;
@@ -162,8 +162,9 @@ export class FireSystem {
         h.T += (-HL * (h.T - 20)) / inert * dt;
       }
       if (n) {
-        const span = Math.max(60, n.mat.Tign - 170);
-        if (h.T > 170) h.scorch = Math.min(1.2, h.scorch + dt * (h.T - 170) / span * 0.45);
+        // suie et brunissement dès que la flamme lèche la surface
+        const span = Math.max(60, n.mat.Tign - 50);
+        if (h.T > 50) h.scorch = Math.min(1.2, h.scorch + dt * (h.T - 50) / span * (h.heat ? 0.6 : 0.25));
         if (n.state === 0 && h.T >= n.mat.Tign) this.ignite(n, h.lp, 'lighter');
       }
       if (this.decals) this.decals.update(h);
@@ -426,7 +427,7 @@ export class FireSystem {
         else {
           const conc = ra.Vs > 0.01 ? ra.Sm / ra.Vs : 0;
           this._move(ra, null, mv);
-          if (c.pos) this.vents.push({ pos: c.pos, n: c.normal, rate: mv / dt, conc, T: Ta, w: wd, yt: c.yt });
+          if (c.pos) this.vents.push({ pos: c.pos, n: c.normal, rate: mv / dt, conc, T: Ta, w: c.vw || wd, yt: c.yt });
         }
       }
       if (rb && dB > 0.01) {

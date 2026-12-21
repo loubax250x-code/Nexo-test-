@@ -205,7 +205,8 @@ export class Particles {
       let acc = (this.emitAcc.get(vt.pos) || 0) + rate * dt;
       while (acc >= 1) {
         acc -= 1;
-        const sx = vt.pos.x + (vt.n.z !== 0 ? (Math.random() - 0.5) * vt.w : 0), sz = vt.pos.z + (vt.n.x !== 0 ? (Math.random() - 0.5) * vt.w : 0);
+        const up = vt.n.y > 0.5;
+        const sx = vt.pos.x + (vt.n.z !== 0 || up ? (Math.random() - 0.5) * vt.w : 0), sz = vt.pos.z + (vt.n.x !== 0 ? (Math.random() - 0.5) * vt.w : up ? (Math.random() - 0.5) * 1.2 : 0);
         const dk = Math.max(0.04, 0.28 - vt.conc * 0.35);
         const j = this.smoke.spawn(sx, vt.pos.y, sz, vt.n.x * 1.2 + (Math.random() - 0.5) * 0.3, 0.9 + Math.random() * 1.2, vt.n.z * 1.2 + (Math.random() - 0.5) * 0.3, 7 + Math.random() * 6, 0.6, 3.5 + Math.random() * 2, dk, dk * 0.95, dk * 0.9, Math.min(0.75, 0.25 + vt.conc), 0);
         this.smoke.room[j] = -1; this.smoke.ceil[j] = 1e9;

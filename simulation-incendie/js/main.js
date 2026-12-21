@@ -112,6 +112,8 @@ async function build(sound) {
     r.perim = 2 * ((r.x1 - r.x0) + (r.z1 - r.z0));
   });
   setLoad(0.7, 'Mise en place du feu…'); await tick();
+  // fuites d'air : la fumée des combles filtre entre les tuiles, le long du faîtage
+  for (const x of [-4, 0, 4]) conns.push({ kind: 'static', a: 9, b: -1, area: 0.12, yb: 7.6, yt: 8.4, vw: 3.6, pos: new THREE.Vector3(x, 9.9, 0), normal: new THREE.Vector3(0, 1, 0) });
   const fire = new FireSystem(rooms);
   fire.S = S; S.fire = fire;
   fire.conns = conns; fire.windows = windows; fire.doors = doors;
@@ -472,7 +474,8 @@ function loop(now) {
       else st = 'Ne brûle pas';
       info = { name: o.label, mat: 'Matériau : ' + ml, progress: null, status: st };
     }
-  } else if (act && !touch) info = { name: tgt.owner.label, mat: 'E : ' + act.toLowerCase(), progress: null, status: '' };
+  } else if (act && !touch) info = { name: tgt.owner.label, mat: '', progress: null, status: '' };
+  if (info && act && !touch && !firing) info.status = 'Touche E : ' + act.toLowerCase();
   hud.target(info);
   hud.action(touch ? act : null);
   if (firing && !g.wasFiring) sound.click();
@@ -519,6 +522,7 @@ function loop(now) {
     const glow = Math.min(0.3, Math.max(0, r.T - 200) / 1400);
     _c.setRGB(dark + glow, dark * 0.95 + glow * 0.35, dark * 0.9 + glow * 0.08);
     smokeK = inLayer ? k * 0.75 : k * 0.25;
+    if (inLayer && k > 0.35 && player.alive) hud.toast('Fumées épaisses et brûlantes : ' + (touch ? 'baissez-vous (bouton Baisser)' : 'baissez-vous (touche C)') + ' ou sortez', true, 'crouch', 45);
   }
   g.fogD = (g.fogD ?? fogD) + (fogD - (g.fogD ?? fogD)) * Math.min(1, rdt * 3);
   scene.fog.density = g.fogD;

@@ -82,7 +82,7 @@ export class Furn {
   get pos() { return this.mesh.position; }
   get quat() { return this.mesh.quaternion; }
   localBox() { return this.lb; }
-  updateAabb() { this.mesh.updateMatrixWorld(true); this.aabb.copy(this.lb).applyMatrix4(this.mesh.matrixWorld); }
+  updateAabb() { this.mesh.updateWorldMatrix(true, false); this.aabb.copy(this.lb).applyMatrix4(this.mesh.matrixWorld); }
   worldToLocal(p, out = new THREE.Vector3()) { return this.mesh.worldToLocal(out.copy(p)); }
   localToWorld(p, out = new THREE.Vector3()) { return this.mesh.localToWorld(out.copy(p)); }
   writeFire() {
