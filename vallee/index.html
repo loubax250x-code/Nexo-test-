@@ -1,0 +1,1135 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Vallée et barrages</title>
+<meta name="claude:search" content="Jeu 3D de simulation d'eau dans une vallée de montagne réaliste, avec rivières, forêts, érosion et ombres. On trace des barrages d'une rive à l'autre pour faire monter le niveau de l'eau, puis on les casse pour lâcher une vague qui inonde la vallée. Bac à sable façon simulateur de crue, rupture de barrage et hydrologie.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#eef3ef;--mute:#a9b8b2;--glass:rgba(14,22,21,.74);--line:rgba(255,255,255,.12);--acc:#5fd6c8;--warn:#ff8a5c}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;overflow:hidden;background:#2a4a6e;color:var(--ink);font:15px/1.4 Barlow,system-ui,sans-serif;-webkit-user-select:none;user-select:none;touch-action:none}
+canvas{display:block;position:fixed;inset:0;width:100%;height:100%;outline:none}
+button{font:inherit;color:inherit}
+#load{position:fixed;inset:0;z-index:20;display:grid;place-content:center;gap:18px;text-align:center;background:radial-gradient(120% 90% at 50% 100%,#2c4a3f,#122019 70%);transition:opacity .6s}
+#load h1{margin:0;font:700 clamp(40px,8vw,72px)/1 "Barlow Condensed",sans-serif;letter-spacing:.01em}
+#load p{margin:0;color:var(--mute)}
+.bar{width:min(340px,70vw);height:6px;border-radius:3px;background:rgba(255,255,255,.12);overflow:hidden;margin:auto}
+.bar i{display:block;height:100%;width:0;background:var(--acc);transition:width .15s}
+#hud{position:fixed;left:12px;top:12px;z-index:5;padding:10px 14px;border-radius:12px;background:var(--glass);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:1px solid var(--line)}
+#hud b{display:block;font:700 24px/1.05 "Barlow Condensed",sans-serif}
+#stats{color:var(--mute);font-size:13px;font-variant-numeric:tabular-nums}
+#hint{position:fixed;left:50%;bottom:92px;transform:translateX(-50%);z-index:5;padding:7px 14px;border-radius:999px;background:var(--glass);font-size:14px;white-space:nowrap;max-width:94vw;overflow:hidden;text-overflow:ellipsis;pointer-events:none}
+#tools{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:5;display:flex;gap:6px;padding:6px;border-radius:16px;background:var(--glass);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:1px solid var(--line)}
+#tools button{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:72px;min-height:58px;padding:6px 10px;border:0;border-radius:11px;background:transparent;cursor:pointer;font-size:13px;font-weight:500}
+#tools button svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#tools button:hover{background:rgba(255,255,255,.08)}
+#tools button[aria-pressed=true]{background:var(--acc);color:#082622}
+#tools button[data-t=brk][aria-pressed=true]{background:var(--warn);color:#2a0f04}
+button:focus-visible,input:focus-visible{outline:2px solid #fff;outline-offset:2px}
+#panel{position:fixed;right:12px;top:12px;z-index:5;width:250px;border-radius:12px;background:var(--glass);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:1px solid var(--line)}
+#ptog{width:100%;min-height:44px;padding:0 14px;border:0;background:none;text-align:left;font-weight:600;cursor:pointer;display:flex;justify-content:space-between;align-items:center}
+#ptog::after{content:"";width:8px;height:8px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg);margin-top:-4px;transition:transform .2s}
+#panel.shut #ptog::after{transform:rotate(-45deg);margin-top:0}
+#panel.shut #pbody{display:none}
+#panel.shut{width:auto}
+#pbody{padding:0 14px 14px;display:grid;gap:12px}
+label{display:grid;gap:4px;font-size:14px}
+label span{display:flex;justify-content:space-between;color:var(--mute)}
+label output{color:var(--ink);font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;height:28px;accent-color:var(--acc);margin:0}
+.act{min-height:44px;border-radius:10px;border:1px solid var(--line);background:rgba(255,255,255,.06);cursor:pointer;font-weight:500}
+.act:hover{background:rgba(255,255,255,.13)}
+.act.hot{background:var(--warn);border-color:transparent;color:#2a0f04;font-weight:600}
+#tag{position:fixed;z-index:6;padding:4px 9px;border-radius:8px;background:var(--glass);font-size:13px;pointer-events:none;display:none;transform:translate(14px,-130%);white-space:nowrap}
+#toast{position:fixed;left:50%;top:16px;transform:translate(-50%,-160%);visibility:hidden;z-index:8;padding:9px 16px;border-radius:10px;background:#1c2a27;border:1px solid var(--line);transition:transform .25s;max-width:90vw}
+#toast.on{transform:translate(-50%,0);visibility:visible}
+@media(max-width:640px){
+ #hud{padding:7px 10px;max-width:calc(100vw - 150px)}#hud b{font-size:18px}#stats{font-size:12px}
+ #panel{width:200px}
+ #tools button{min-width:60px;padding:6px 6px;font-size:12px}
+ #hint{bottom:86px;font-size:12px}
+}
+</style>
+</head>
+<body>
+<div id="load"><h1>Vallée et barrages</h1><div class="bar"><i id="lbar"></i></div><p id="lmsg">Préparation du relief…</p></div>
+<canvas id="c" tabindex="0"></canvas>
+<div id="hud"><b>Vallée et barrages</b><div id="stats">…</div></div>
+<aside id="panel">
+ <button id="ptog" aria-expanded="true">Réglages</button>
+ <div id="pbody">
+  <label><span>Débit des rivières <output id="oflow">×1</output></span><input type="range" id="flow" min="0" max="5" step="0.1" value="1"></label>
+  <label><span>Vitesse du temps <output id="ospeed">×1</output></span><input type="range" id="speed" min="0.2" max="4" step="0.1" value="1"></label>
+  <button class="act hot" id="ball">Casser tous les barrages</button>
+  <button class="act" id="breset">Réinitialiser l'eau</button>
+  <button class="act" id="bnew">Nouvelle vallée</button>
+ </div>
+</aside>
+<div id="hint"></div>
+<nav id="tools">
+ <button data-t="cam" aria-pressed="false"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M3 12a9 4 0 0 0 18 0M21 12a9 4 0 0 0-14.5-3.2M6 6.5l.5 2.3-2.3.4"/></svg>Caméra</button>
+ <button data-t="dam" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M2 20h20M5 20l2-12h10l2 12M7.5 12h9M8.5 16h7M4 8h16"/></svg>Barrage</button>
+ <button data-t="brk" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M12 2v5M12 17v5M2 12h5M17 12h5M5 5l3.5 3.5M15.5 15.5 19 19M19 5l-3.5 3.5M8.5 15.5 5 19"/></svg>Casser</button>
+ <button data-t="pour" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/></svg>Eau</button>
+</nav>
+<div id="tag"></div>
+<div id="toast"></div>
+
+<!-- Simulation de l'eau (modèle « tuyaux virtuels »), exécutée dans un Web Worker -->
+<script id="simsrc" type="text/plain">
+let N, CELL, AREA, T, B, top, D, fL, fR, fT, fB, brk, src = [], flow = 1, maxD = 1, maxV = 0, snap = null, damList = [];
+const G = 9.81;
+function setB(i) { B[i] = top[i] > T[i] ? top[i] : T[i]; }
+function rebuildDamList() { damList = []; for (let i = 0; i < N * N; i++) if (top[i] > 0) damList.push(i); }
+function step(dt) {
+  for (const s of src) { const v = s.q * flow * dt / AREA; for (let k = 0; k < s.cells.length; k++) D[s.cells[k]] += v * s.w[k]; }
+  const c = dt * G * CELL, damp = 0.9993;
+  for (let y = 1; y < N - 1; y++) {
+    for (let x = 1, i = y * N + 1; x < N - 1; x++, i++) {
+      const d = D[i];
+      if (d <= 1e-5) { fL[i] = fR[i] = fT[i] = fB[i] = 0; continue; }
+      const h = B[i] + d;
+      let l = fL[i] * damp + c * (h - B[i - 1] - D[i - 1]); if (l < 0) l = 0;
+      let r = fR[i] * damp + c * (h - B[i + 1] - D[i + 1]); if (r < 0) r = 0;
+      let t = fT[i] * damp + c * (h - B[i - N] - D[i - N]); if (t < 0) t = 0;
+      let b = fB[i] * damp + c * (h - B[i + N] - D[i + N]); if (b < 0) b = 0;
+      const s = l + r + t + b;
+      if (s > 0) {
+        // frottement du fond (type Manning) puis limitation au volume disponible
+        const v = s / (CELL * (d > 0.05 ? d : 0.05));
+        const fr = 1 / (1 + dt * 0.006 * v / (d * Math.cbrt(d) + 0.02));
+        let k = d * AREA / (s * fr * dt); k = (k < 1 ? k : 1) * fr;
+        l *= k; r *= k; t *= k; b *= k;
+      }
+      fL[i] = l; fR[i] = r; fT[i] = t; fB[i] = b;
+    }
+  }
+  const q = dt / AREA, inf = dt * 0.0006;
+  for (let y = 1; y < N - 1; y++) {
+    for (let x = 1, i = y * N + 1; x < N - 1; x++, i++) {
+      let d = D[i] + q * (fR[i - 1] + fL[i + 1] + fB[i - N] + fT[i + N] - fL[i] - fR[i] - fT[i] - fB[i]);
+      if (d < 0.06) d -= inf;
+      D[i] = d > 0 ? d : 0;
+    }
+  }
+}
+function vel(i) {
+  const d = D[i] > 0.1 ? D[i] : 0.1, k = 0.5 / (CELL * d);
+  return [(fR[i - 1] - fL[i] + fR[i] - fL[i + 1]) * k, (fB[i - N] - fT[i] + fB[i] - fT[i + N]) * k];
+}
+function erodeDams(tot) {
+  let dirty = false;
+  for (const i of damList) {
+    if (top[i] <= 0) continue;
+    let e = 0;
+    for (const j of [i - 1, i + 1, i - N, i + N]) {
+      if (brk[j] && D[j] > 0.3) { const v = vel(j); e += Math.hypot(v[0], v[1]) * Math.min(D[j], 12) * 0.008; }
+    }
+    if (D[i] > 2.5) { const v = vel(i); e += (D[i] - 2.5) * Math.hypot(v[0], v[1]) * 0.001; }
+    if (e > 0) {
+      top[i] -= e * tot;
+      if (top[i] <= T[i] + 0.3) { top[i] = 0; brk[i] = 1; }
+      setB(i); dirty = true;
+    }
+  }
+  if (dirty) rebuildDamList();
+  return dirty;
+}
+function cmd(m) {
+  if (m.t === 'dam') {
+    for (const i of m.cells) { if (T[i] >= m.top) continue; top[i] = m.top; brk[i] = 0; D[i] = 0; fL[i] = fR[i] = fT[i] = fB[i] = 0; setB(i); }
+    rebuildDamList(); return true;
+  }
+  if (m.t === 'break') {
+    let hit = false;
+    for (let y = Math.max(1, Math.floor(m.y - m.r * 2)); y <= Math.min(N - 2, Math.ceil(m.y + m.r * 2)); y++)
+      for (let x = Math.max(1, Math.floor(m.x - m.r * 2)); x <= Math.min(N - 2, Math.ceil(m.x + m.r * 2)); x++) {
+        const i = y * N + x; if (top[i] <= 0) continue;
+        const d = Math.hypot(x - m.x, y - m.y);
+        if (d <= m.r) { top[i] = 0; brk[i] = 1; hit = true; }
+        else if (d <= m.r * 2) { top[i] = T[i] + (top[i] - T[i]) * 0.55; }
+        setB(i);
+      }
+    rebuildDamList(); return hit;
+  }
+  if (m.t === 'pour') {
+    const r = m.r, v = m.vol / AREA;
+    let ws = 0; const cells = [];
+    for (let y = Math.max(1, Math.floor(m.y - r)); y <= Math.min(N - 2, Math.ceil(m.y + r)); y++)
+      for (let x = Math.max(1, Math.floor(m.x - r)); x <= Math.min(N - 2, Math.ceil(m.x + r)); x++) {
+        const w = 1 - Math.hypot(x - m.x, y - m.y) / r; if (w > 0) { cells.push(y * N + x, w); ws += w; }
+      }
+    for (let k = 0; k < cells.length; k += 2) D[cells[k]] += v * cells[k + 1] / ws;
+    return false;
+  }
+  if (m.t === 'flow') { flow = m.v; return false; }
+  if (m.t === 'clear') { top.fill(0); brk.fill(0); for (let i = 0; i < N * N; i++) B[i] = T[i]; damList = []; return true; }
+  if (m.t === 'reset') { D.set(snap[0]); fL.set(snap[1]); fR.set(snap[2]); fT.set(snap[3]); fB.set(snap[4]); return false; }
+  return false;
+}
+function batch(simTime) {
+  let dt = Math.min(0.25, 0.45 * CELL / (Math.sqrt(G * maxD) + maxV + 0.5));
+  let n = Math.ceil(simTime / dt); if (n > 28) n = 28;
+  dt = Math.min(dt, simTime / n);
+  for (let k = 0; k < n; k++) step(dt);
+  return n * dt;
+}
+onmessage = e => {
+  const m = e.data;
+  if (m.t === 'init') {
+    N = m.N; CELL = m.cell; AREA = CELL * CELL; T = m.T; src = m.src;
+    const n = N * N;
+    B = new Float32Array(T); top = new Float32Array(n); D = new Float32Array(n);
+    fL = new Float32Array(n); fR = new Float32Array(n); fT = new Float32Array(n); fB = new Float32Array(n); brk = new Uint8Array(n);
+    flow = 1.8;
+    for (let k = 0; k < m.warm; k++) {
+      if (k === (m.warm * 0.6 | 0)) flow = 1;
+      step(0.2);
+      if (k % 150 === 0) postMessage({ t: 'prog', v: k / m.warm });
+    }
+    flow = m.flow;
+    snap = [D.slice(), fL.slice(), fR.slice(), fT.slice(), fB.slice()];
+    postMessage({ t: 'ready', D: D.slice() });
+    return;
+  }
+  if (m.t === 'step') {
+    let damChanged = false, hits = [];
+    for (const c of m.cmds) { const r = cmd(c); if (r) damChanged = true; if (c.t === 'break') hits.push(r); }
+    const tot = batch(m.simTime);
+    if (damList.length && erodeDams(tot)) damChanged = true;
+    const o = m.buf; let vol = 0; maxD = 0.5; maxV = 0;
+    for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+      const i = y * N + x, d = D[i];
+      o[i * 3] = d; o[i * 3 + 1] = 0; o[i * 3 + 2] = 0;
+      if (d > 0.02 && x > 0 && y > 0 && x < N - 1 && y < N - 1) {
+        vol += d; if (d > maxD) maxD = d;
+        const v = vel(i); o[i * 3 + 1] = v[0]; o[i * 3 + 2] = v[1];
+        const s = Math.abs(v[0]) + Math.abs(v[1]); if (s > maxV) maxV = s;
+      }
+    }
+    if (maxV > 40) maxV = 40;
+    const msg = { t: 'out', buf: o, vol: vol * AREA, simTime: tot, hits };
+    const tr = [o.buffer];
+    if (damChanged) { msg.top = top.slice(); tr.push(msg.top.buffer); }
+    postMessage(msg, tr);
+  }
+};
+</script>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+{
+const $ = id => document.getElementById(id);
+const S = 1200, R = 513, RS = S / (R - 1), N = 256, CELL = S / N;
+const COARSE = matchMedia('(pointer:coarse)').matches;
+const SUN = new THREE.Vector3(-0.55, 0.42, -0.62).normalize();
+
+/* ---------- état sauvegardé entre les versions ---------- */
+const hot = window.claude && window.claude.hot;
+let saved = {};
+const state = { seed: 0, tool: 'dam', flow: 1, speed: 1, cam: null };
+
+/* ---------- bruit ---------- */
+function mulberry(a) { return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+function simplex(rand) {
+  const p = new Uint8Array(512), a = [...Array(256).keys()];
+  for (let i = 255; i > 0; i--) { const j = rand() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; }
+  for (let i = 0; i < 512; i++) p[i] = a[i & 255];
+  const gx = [1, -1, 1, -1, 1, -1, 0, 0], gy = [1, 1, -1, -1, 0, 0, 1, -1];
+  const F2 = 0.5 * (Math.sqrt(3) - 1), G2 = (3 - Math.sqrt(3)) / 6;
+  return (x, y) => {
+    const s = (x + y) * F2, i = Math.floor(x + s), j = Math.floor(y + s), t = (i + j) * G2;
+    const x0 = x - i + t, y0 = y - j + t, i1 = x0 > y0 ? 1 : 0, j1 = 1 - i1;
+    const x1 = x0 - i1 + G2, y1 = y0 - j1 + G2, x2 = x0 - 1 + 2 * G2, y2 = y0 - 1 + 2 * G2;
+    const ii = i & 255, jj = j & 255;
+    let n = 0, q;
+    q = 0.5 - x0 * x0 - y0 * y0; if (q > 0) { const g = p[ii + p[jj]] & 7; q *= q; n += q * q * (gx[g] * x0 + gy[g] * y0); }
+    q = 0.5 - x1 * x1 - y1 * y1; if (q > 0) { const g = p[ii + i1 + p[jj + j1]] & 7; q *= q; n += q * q * (gx[g] * x1 + gy[g] * y1); }
+    q = 0.5 - x2 * x2 - y2 * y2; if (q > 0) { const g = p[ii + 1 + p[jj + 1]] & 7; q *= q; n += q * q * (gx[g] * x2 + gy[g] * y2); }
+    return 70 * n;
+  };
+}
+const smooth = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+const tick = () => new Promise(r => setTimeout(r, 0));
+function progress(v, msg) { $('lbar').style.width = (v * 100).toFixed(1) + '%'; if (msg) $('lmsg').textContent = msg; }
+
+/* ---------- monde ---------- */
+let H, Tsim, top, wetF, gravel, shadowSim, trees = [], rivers;
+let scene, camera, renderer, terrain, skirt, water, damMesh, coniferMesh, broadMesh, worker, simReady = false, simBusy = false, cmds = [];
+let wetTex, wetData, simBuf, pieces = [], dams = [], volume = 0, simClock = 0;
+
+function hAt(x, z) {
+  let gx = (x + S / 2) / RS, gz = (z + S / 2) / RS;
+  gx = Math.min(R - 1.001, Math.max(0, gx)); gz = Math.min(R - 1.001, Math.max(0, gz));
+  const ix = gx | 0, iz = gz | 0, fx = gx - ix, fz = gz - iz, i = iz * R + ix;
+  return (H[i] * (1 - fx) + H[i + 1] * fx) * (1 - fz) + (H[i + R] * (1 - fx) + H[i + R + 1] * fx) * fz;
+}
+const simIdx = (x, z) => { const i = Math.floor((x + S / 2) / CELL), j = Math.floor((z + S / 2) / CELL); return (i < 0 || j < 0 || i >= N || j >= N) ? -1 : j * N + i; };
+function hEff(x, z) {
+  if (x < -S / 2 || z < -S / 2 || x > S / 2 || z > S / 2) return -1e4;
+  const h = hAt(x, z), k = simIdx(x, z);
+  return k >= 0 && top[k] > h ? top[k] : h;
+}
+
+/* Rivières : tracés en méandres avec altitude du lit décroissante */
+function makeRivers(rand) {
+  const ph = () => rand() * 6.283;
+  const a1 = ph(), a2 = ph(), a3 = ph();
+  const main = [], trib = [], n = 220;
+  const xc = S * (0.46 + rand() * 0.08);
+  const bed = t => 150 - 140 * Math.pow(t, 0.9);
+  for (let k = 0; k <= n; k++) {
+    const t = k / n;
+    main.push([xc + 115 * Math.sin(t * 5.3 + a1) * (0.4 + t) + 40 * Math.sin(t * 14 + a2), 60 + t * (S + 80 - 60), bed(t)]);
+  }
+  const tj = 0.5 + rand() * 0.1, J = main[Math.round(tj * n)], side = rand() < 0.5 ? -1 : 1;
+  const sx = side < 0 ? 70 : S - 70, sz = 80 + rand() * 200;
+  for (let k = 0; k <= 160; k++) {
+    const s = k / 160, px = sx + (J[0] - sx) * s, pz = sz + (J[1] - sz) * s;
+    const dx = J[0] - sx, dz = J[1] - sz, L = Math.hypot(dx, dz), w = 45 * Math.sin(s * 9 + a3) * Math.sin(s * Math.PI);
+    trib.push([px - dz / L * w, pz + dx / L * w, 195 + (J[2] + 0.8 - 195) * Math.pow(s, 0.8)]);
+  }
+  return [{ pts: main, fw: 38, W: 430, ch: 10, q: 650 }, { pts: trib, fw: 24, W: 280, ch: 7, q: 320 }];
+}
+function segDist(px, pz, P, k) {
+  const a = P[k], b = P[k + 1], dx = b[0] - a[0], dz = b[1] - a[1];
+  let t = ((px - a[0]) * dx + (pz - a[1]) * dz) / (dx * dx + dz * dz); t = t < 0 ? 0 : t > 1 ? 1 : t;
+  const x = a[0] + dx * t - px, z = a[1] + dz * t - pz;
+  return [Math.hypot(x, z), a[2] + (b[2] - a[2]) * t];
+}
+function riverFields(rv) {
+  // distance et altitude du lit : grille grossière interpolée, puis exacte près du cours d'eau
+  const C = 129, cs = S / (C - 1), P = rv.pts, dc = new Float32Array(C * C), bc = new Float32Array(C * C);
+  for (let j = 0; j < C; j++) for (let i = 0; i < C; i++) {
+    let best = 1e9, bb = 0;
+    for (let k = 0; k < P.length - 1; k++) { const r = segDist(i * cs, j * cs, P, k); if (r[0] < best) { best = r[0]; bb = r[1]; } }
+    dc[j * C + i] = best; bc[j * C + i] = bb;
+  }
+  const d = new Float32Array(R * R), b = new Float32Array(R * R);
+  for (let j = 0; j < R; j++) for (let i = 0; i < R; i++) {
+    const gx = i * RS / cs, gz = j * RS / cs, ix = Math.min(C - 2, gx | 0), iz = Math.min(C - 2, gz | 0), fx = gx - ix, fz = gz - iz, c = iz * C + ix;
+    const L = (A) => (A[c] * (1 - fx) + A[c + 1] * fx) * (1 - fz) + (A[c + C] * (1 - fx) + A[c + C + 1] * fx) * fz;
+    d[j * R + i] = L(dc); b[j * R + i] = L(bc);
+  }
+  const near = 75, ex = new Float32Array(R * R).fill(1e9), eb = new Float32Array(R * R);
+  for (let k = 0; k < P.length - 1; k++) {
+    const x0 = Math.max(0, Math.floor((Math.min(P[k][0], P[k + 1][0]) - near) / RS)), x1 = Math.min(R - 1, Math.ceil((Math.max(P[k][0], P[k + 1][0]) + near) / RS));
+    const z0 = Math.max(0, Math.floor((Math.min(P[k][1], P[k + 1][1]) - near) / RS)), z1 = Math.min(R - 1, Math.ceil((Math.max(P[k][1], P[k + 1][1]) + near) / RS));
+    for (let j = z0; j <= z1; j++) for (let i = x0; i <= x1; i++) {
+      const r = segDist(i * RS, j * RS, P, k), q = j * R + i;
+      if (r[0] < ex[q]) { ex[q] = r[0]; eb[q] = r[1]; }
+    }
+  }
+  for (let q = 0; q < R * R; q++) if (ex[q] < near) { d[q] = ex[q]; b[q] = eb[q]; }
+  rv.d = d; rv.b = b;
+}
+
+async function genTerrain(seed) {
+  const rand = mulberry(seed), n1 = simplex(rand), n2 = simplex(rand), n3 = simplex(rand);
+  const fbm = (f, x, y, o) => { let s = 0, a = 0.5, m = 1; for (let k = 0; k < o; k++) { s += a * f(x * m, y * m); m *= 2.02; a *= 0.5; } return s; };
+  const ridged = (x, y) => { let s = 0, a = 0.5, m = 1, w = 1; for (let k = 0; k < 6; k++) { let v = 1 - Math.abs(n1(x * m, y * m)); v *= v * w; w = Math.min(1, v * 1.6); s += v * a; m *= 2.03; a *= 0.5; } return s; };
+  rivers = makeRivers(rand);
+  progress(0.02, 'Tracé des rivières…'); await tick();
+  for (const rv of rivers) { riverFields(rv); await tick(); }
+  progress(0.08, 'Relief des montagnes…'); await tick();
+  H = new Float32Array(R * R);
+  const [A, Bv] = rivers;
+  for (let j = 0; j < R; j++) {
+    for (let i = 0; i < R; i++) {
+      const x = i * RS, z = j * RS, q = j * R + i;
+      const wx = x + 90 * n2(x * 0.0018, z * 0.0018), wz = z + 90 * n2(x * 0.0018 + 7.1, z * 0.0018 + 3.3);
+      const M = 45 + 250 * ridged(wx * 0.0021, wz * 0.0021) * (0.55 + 0.6 * (fbm(n3, x * 0.0011, z * 0.0011, 3) + 0.5)) + 25 * fbm(n2, x * 0.008, z * 0.008, 3);
+      let hv = 1e9, vmin = 1;
+      for (const rv of [A, Bv]) {
+        const d = rv.d[q], b = rv.b[q], fw = rv.fw * (0.8 + 0.45 * (n3(x * 0.004, z * 0.004) + 0.5));
+        const u = Math.max(0, d - fw) / rv.W, v = smooth(0, 1, u);
+        const h = b + 1.8 * Math.min(1, d / fw) + (M + 15) * Math.pow(v, 1.25);
+        if (h < hv) { hv = h; vmin = v; }
+      }
+      // petits reliefs du fond de vallée (plaine) et des versants
+      hv += 0.7 * n2(x * 0.03, z * 0.03) * (1 - vmin) + 9 * fbm(n3, x * 0.02, z * 0.02, 3) * vmin;
+      H[q] = hv;
+    }
+    if (j % 64 === 0) { progress(0.08 + 0.12 * j / R); await tick(); }
+  }
+  // érosion hydraulique par gouttes
+  await erode(H, rand);
+  carveChannels();
+}
+
+async function erode(Hm, rand) {
+  const drops = COARSE ? 70000 : 110000, inertia = 0.05, cap = 4, minSlope = 0.01, dep = 0.3, ero = 0.35, evap = 0.015, grav = 4, life = 32, rad = 3;
+  for (let i = 0; i < Hm.length; i++) Hm[i] /= RS;
+  const bo = [], bwx = [], bwy = [], bw = []; let ws = 0;
+  for (let y = -rad; y <= rad; y++) for (let x = -rad; x <= rad; x++) { const d = Math.hypot(x, y); if (d < rad) { bwx.push(x); bwy.push(y); bw.push(1 - d / rad); ws += 1 - d / rad; } }
+  for (let k = 0; k < bw.length; k++) { bw[k] /= ws; bo.push(bwy[k] * R + bwx[k]); }
+  const chunk = 5000;
+  for (let n = 0; n < drops; n++) {
+    let x = 1 + rand() * (R - 3), y = 1 + rand() * (R - 3), dx = 0, dy = 0, sp = 1, wa = 1, sed = 0;
+    for (let l = 0; l < life; l++) {
+      const ix = x | 0, iy = y | 0, fx = x - ix, fy = y - iy, i = iy * R + ix;
+      const h00 = Hm[i], h10 = Hm[i + 1], h01 = Hm[i + R], h11 = Hm[i + R + 1];
+      const gx = (h10 - h00) * (1 - fy) + (h11 - h01) * fy, gy = (h01 - h00) * (1 - fx) + (h11 - h10) * fx;
+      const h = h00 * (1 - fx) * (1 - fy) + h10 * fx * (1 - fy) + h01 * (1 - fx) * fy + h11 * fx * fy;
+      dx = dx * inertia - gx * (1 - inertia); dy = dy * inertia - gy * (1 - inertia);
+      const len = Math.hypot(dx, dy); if (len < 1e-7) break;
+      dx /= len; dy /= len; x += dx; y += dy;
+      if (x < 1 || y < 1 || x >= R - 2 || y >= R - 2) break;
+      const jx = x | 0, jy = y | 0, ex = x - jx, ey = y - jy, j = jy * R + jx;
+      const nh = Hm[j] * (1 - ex) * (1 - ey) + Hm[j + 1] * ex * (1 - ey) + Hm[j + R] * (1 - ex) * ey + Hm[j + R + 1] * ex * ey;
+      const dh = nh - h, capa = Math.max(-dh, minSlope) * sp * wa * cap;
+      if (sed > capa || dh > 0) {
+        const amt = dh > 0 ? Math.min(dh, sed) : (sed - capa) * dep;
+        sed -= amt;
+        Hm[i] += amt * (1 - fx) * (1 - fy); Hm[i + 1] += amt * fx * (1 - fy); Hm[i + R] += amt * (1 - fx) * fy; Hm[i + R + 1] += amt * fx * fy;
+      } else {
+        const amt = Math.min((capa - sed) * ero, -dh);
+        const edge = ix < rad || iy < rad || ix >= R - rad || iy >= R - rad;
+        for (let k = 0; k < bo.length; k++) {
+          if (edge) { const ax = ix + bwx[k], ay = iy + bwy[k]; if (ax < 0 || ay < 0 || ax >= R || ay >= R) continue; }
+          const q = i + bo[k], w = amt * bw[k], dq = Hm[q] < w ? Hm[q] : w;
+          Hm[q] -= dq; sed += dq;
+        }
+      }
+      sp = Math.sqrt(Math.max(0, sp * sp + dh * grav)); wa *= 1 - evap;
+    }
+    if (n % chunk === 0) { progress(0.2 + 0.4 * n / drops, 'Érosion du relief…'); await tick(); }
+  }
+  for (let i = 0; i < Hm.length; i++) Hm[i] *= RS;
+}
+
+function carveChannels() {
+  // lit de la rivière : profil en U, toujours en pente vers l'aval
+  for (const rv of rivers) for (let q = 0; q < R * R; q++) {
+    const d = rv.d[q]; if (d > rv.ch + 30) continue;
+    const t = d < rv.ch ? rv.b[q] - 2.8 * (1 - (d / rv.ch) ** 2) : rv.b[q] + (d - rv.ch) * 0.12;
+    if (t < H[q]) H[q] = t;
+  }
+}
+
+/* ---------- ombres et occlusion pré-calculées ---------- */
+async function bakeLight() {
+  const sh = new Float32Array(R * R), hz = Math.hypot(SUN.x, SUN.z), dx = SUN.x / hz, dz = SUN.z / hz, tn = SUN.y / hz;
+  for (let j = 0; j < R; j++) {
+    for (let i = 0; i < R; i++) {
+      const h0 = H[j * R + i] + 0.6; let m = 1, t = 1;
+      while (t < 420) {
+        const px = i + dx * t, pz = j + dz * t;
+        if (px < 0 || pz < 0 || px > R - 1 || pz > R - 1) break;
+        const g = H[(pz | 0) * R + (px | 0)], ray = h0 + tn * t * RS, diff = ray - g;
+        if (diff < 0) { m = 0; break; }
+        const v = diff / (t * RS * 0.05); if (v < m) m = v;
+        t += 1 + t * 0.035;
+      }
+      sh[j * R + i] = m * m * (3 - 2 * m);
+    }
+    if (j % 48 === 0) { progress(0.62 + 0.18 * j / R, 'Lumière et ombres…'); await tick(); }
+  }
+  const blur = (src, rad) => {
+    const a = new Float32Array(R * R), b = new Float32Array(R * R);
+    for (let j = 0; j < R; j++) { let s = 0, c = 0; for (let i = -rad; i < R; i++) { if (i + rad < R) { s += src[j * R + i + rad]; c++; } if (i - rad - 1 >= 0) { s -= src[j * R + i - rad - 1]; c--; } if (i >= 0) a[j * R + i] = s / c; } }
+    for (let i = 0; i < R; i++) { let s = 0, c = 0; for (let j = -rad; j < R; j++) { if (j + rad < R) { s += a[(j + rad) * R + i]; c++; } if (j - rad - 1 >= 0) { s -= a[(j - rad - 1) * R + i]; c--; } if (j >= 0) b[j * R + i] = s / c; } }
+    return b;
+  };
+  const b1 = blur(H, 6), b2 = blur(H, 30), ao = new Float32Array(R * R);
+  for (let q = 0; q < R * R; q++) ao[q] = Math.min(1, Math.max(0.32, 1 - 0.022 * (b1[q] - H[q]) - 0.0035 * (b2[q] - H[q])));
+  return [sh, ao];
+}
+
+/* ---------- shaders ---------- */
+const GLC = `
+uniform vec3 sunDir; uniform vec3 sunCol; uniform vec3 camPos; uniform float time;
+vec3 sky(vec3 d){
+  vec3 hor=vec3(.36,.50,.72), zen=vec3(.05,.14,.42);
+  vec3 c=mix(hor,zen,pow(clamp(d.y,0.,1.),.5));
+  c=mix(c,vec3(.30,.36,.42),clamp(-d.y*5.,0.,1.));
+  float s=max(dot(d,sunDir),0.);
+  return c+sunCol*(.05*pow(s,5.)+.22*pow(s,60.));
+}
+vec3 fogit(vec3 col, vec3 wp){
+  vec3 v=wp-camPos; float dist=length(v);
+  float f=(1.-exp(-dist*.00009))*.8;
+  vec3 dd=v/dist; vec3 fc=sky(normalize(vec3(dd.x,.03,dd.z)));
+  return mix(col,fc,f);
+}
+vec3 finish(vec3 c){ c=(c*(2.51*c+.03))/(c*(2.43*c+.59)+.14); return pow(clamp(c,0.,1.),vec3(1./2.2)); }
+float hash(vec2 p){ p=fract(p*vec2(123.34,456.21)); p+=dot(p,p+45.32); return fract(p.x*p.y); }
+float vnoise(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.-2.*f);
+  return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+vec2(1,1)),f.x),f.y); }
+float fbm(vec2 p){ float s=0., a=.5; for(int k=0;k<4;k++){ s+=a*vnoise(p); p=p*2.03+vec2(1.7,9.2); a*=.5; } return s; }
+`;
+const U = { sunDir: { value: SUN }, sunCol: { value: new THREE.Vector3(3.1, 2.85, 2.5) }, camPos: { value: new THREE.Vector3() }, time: { value: 0 } };
+
+const terrainVS = `
+attribute vec2 aSh; varying vec3 vW; varying vec3 vN; varying vec2 vSh;
+void main(){ vec4 w=modelMatrix*vec4(position,1.); vW=w.xyz; vN=normal; vSh=aSh; gl_Position=projectionMatrix*viewMatrix*w; }`;
+const terrainFS = GLC + `
+uniform sampler2D wetTex; uniform float S;
+varying vec3 vW; varying vec3 vN; varying vec2 vSh;
+void main(){
+  vec3 n=normalize(vN); float slope=1.-n.y; float h=vW.y; vec2 p=vW.xz;
+  float n1=fbm(p*.011), n2=fbm(p*.08), n3=vnoise(p*.7), n4=fbm(p*.25);
+  vec3 grass=mix(vec3(.045,.085,.022),vec3(.10,.13,.04),n1);
+  grass=mix(grass,vec3(.035,.06,.025),smoothstep(.5,.75,fbm(p*.03+3.))*.8);
+  grass*=.8+.4*n4;
+  vec3 dry=mix(vec3(.17,.15,.08),vec3(.24,.21,.12),n2);
+  vec3 rock=mix(vec3(.10,.095,.085),vec3(.24,.22,.20),n2)*(.75+.5*n3);
+  rock=mix(rock,rock*vec3(1.1,.95,.8),smoothstep(.4,.7,n1));
+  vec3 snow=vec3(.82,.85,.9);
+  float alt=h+(n1-.5)*70.;
+  vec3 c=mix(grass,dry,smoothstep(150.,230.,alt));
+  c=mix(c,rock,smoothstep(.30,.46,slope+(n2-.5)*.28));
+  c=mix(c,snow,smoothstep(255.,285.,alt)*(1.-smoothstep(.42,.58,slope+(n3-.5)*.1)));
+  vec4 w=texture2D(wetTex,(p+S*.5)/S);
+  vec3 gravel=mix(vec3(.16,.15,.13),vec3(.30,.28,.25),n3);
+  c=mix(c,gravel,w.g*.85);
+  c=mix(c,c*vec3(.42,.38,.33)+vec3(.035,.028,.016),w.r);
+  float diff=max(dot(n,sunDir),0.)*vSh.x;
+  vec3 amb=mix(vec3(.10,.09,.075),vec3(.30,.38,.52),n.y*.5+.5)*vSh.y;
+  vec3 col=c*(diff*sunCol+amb*.9);
+  gl_FragColor=vec4(finish(fogit(col,vW)),1.);
+}`;
+const waterVS = `
+attribute float aH; attribute vec2 aN; attribute vec3 aW;
+varying vec3 vW; varying vec3 vN; varying vec3 vWat;
+void main(){ vec3 p=vec3(position.x,aH,position.z); vW=p; vN=vec3(aN.x,1.,aN.y); vWat=aW; gl_Position=projectionMatrix*viewMatrix*vec4(p,1.); }`;
+const waterFS = GLC + `
+uniform sampler2D wetTex; uniform float S;
+varying vec3 vW; varying vec3 vN; varying vec3 vWat;
+vec2 grad(vec2 p){ float e=.06; float c=fbm(p); return vec2(fbm(p+vec2(e,0.))-c,fbm(p+vec2(0.,e))-c)/e; }
+void main(){
+  float depth=vWat.x; if(depth<.06) discard;
+  vec2 vel=vWat.yz; float sp=length(vel);
+  vec2 p=vW.xz*.09;
+  float ph0=fract(time*.22), ph1=fract(time*.22+.5);
+  vec2 fl=vel*.09*4.5;
+  vec2 g=grad(p-fl*ph0)*(1.-abs(ph0*2.-1.))+grad(p-fl*ph1+vec2(.37,.71))*(1.-abs(ph1*2.-1.));
+  g+=grad(p*2.3+vec2(time*.05,-time*.04))*.5;
+  float st=.035+min(sp,8.)*.018;
+  vec3 n=normalize(normalize(vN)+vec3(-g.x,0.,-g.y)*st);
+  vec3 V=normalize(camPos-vW);
+  float fres=.02+.98*pow(1.-max(dot(n,V),0.),5.);
+  vec3 Rf=reflect(-V,n); Rf.y=abs(Rf.y);
+  float shd=texture2D(wetTex,(vW.xz+S*.5)/S).b;
+  vec3 refl=sky(Rf)*.75;
+  float turb=smoothstep(2.,8.,sp);
+  vec3 deep=vec3(.006,.03,.04), shallow=vec3(.03,.085,.075), mud=vec3(.14,.10,.055);
+  vec3 body=mix(shallow,deep,1.-exp(-depth*.12));
+  body=mix(body,mud,turb*.65);
+  body*=(sunCol*max(sunDir.y,0.)*.55*(.35+.65*shd)+vec3(.35,.42,.5));
+  float alpha=1.-exp(-depth*(1.1+turb*3.));
+  float sd=max(dot(Rf,sunDir),0.);
+  vec3 spec=sunCol*(pow(sd,500.)*4.+pow(sd,60.)*.1)*shd;
+  vec3 col=mix(body,refl,fres)+spec;
+  float fn=fbm(vW.xz*.22-vel*time*.18);
+  float foam=smoothstep(5.,13.,sp)*smoothstep(.55,.8,fn)*.55+(1.-smoothstep(.06,.3,depth))*.12*fn;
+  foam=clamp(foam,0.,1.);
+  col=mix(col,vec3(.75,.78,.78)*(.45+.55*shd),foam);
+  alpha=clamp(max(alpha,fres*.6)+foam,0.,1.)*smoothstep(.06,.25,depth);
+  gl_FragColor=vec4(finish(fogit(col,vW)),alpha);
+}`;
+const treeVS = `
+attribute float aSh; varying vec3 vC; varying vec3 vW; varying vec3 vN; varying float vAO; varying float vS;
+void main(){
+  vec4 w=modelMatrix*instanceMatrix*vec4(position,1.); vW=w.xyz;
+  vN=normalize(mat3(instanceMatrix)*normal); vC=instanceColor; vAO=.35+.65*clamp(position.y,0.,1.); vS=aSh;
+  gl_Position=projectionMatrix*viewMatrix*w; }`;
+const treeFS = GLC + `
+varying vec3 vC; varying vec3 vW; varying vec3 vN; varying float vAO; varying float vS;
+void main(){
+  vec3 n=normalize(vN);
+  float diff=max(dot(n,sunDir)*.65+.35,0.)*vS;
+  vec3 amb=mix(vec3(.08,.08,.06),vec3(.26,.33,.45),n.y*.5+.5);
+  vec3 col=vC*(diff*sunCol*.8+amb)*vAO;
+  gl_FragColor=vec4(finish(fogit(col,vW)),1.);
+}`;
+const damVS = `
+varying vec3 vW; varying vec3 vL;
+void main(){ vec4 w=modelMatrix*instanceMatrix*vec4(position,1.); vW=w.xyz; vL=position; gl_Position=projectionMatrix*viewMatrix*w; }`;
+const damFS = GLC + `
+varying vec3 vW; varying vec3 vL;
+void main(){
+  vec3 n=normalize(cross(dFdx(vW),dFdy(vW)));
+  if(dot(n,camPos-vW)<0.) n=-n;
+  float k=fbm(vW.xz*.4+vW.y*.3);
+  vec3 c=mix(vec3(.24,.23,.21),vec3(.36,.35,.32),k);
+  c*=.88+.12*step(.08,fract(vW.y/2.5));
+  c=mix(c,vec3(.12,.11,.10),smoothstep(.6,.0,vL.y)*.25);
+  if(n.y>.9) c=vec3(.42,.41,.38)*(0.85+.3*k);
+  float diff=max(dot(n,sunDir),0.);
+  vec3 amb=mix(vec3(.1,.1,.09),vec3(.3,.37,.5),n.y*.5+.5);
+  gl_FragColor=vec4(finish(fogit(c*(diff*sunCol+amb),vW)),1.);
+}`;
+const skirtFS = GLC + `
+varying vec3 vW; varying vec3 vN;
+void main(){
+  float k=fbm(vec2(vW.x+vW.z,vW.y*3.)*.08);
+  float band=fbm(vec2((vW.x+vW.z)*.01,vW.y*.12));
+  vec3 c=mix(vec3(.10,.075,.05),vec3(.2,.16,.12),band)*(.8+.4*k);
+  c=mix(c,vec3(.05,.07,.03),smoothstep(-4.,0.,vW.y-0.));
+  float diff=max(dot(normalize(vN),sunDir),0.);
+  gl_FragColor=vec4(finish(fogit(c*(diff*sunCol*.6+vec3(.25,.27,.3)),vW)),1.);
+}`;
+
+function mat(vs, fs, extra, opts) {
+  return new THREE.ShaderMaterial(Object.assign({ uniforms: Object.assign({}, U, extra || {}), vertexShader: vs, fragmentShader: fs, extensions: { derivatives: true } }, opts || {}));
+}
+
+/* ---------- scène ---------- */
+function initRenderer() {
+  renderer = new THREE.WebGLRenderer({ canvas: $('c'), antialias: !COARSE, powerPreference: 'high-performance' });
+  renderer.setPixelRatio(Math.min(devicePixelRatio, COARSE ? 1.5 : 1.75));
+  renderer.setSize(innerWidth, innerHeight, false);
+  camera = new THREE.PerspectiveCamera(50, innerWidth / innerHeight, 2, 12000);
+  addEventListener('resize', () => { renderer.setSize(innerWidth, innerHeight, false); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); });
+}
+function buildScene(sh, ao) {
+  if (scene) scene.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material) o.material.dispose(); });
+  scene = new THREE.Scene();
+  // ciel
+  const skyM = mat(`varying vec3 vD; void main(){ vD=normalize(position); vec4 p=projectionMatrix*viewMatrix*vec4(position+cameraPosition,1.); gl_Position=p.xyww; }`,
+    GLC + `varying vec3 vD; void main(){ vec3 d=normalize(vD); vec3 c=sky(d); float s=max(dot(d,sunDir),0.); c+=sunCol*smoothstep(.9994,.9998,s)*6.; gl_FragColor=vec4(finish(c),1.); }`,
+    null, { side: THREE.BackSide, depthWrite: false });
+  const skyMesh = new THREE.Mesh(new THREE.SphereGeometry(100, 32, 16), skyM); skyMesh.frustumCulled = false; skyMesh.renderOrder = -1; scene.add(skyMesh);
+
+  // terrain
+  const pos = new Float32Array(R * R * 3), nor = new Float32Array(R * R * 3), shA = new Float32Array(R * R * 2);
+  for (let j = 0; j < R; j++) for (let i = 0; i < R; i++) {
+    const q = j * R + i;
+    pos[q * 3] = i * RS - S / 2; pos[q * 3 + 1] = H[q]; pos[q * 3 + 2] = j * RS - S / 2;
+    const hl = H[j * R + Math.max(0, i - 1)], hr = H[j * R + Math.min(R - 1, i + 1)], hu = H[Math.max(0, j - 1) * R + i], hd = H[Math.min(R - 1, j + 1) * R + i];
+    const nx = (hl - hr) / (2 * RS), nz = (hu - hd) / (2 * RS), l = Math.hypot(nx, 1, nz);
+    nor[q * 3] = nx / l; nor[q * 3 + 1] = 1 / l; nor[q * 3 + 2] = nz / l;
+    shA[q * 2] = sh[q]; shA[q * 2 + 1] = ao[q];
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  g.setAttribute('normal', new THREE.BufferAttribute(nor, 3));
+  g.setAttribute('aSh', new THREE.BufferAttribute(shA, 2));
+  g.setIndex(gridIndex(R));
+  wetData = new Uint8Array(N * N * 4);
+  wetTex = new THREE.DataTexture(wetData, N, N, THREE.RGBAFormat);
+  wetTex.magFilter = wetTex.minFilter = THREE.LinearFilter;
+  terrain = new THREE.Mesh(g, mat(terrainVS, terrainFS, { wetTex: { value: wetTex }, S: { value: S } }));
+  scene.add(terrain);
+
+  // bords du bloc (coupe de terrain)
+  const sp = [], sn = [], si = [];
+  const edge = (pts, nx, nz) => {
+    const b = sp.length / 3;
+    for (const [x, z, h] of pts) { sp.push(x, h, z, x, -70, z); sn.push(nx, 0, nz, nx, 0, nz); }
+    for (let k = 0; k < pts.length - 1; k++) { const a = b + k * 2; si.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); }
+  };
+  const side = f => { const a = []; for (let k = 0; k < R; k++) a.push(f(k)); return a; };
+  edge(side(k => [k * RS - S / 2, -S / 2, H[k]]), 0, -1);
+  edge(side(k => [k * RS - S / 2, S / 2, H[(R - 1) * R + k]]), 0, 1);
+  edge(side(k => [-S / 2, k * RS - S / 2, H[k * R]]), -1, 0);
+  edge(side(k => [S / 2, k * RS - S / 2, H[k * R + R - 1]]), 1, 0);
+  const sg = new THREE.BufferGeometry();
+  sg.setAttribute('position', new THREE.Float32BufferAttribute(sp, 3));
+  sg.setAttribute('normal', new THREE.Float32BufferAttribute(sn, 3));
+  sg.setIndex(si);
+  skirt = new THREE.Mesh(sg, mat(`varying vec3 vW; varying vec3 vN; void main(){ vW=position; vN=normal; gl_Position=projectionMatrix*viewMatrix*vec4(position,1.); }`, skirtFS, null, { side: THREE.DoubleSide }));
+  scene.add(skirt);
+
+  // eau
+  const wp = new Float32Array(N * N * 3);
+  for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { const q = j * N + i; wp[q * 3] = (i + 0.5) * CELL - S / 2; wp[q * 3 + 2] = (j + 0.5) * CELL - S / 2; }
+  const wg = new THREE.BufferGeometry();
+  wg.setAttribute('position', new THREE.BufferAttribute(wp, 3));
+  for (const [nm, sz] of [['aH', 1], ['aN', 2], ['aW', 3]]) { const a = new THREE.BufferAttribute(new Float32Array(N * N * sz), sz); a.setUsage(THREE.DynamicDrawUsage); wg.setAttribute(nm, a); }
+  for (let q = 0; q < N * N; q++) wg.attributes.aH.array[q] = Tsim[q] - 3;
+  wg.setIndex(gridIndex(N));
+  wg.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, 150, 0), S);
+  water = new THREE.Mesh(wg, mat(waterVS, waterFS, { wetTex: { value: wetTex }, S: { value: S } }, { transparent: true }));
+  water.renderOrder = 2; water.frustumCulled = false;
+  scene.add(water);
+
+  // barrages : prisme trapézoïdal instancié
+  const dp = [], tw = 0.18;
+  const prof = [[-0.5, 0], [-tw, 1], [tw, 1], [0.5, 0]];
+  const quad = (a, b, c, d) => dp.push(...a, ...b, ...c, ...a, ...c, ...d);
+  for (let k = 0; k < 3; k++) { const p = prof[k], q = prof[k + 1]; quad([-0.5, p[1], p[0]], [0.5, p[1], p[0]], [0.5, q[1], q[0]], [-0.5, q[1], q[0]]); }
+  for (const s of [-0.5, 0.5]) { const f = prof.map(p => [s, p[1], p[0]]); dp.push(...f[0], ...f[1], ...f[2], ...f[0], ...f[2], ...f[3]); }
+  const dg = new THREE.BufferGeometry(); dg.setAttribute('position', new THREE.Float32BufferAttribute(dp, 3));
+  damMesh = new THREE.InstancedMesh(dg, mat(damVS, damFS, null, { side: THREE.DoubleSide }), 8000);
+  damMesh.count = 0; damMesh.frustumCulled = false; damMesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+  scene.add(damMesh);
+
+  buildTrees(sh);
+  buildFx();
+  // aperçu du barrage en cours de tracé
+  preview = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1).translate(0, 0.5, 0), new THREE.MeshBasicMaterial({ color: 0x9fe8de, transparent: true, opacity: 0.45, depthWrite: false }));
+  preview.visible = false; preview.renderOrder = 3; scene.add(preview);
+  ring = new THREE.LineLoop(new THREE.BufferGeometry().setAttribute('position', new THREE.BufferAttribute(new Float32Array(48 * 3), 3)), new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.85, depthTest: false }));
+  ring.visible = false; ring.renderOrder = 4; ring.frustumCulled = false; scene.add(ring);
+}
+function gridIndex(n) {
+  const idx = new Uint32Array((n - 1) * (n - 1) * 6); let k = 0;
+  for (let j = 0; j < n - 1; j++) for (let i = 0; i < n - 1; i++) { const a = j * n + i; idx[k++] = a; idx[k++] = a + n; idx[k++] = a + 1; idx[k++] = a + 1; idx[k++] = a + n; idx[k++] = a + n + 1; }
+  return new THREE.BufferAttribute(idx, 1);
+}
+
+/* ---------- forêts ---------- */
+function mergeGeo(list) {
+  const p = [], n = [];
+  for (const g0 of list) { const g = g0.index ? g0.toNonIndexed() : g0; p.push(...g.attributes.position.array); n.push(...g.attributes.normal.array); }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(n, 3)); return g;
+}
+function buildTrees(sh) {
+  const rand = mulberry(state.seed * 7 + 3), nz = simplex(rand);
+  const con = mergeGeo([new THREE.ConeGeometry(0.42, 0.62, 6).translate(0, 0.33, 0), new THREE.ConeGeometry(0.3, 0.5, 6).translate(0, 0.72, 0)]);
+  const brd = mergeGeo([new THREE.IcosahedronGeometry(0.5, 0).scale(1, 0.8, 1).translate(0, 0.6, 0)]);
+  const maxC = COARSE ? 7000 : 12000, maxB = COARSE ? 2500 : 4500;
+  const cl = [], bl = [];
+  for (let tries = 0; tries < 160000 && (cl.length < maxC || bl.length < maxB); tries++) {
+    const x = rand() * (S - 20) - S / 2 + 10, z = rand() * (S - 20) - S / 2 + 10;
+    const gx = (x + S / 2) / RS, gz = (z + S / 2) / RS, q = Math.round(gz) * R + Math.round(gx);
+    const h = hAt(x, z), nx = (hAt(x - 3, z) - hAt(x + 3, z)) / 6, nzz = (hAt(x, z - 3) - hAt(x, z + 3)) / 6, ny = 1 / Math.hypot(nx, 1, nzz);
+    const f = nz(x * 0.004, z * 0.004) + 0.5 * nz(x * 0.015, z * 0.015);
+    if (ny < 0.78 || h > 225 + f * 30) continue;
+    let dmin = 1e9; for (const rv of rivers) dmin = Math.min(dmin, rv.d[q] - rv.ch);
+    if (dmin < 10) continue;
+    const lowland = h < 70 + f * 25;
+    if (f < -0.05 + (lowland ? 0.25 : 0)) continue;
+    const item = { x, z, h, k: simIdx(x, z), sh: sh[q], alive: true };
+    if (lowland && rand() < 0.55) { if (bl.length < maxB) { item.s = 9 + rand() * 8; bl.push(item); } }
+    else if (cl.length < maxC) { item.s = 14 + rand() * 14; cl.push(item); }
+  }
+  const make = (geo, list, base, vary) => {
+    const m = new THREE.InstancedMesh(geo, mat(treeVS, treeFS), list.length), o = new THREE.Object3D(), c = new THREE.Color();
+    const sha = new Float32Array(list.length);
+    list.forEach((t, i) => {
+      o.position.set(t.x, t.h - 1, t.z); o.rotation.set(0, rand() * 6.3, 0); o.scale.set(t.s * (0.8 + rand() * 0.3), t.s, t.s * (0.8 + rand() * 0.3)); o.updateMatrix();
+      m.setMatrixAt(i, o.matrix); t.m = o.matrix.clone(); t.mesh = m; t.i = i;
+      c.setRGB(base[0] * (1 - vary + rand() * vary * 2), base[1] * (1 - vary + rand() * vary * 2), base[2] * (1 - vary + rand() * vary * 2)); m.setColorAt(i, c);
+      sha[i] = 0.25 + 0.75 * t.sh;
+    });
+    m.geometry.setAttribute('aSh', new THREE.InstancedBufferAttribute(sha, 1));
+    m.frustumCulled = false; scene.add(m); return m;
+  };
+  coniferMesh = make(con, cl, [0.03, 0.06, 0.035], 0.3);
+  broadMesh = make(brd, bl, [0.07, 0.11, 0.03], 0.35);
+  trees = cl.concat(bl);
+}
+const ZERO = new THREE.Matrix4().makeScale(0, 0, 0);
+function checkTrees(buf) {
+  const dirty = new Set();
+  for (const t of trees) {
+    if (!t.alive || t.k < 0) continue;
+    const d = buf[t.k * 3]; if (d < 1.2) continue;
+    const sp = Math.hypot(buf[t.k * 3 + 1], buf[t.k * 3 + 2]);
+    if (sp > 2.6 || d > t.s * 1.2) {
+      t.alive = false; t.mesh.setMatrixAt(t.i, ZERO); dirty.add(t.mesh);
+    }
+  }
+  for (const m of dirty) m.instanceMatrix.needsUpdate = true;
+}
+function reviveTrees() {
+  for (const t of trees) { t.alive = true; t.mesh.setMatrixAt(t.i, t.m); }
+  coniferMesh.instanceMatrix.needsUpdate = broadMesh.instanceMatrix.needsUpdate = true;
+}
+
+/* ---------- particules (débris, embruns) ---------- */
+const PMAX = 4000;
+let pts, pPos, pVel, pLife, pCol, pN = 0, preview, ring;
+function buildFx() {
+  pPos = new Float32Array(PMAX * 3); pVel = new Float32Array(PMAX * 3); pLife = new Float32Array(PMAX); pCol = new Float32Array(PMAX * 3);
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.BufferAttribute(pPos, 3).setUsage(THREE.DynamicDrawUsage));
+  g.setAttribute('color', new THREE.BufferAttribute(pCol, 3).setUsage(THREE.DynamicDrawUsage));
+  pts = new THREE.Points(g, new THREE.PointsMaterial({ size: 2.6, vertexColors: true, sizeAttenuation: true, transparent: true, opacity: 0.95 }));
+  pts.frustumCulled = false; pts.renderOrder = 3; scene.add(pts);
+}
+function spawn(x, y, z, n, col, power, vx = 0, vz = 0) {
+  for (let k = 0; k < n; k++) {
+    const i = pN < PMAX ? pN++ : (Math.random() * PMAX) | 0;
+    pPos[i * 3] = x + (Math.random() - 0.5) * 6; pPos[i * 3 + 1] = y + Math.random() * 4; pPos[i * 3 + 2] = z + (Math.random() - 0.5) * 6;
+    const a = Math.random() * 6.283, s = Math.random() * power;
+    pVel[i * 3] = Math.cos(a) * s + vx; pVel[i * 3 + 1] = power * (0.6 + Math.random()); pVel[i * 3 + 2] = Math.sin(a) * s + vz;
+    pLife[i] = 2 + Math.random() * 2.5;
+    const v = 0.85 + Math.random() * 0.3; pCol[i * 3] = col[0] * v; pCol[i * 3 + 1] = col[1] * v; pCol[i * 3 + 2] = col[2] * v;
+  }
+}
+function updateFx(dt) {
+  let w = 0;
+  for (let i = 0; i < pN; i++) {
+    pLife[i] -= dt; if (pLife[i] <= 0) continue;
+    pVel[i * 3 + 1] -= 9.8 * dt;
+    let x = pPos[i * 3] + pVel[i * 3] * dt, y = pPos[i * 3 + 1] + pVel[i * 3 + 1] * dt, z = pPos[i * 3 + 2] + pVel[i * 3 + 2] * dt;
+    const g = hAt(x, z); if (y < g) { y = g; pVel[i * 3] *= 0.5; pVel[i * 3 + 2] *= 0.5; pVel[i * 3 + 1] *= -0.2; pLife[i] = Math.min(pLife[i], 0.4); }
+    // compactage
+    pPos[w * 3] = x; pPos[w * 3 + 1] = y; pPos[w * 3 + 2] = z;
+    pVel[w * 3] = pVel[i * 3]; pVel[w * 3 + 1] = pVel[i * 3 + 1]; pVel[w * 3 + 2] = pVel[i * 3 + 2];
+    pCol[w * 3] = pCol[i * 3]; pCol[w * 3 + 1] = pCol[i * 3 + 1]; pCol[w * 3 + 2] = pCol[i * 3 + 2];
+    pLife[w] = pLife[i]; w++;
+  }
+  pN = w;
+  pts.geometry.setDrawRange(0, pN);
+  pts.geometry.attributes.position.needsUpdate = pts.geometry.attributes.color.needsUpdate = true;
+}
+
+/* ---------- simulation ---------- */
+function startSim() {
+  Tsim = new Float32Array(N * N);
+  for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) Tsim[j * N + i] = hAt((i + 0.5) * CELL - S / 2, (j + 0.5) * CELL - S / 2);
+  top = new Float32Array(N * N); wetF = new Float32Array(N * N); simBuf = new Float32Array(N * N * 3);
+  const src = rivers.map(rv => {
+    const p = rv.pts[3], cx = p[0] / CELL - 0.5, cz = p[1] / CELL - 0.5, cells = [], w = []; let ws = 0;
+    for (let y = Math.floor(cz - 2); y <= Math.ceil(cz + 2); y++) for (let x = Math.floor(cx - 2); x <= Math.ceil(cx + 2); x++) {
+      const v = 1 - Math.hypot(x - cx, y - cz) / 2.2; if (v > 0 && x > 0 && y > 0 && x < N - 1 && y < N - 1) { cells.push(y * N + x); w.push(v); ws += v; }
+    }
+    return { cells, w: w.map(v => v / ws), q: rv.q };
+  });
+  if (worker) worker.terminate();
+  const url = URL.createObjectURL(new Blob([$('simsrc').textContent], { type: 'text/javascript' }));
+  worker = new Worker(url);
+  simReady = false; simBusy = false; cmds = [];
+  return new Promise(res => {
+    worker.onmessage = e => {
+      const m = e.data;
+      if (m.t === 'prog') progress(0.82 + 0.16 * m.v, 'Les rivières se remplissent…');
+      else if (m.t === 'ready') {
+        gravel = new Float32Array(N * N);
+        for (let j = 1; j < N - 1; j++) for (let i = 1; i < N - 1; i++) {
+          let s = 0; for (let b = -1; b <= 1; b++) for (let a = -1; a <= 1; a++) s += m.D[(j + b) * N + i + a] > 0.08 ? 1 : 0;
+          gravel[j * N + i] = Math.min(1, s / 4);
+        }
+        worker.onmessage = onSim; simReady = true; res();
+      }
+    };
+    worker.postMessage({ t: 'init', N, cell: CELL, T: Tsim, src, warm: COARSE ? 2600 : 3400, flow: state.flow });
+  });
+}
+function sendStep() {
+  simBusy = true;
+  worker.postMessage({ t: 'step', simTime: 2 * state.speed, cmds: cmds.splice(0), buf: simBuf }, [simBuf.buffer]);
+}
+let simCount = 0;
+function onSim(e) {
+  const m = e.data; if (m.t !== 'out') return;
+  simBuf = m.buf; simBusy = false; volume = m.vol; simClock += m.simTime; simCount++;
+  if (m.top) { top = m.top; updateDams(); }
+  const buf = simBuf, g = water.geometry, aH = g.attributes.aH.array, aN = g.attributes.aN.array, aW = g.attributes.aW.array;
+  for (let i = 0; i < N * N; i++) {
+    const d = buf[i * 3], b = top[i] > Tsim[i] ? top[i] : Tsim[i];
+    if (d > 0.06) { aH[i] = b + d; aW[i * 3] = d; aW[i * 3 + 1] = buf[i * 3 + 1]; aW[i * 3 + 2] = buf[i * 3 + 2]; }
+    else { aH[i] = b - 0.6; aW[i * 3] = 0; aW[i * 3 + 1] = 0; aW[i * 3 + 2] = 0; }
+  }
+  for (let j = 1; j < N - 1; j++) for (let i = 1; i < N - 1; i++) {
+    const q = j * N + i, c = aH[q];
+    if (aW[q * 3] === 0) { aN[q * 2] = 0; aN[q * 2 + 1] = 0; continue; }
+    const h = k => aW[k * 3] > 0 ? aH[k] : c;
+    const x2 = i > 1 && i < N - 2, z2 = j > 1 && j < N - 2;
+    aN[q * 2] = 0.6 * (h(q - 1) - h(q + 1)) / (2 * CELL) + (x2 ? 0.4 * (h(q - 2) - h(q + 2)) / (4 * CELL) : 0);
+    aN[q * 2 + 1] = 0.6 * (h(q - N) - h(q + N)) / (2 * CELL) + (z2 ? 0.4 * (h(q - 2 * N) - h(q + 2 * N)) / (4 * CELL) : 0);
+  }
+  g.attributes.aH.needsUpdate = g.attributes.aN.needsUpdate = g.attributes.aW.needsUpdate = true;
+  // traces d'humidité après une crue
+  if (simCount % 3 === 0) {
+    for (let i = 0; i < N * N; i++) {
+      const d = buf[i * 3];
+      wetF[i] = d > 0.05 ? 1 : Math.max(0, wetF[i] - 0.0012);
+      wetData[i * 4] = wetF[i] * 255; wetData[i * 4 + 1] = gravel[i] * 255; wetData[i * 4 + 2] = shadowSim[i] * 255; wetData[i * 4 + 3] = 255;
+    }
+    wetTex.needsUpdate = true;
+  }
+  if (simCount % 5 === 0) checkTrees(buf);
+}
+
+/* ---------- barrages ---------- */
+function damFrom(A, B) {
+  const crest = Math.min(hAt(A.x, A.z), hAt(B.x, B.z));
+  const ax = (A.x + S / 2) / CELL - 0.5, az = (A.z + S / 2) / CELL - 0.5, bx = (B.x + S / 2) / CELL - 0.5, bz = (B.z + S / 2) / CELL - 0.5;
+  const dx = bx - ax, dz = bz - az, L2 = dx * dx + dz * dz;
+  const cells = [];
+  let low = 1e9;
+  for (let y = Math.max(1, Math.floor(Math.min(az, bz) - 1)); y <= Math.min(N - 2, Math.ceil(Math.max(az, bz) + 1)); y++)
+    for (let x = Math.max(1, Math.floor(Math.min(ax, bx) - 1)); x <= Math.min(N - 2, Math.ceil(Math.max(ax, bx) + 1)); x++) {
+      let t = L2 > 0 ? ((x - ax) * dx + (y - az) * dz) / L2 : 0; t = Math.max(0, Math.min(1, t));
+      if (Math.hypot(ax + dx * t - x, az + dz * t - y) > 0.85) continue;
+      const k = y * N + x; if (Tsim[k] < crest - 0.4) { cells.push(k); low = Math.min(low, Tsim[k]); }
+    }
+  return { crest, cells, height: crest - low };
+}
+function buildDam(A, B) {
+  if (Math.hypot(B.x - A.x, B.z - A.z) < CELL * 2.5) return toast('Tracez un trait plus long, d\'une rive à l\'autre');
+  const r = damFrom(A, B);
+  if (!r.cells.length || r.height < 2) return toast('Le terrain est déjà plus haut que ce barrage : partez des deux versants');
+  if (pieces.length > 7600) return toast('Trop de barrages, cassez-en quelques-uns');
+  cmds.push({ t: 'dam', cells: r.cells, top: r.crest });
+  for (const k of r.cells) top[k] = r.crest;
+  const L = Math.hypot(B.x - A.x, B.z - A.z), n = Math.ceil(L / (CELL * 0.8)), rot = -Math.atan2(B.z - A.z, B.x - A.x);
+  const id = dams.length; dams.push({ cells: r.cells });
+  for (let s = 0; s < n; s++) {
+    const t = (s + 0.5) / n, x = A.x + (B.x - A.x) * t, z = A.z + (B.z - A.z) * t, k = simIdx(x, z);
+    if (k < 0 || top[k] <= Tsim[k]) continue;
+    let base = 1e9;
+    for (const [ox, oz] of [[0, 0], [-1, 0], [1, 0], [0, -1], [0, 1]]) base = Math.min(base, hAt(x + ox * 8, z + oz * 8));
+    pieces.push({ k, x, z, rot, base: base - 5, len: L / n * 1.18, vis: true, id });
+  }
+  updateDams();
+}
+const tmpM = new THREE.Matrix4(), tmpQ = new THREE.Quaternion(), tmpP = new THREE.Vector3(), tmpS = new THREE.Vector3(), YAX = new THREE.Vector3(0, 1, 0);
+function updateDams() {
+  let n = 0;
+  for (const p of pieces) {
+    const t = top[p.k];
+    if (!(t > Tsim[p.k] + 0.2)) {
+      if (p.vis) { p.vis = false; spawn(p.x, t > 0 ? t : Tsim[p.k] + 4, p.z, 14, [0.55, 0.53, 0.5], 7); spawn(p.x, Tsim[p.k] + 6, p.z, 10, [0.85, 0.9, 0.92], 9); }
+      continue;
+    }
+    p.vis = true;
+    const h = t - p.base, thick = Math.max(14, Math.min(70, h * 0.9));
+    tmpM.compose(tmpP.set(p.x, p.base, p.z), tmpQ.setFromAxisAngle(YAX, p.rot), tmpS.set(p.len, h, thick));
+    damMesh.setMatrixAt(n++, tmpM);
+  }
+  damMesh.count = n; damMesh.instanceMatrix.needsUpdate = true;
+}
+function breakAt(x, z, r = 2.4) {
+  const cx = (x + S / 2) / CELL - 0.5, cz = (z + S / 2) / CELL - 0.5;
+  let hit = false;
+  for (let y = Math.floor(cz - r); y <= Math.ceil(cz + r); y++) for (let xx = Math.floor(cx - r); xx <= Math.ceil(cx + r); xx++) {
+    const k = y * N + xx; if (y > 0 && xx > 0 && y < N && xx < N && top[k] > Tsim[k] && Math.hypot(xx - cx, y - cz) <= r) hit = true;
+  }
+  if (!hit) return false;
+  cmds.push({ t: 'break', x: cx, y: cz, r });
+  const h = hEff(x, z);
+  spawn(x, h, z, 90, [0.58, 0.55, 0.5], 16); spawn(x, h, z, 70, [0.9, 0.93, 0.95], 20);
+  return true;
+}
+function breakAll() {
+  let n = 0;
+  for (const d of dams) {
+    let best = -1, bh = 0;
+    for (const k of d.cells) { const hh = top[k] - Tsim[k]; if (top[k] > 0 && hh > bh) { bh = hh; best = k; } }
+    if (best >= 0) { const i = best % N, j = (best / N) | 0; if (breakAt((i + 0.5) * CELL - S / 2, (j + 0.5) * CELL - S / 2)) n++; }
+  }
+  toast(n ? (n > 1 ? n + ' barrages cèdent' : 'Le barrage cède') : 'Aucun barrage à casser');
+}
+
+/* ---------- caméra ---------- */
+const cam = { tx: 0, tz: 120, ty: 60, yaw: 0.25, pitch: 0.55, dist: 1250 };
+function updateCamera() {
+  cam.tx = Math.max(-S / 2, Math.min(S / 2, cam.tx)); cam.tz = Math.max(-S / 2, Math.min(S / 2, cam.tz));
+  cam.pitch = Math.max(0.08, Math.min(1.45, cam.pitch)); cam.dist = Math.max(40, Math.min(2600, cam.dist));
+  cam.ty += (hAt(cam.tx, cam.tz) - cam.ty) * 0.15;
+  const cp = Math.cos(cam.pitch);
+  camera.position.set(cam.tx + Math.sin(cam.yaw) * cp * cam.dist, cam.ty + Math.sin(cam.pitch) * cam.dist, cam.tz + Math.cos(cam.yaw) * cp * cam.dist);
+  const gh = hAt(camera.position.x, camera.position.z) + 6; if (camera.position.y < gh) camera.position.y = gh;
+  camera.lookAt(cam.tx, cam.ty, cam.tz);
+  U.camPos.value.copy(camera.position);
+}
+function pan(dx, dy) {
+  const k = cam.dist * 0.0016, s = Math.sin(cam.yaw), c = Math.cos(cam.yaw);
+  cam.tx -= (c * dx + s * dy) * k; cam.tz -= (-s * dx + c * dy) * k;
+}
+const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
+function pick(cx, cy) {
+  ndc.set(cx / innerWidth * 2 - 1, -cy / innerHeight * 2 + 1);
+  ray.setFromCamera(ndc, camera);
+  const o = ray.ray.origin, d = ray.ray.direction;
+  let t = 0, prev = 0;
+  for (let k = 0; k < 2000 && t < 9000; k++) {
+    const x = o.x + d.x * t, y = o.y + d.y * t, z = o.z + d.z * t, h = hEff(x, z);
+    if (y < h) {
+      let a = prev, b = t;
+      for (let s = 0; s < 14; s++) { const m = (a + b) / 2; (o.y + d.y * m < hEff(o.x + d.x * m, o.z + d.z * m)) ? b = m : a = m; }
+      return new THREE.Vector3(o.x + d.x * b, o.y + d.y * b, o.z + d.z * b);
+    }
+    prev = t; t += Math.max(1, Math.min(25, (y - h) * 0.3));
+  }
+  return null;
+}
+
+/* ---------- interface ---------- */
+const HINTS = {
+  cam: COARSE ? 'Un doigt pour tourner, deux doigts pour zoomer et déplacer' : 'Glisser pour tourner · clic droit pour déplacer · molette pour zoomer',
+  dam: COARSE ? 'Tracez d\'un versant à l\'autre · 2 doigts : caméra' : 'Tracez un trait d\'un versant à l\'autre · clic droit pour tourner la vue',
+  brk: 'Touchez un barrage pour ouvrir une brèche',
+  pour: 'Maintenez appuyé pour verser de l\'eau'
+};
+function setTool(t) {
+  state.tool = t;
+  for (const b of document.querySelectorAll('#tools button')) b.setAttribute('aria-pressed', b.dataset.t === t);
+  $('hint').textContent = HINTS[t];
+  ring.visible = false;
+}
+let toastT;
+function toast(s) { const e = $('toast'); e.textContent = s; e.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => e.classList.remove('on'), 2600); }
+
+const ptrs = new Map();
+let act = null, damA = null, damB = null, pourAt = null, gest = null;
+const cv = $('c');
+cv.addEventListener('contextmenu', e => e.preventDefault());
+cv.addEventListener('pointerdown', e => {
+  if (!simReady) return;
+  cv.setPointerCapture(e.pointerId); cv.focus();
+  ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  if (ptrs.size === 2) { cancelTool(); act = 'gesture'; gest = null; return; }
+  if (ptrs.size > 2) return;
+  const toolBtn = e.button === 0 && !e.shiftKey;
+  if (e.button === 1 || (e.button === 0 && e.shiftKey) || (state.tool === 'cam' && e.button === 2)) act = 'pan';
+  else if (e.button === 2 || (toolBtn && state.tool === 'cam')) act = 'rot';
+  else if (toolBtn) {
+    const p = pick(e.clientX, e.clientY);
+    if (state.tool === 'dam') { act = 'dam'; damA = p ? new THREE.Vector3(p.x, hAt(p.x, p.z), p.z) : null; damB = null; }
+    else if (state.tool === 'brk') { act = null; if (p && !breakAt(p.x, p.z)) toast('Visez un barrage'); }
+    else if (state.tool === 'pour') { act = 'pour'; pourAt = p; }
+  }
+});
+cv.addEventListener('pointermove', e => {
+  const old = ptrs.get(e.pointerId);
+  if (!old) { if (e.pointerType === 'mouse') hover(e.clientX, e.clientY); return; }
+  const dx = e.clientX - old.x, dy = e.clientY - old.y;
+  old.x = e.clientX; old.y = e.clientY;
+  if (act === 'gesture' && ptrs.size === 2) {
+    const [a, b] = [...ptrs.values()];
+    const mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2, d = Math.hypot(a.x - b.x, a.y - b.y), an = Math.atan2(b.y - a.y, b.x - a.x);
+    if (gest) {
+      cam.dist *= gest.d / d; pan(mx - gest.mx, my - gest.my);
+      let da = an - gest.an; if (da > Math.PI) da -= 2 * Math.PI; if (da < -Math.PI) da += 2 * Math.PI;
+      cam.yaw -= da; cam.pitch += (my - gest.my) * 0.0;
+    }
+    gest = { mx, my, d, an };
+  } else if (act === 'rot') { cam.yaw -= dx * 0.006; cam.pitch += dy * 0.005; }
+  else if (act === 'pan') pan(dx, dy);
+  else if (act === 'dam' && damA) {
+    const p = pick(e.clientX, e.clientY); if (p) { damB = p; showPreview(e.clientX, e.clientY); }
+  } else if (act === 'pour') { pourAt = pick(e.clientX, e.clientY); hover(e.clientX, e.clientY); }
+});
+const endPtr = e => {
+  if (!ptrs.has(e.pointerId)) return;
+  ptrs.delete(e.pointerId);
+  if (act === 'gesture') { if (ptrs.size === 0) act = null; return; }
+  if (act === 'dam' && damA && damB) buildDam(damA, damB);
+  cancelTool(); act = null;
+};
+cv.addEventListener('pointerup', endPtr); cv.addEventListener('pointercancel', endPtr);
+cv.addEventListener('pointerleave', () => { if (!ptrs.size) ring.visible = false; });
+cv.addEventListener('wheel', e => { e.preventDefault(); cam.dist *= Math.exp(e.deltaY * 0.0011); }, { passive: false });
+function cancelTool() { damA = damB = null; pourAt = null; preview.visible = false; $('tag').style.display = 'none'; }
+function showPreview(cx, cy) {
+  const r = damFrom(damA, damB), L = Math.hypot(damB.x - damA.x, damB.z - damA.z), ok = r.cells.length && r.height >= 2;
+  const low = r.crest - r.height;
+  preview.visible = L > 1;
+  preview.position.set((damA.x + damB.x) / 2, ok ? low - 2 : r.crest - 1, (damA.z + damB.z) / 2);
+  preview.rotation.set(0, -Math.atan2(damB.z - damA.z, damB.x - damA.x), 0);
+  preview.scale.set(Math.max(1, L), ok ? r.height + 2 : 2, 10);
+  preview.material.color.set(ok ? 0x9fe8de : 0xff8a5c);
+  const tag = $('tag'); tag.style.display = 'block'; tag.style.left = cx + 'px'; tag.style.top = cy + 'px';
+  tag.textContent = ok ? `Barrage de ${Math.round(r.height)} m · ${Math.round(L)} m de long` : 'Trop bas : partez du versant';
+}
+function hover(cx, cy) {
+  if (state.tool !== 'brk' && state.tool !== 'pour') { ring.visible = false; return; }
+  const p = pick(cx, cy); if (!p) { ring.visible = false; return; }
+  const rad = state.tool === 'brk' ? CELL * 2.4 : CELL * 4, a = ring.geometry.attributes.position.array;
+  for (let k = 0; k < 48; k++) { const an = k / 48 * 6.283, x = p.x + Math.cos(an) * rad, z = p.z + Math.sin(an) * rad; a[k * 3] = x; a[k * 3 + 1] = hEff(x, z) + 1.5; a[k * 3 + 2] = z; }
+  ring.geometry.attributes.position.needsUpdate = true;
+  ring.material.color.set(state.tool === 'brk' ? 0xff8a5c : 0x9fe8de); ring.visible = true;
+}
+const keys = new Set();
+addEventListener('keydown', e => {
+  if (e.target.tagName === 'INPUT') return;
+  const t = { 1: 'cam', 2: 'dam', 3: 'brk', 4: 'pour' }[e.key]; if (t) setTool(t);
+  keys.add(e.key.toLowerCase());
+});
+addEventListener('keyup', e => keys.delete(e.key.toLowerCase()));
+addEventListener('blur', () => keys.clear());
+function keyCam(dt) {
+  const v = 600 * dt;
+  if (keys.has('w') || keys.has('z') || keys.has('arrowup')) pan(0, v); if (keys.has('s') || keys.has('arrowdown')) pan(0, -v);
+  if (keys.has('a') || keys.has('q') || keys.has('arrowleft')) pan(v, 0); if (keys.has('d') || keys.has('arrowright')) pan(-v, 0);
+  if (keys.has('e')) cam.yaw -= dt * 1.2; if (keys.has('r')) cam.yaw += dt * 1.2;
+}
+
+for (const b of document.querySelectorAll('#tools button')) b.onclick = () => setTool(b.dataset.t);
+$('ptog').onclick = () => { const p = $('panel'); p.classList.toggle('shut'); $('ptog').setAttribute('aria-expanded', !p.classList.contains('shut')); };
+const sync = () => {
+  state.flow = +$('flow').value; state.speed = +$('speed').value;
+  $('oflow').textContent = '×' + state.flow.toFixed(1); $('ospeed').textContent = '×' + state.speed.toFixed(1);
+};
+$('flow').oninput = () => { sync(); cmds.push({ t: 'flow', v: state.flow }); };
+$('speed').oninput = sync;
+$('ball').onclick = breakAll;
+$('breset').onclick = () => {
+  if (!simReady) return;
+  cmds.push({ t: 'clear' }, { t: 'reset' });
+  top.fill(0); pieces = []; dams = []; updateDams(); wetF.fill(0); reviveTrees();
+  toast('Barrages retirés, rivières remises à zéro');
+};
+$('bnew').onclick = () => { if (simReady) build((Math.random() * 1e9) | 0); };
+if (COARSE && innerWidth < 700) { $('panel').classList.add('shut'); $('ptog').setAttribute('aria-expanded', 'false'); }
+
+/* ---------- boucle ---------- */
+let last = performance.now(), fpsN = 0, fpsT = 0, fps = 0, pourCd = 0;
+function frame(now) {
+  requestAnimationFrame(frame);
+  const dt = Math.min(0.05, (now - last) / 1000); last = now;
+  if (!simReady) return;
+  U.time.value += dt;
+  keyCam(dt);
+  if (act === 'pour' && pourAt) {
+    cmds.push({ t: 'pour', x: (pourAt.x + S / 2) / CELL - 0.5, y: (pourAt.z + S / 2) / CELL - 0.5, r: 4, vol: 20000 * state.speed });
+    if ((pourCd -= dt) < 0) { pourCd = 0.05; spawn(pourAt.x, pourAt.y + 30, pourAt.z, 6, [0.8, 0.88, 0.95], 3); }
+  }
+  if (!simBusy) sendStep();
+  updateCamera(); updateFx(dt);
+  renderer.render(scene, camera);
+  fpsN++; fpsT += dt;
+  if (fpsT > 0.5) {
+    fps = fpsN / fpsT; fpsN = 0; fpsT = 0;
+    const live = dams.filter(d => d.cells.some(k => top[k] > 0)).length;
+    const vol = volume >= 1e6 ? (volume / 1e6).toFixed(2).replace('.', ',') + ' M m³' : Math.round(volume / 1000) + ' k m³';
+    $('stats').textContent = `${live} barrage${live > 1 ? 's' : ''} · eau ${vol} · ${Math.round(fps)} i/s`;
+  }
+}
+
+async function build(seed) {
+  simReady = false;
+  state.seed = seed;
+  const ld = $('load'); ld.style.display = 'grid'; ld.style.opacity = 1;
+  pieces = []; dams = [];
+  progress(0, 'Préparation du relief…'); await tick();
+  await genTerrain(seed);
+  const [sh, ao] = await bakeLight();
+  await tickProgress(0.8, 'Construction de la scène…');
+  Tsim = new Float32Array(N * N);
+  for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) Tsim[j * N + i] = hAt((i + 0.5) * CELL - S / 2, (j + 0.5) * CELL - S / 2);
+  shadowSim = new Float32Array(N * N);
+  for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) shadowSim[j * N + i] = sh[Math.min(R - 1, Math.round((j + 0.5) * CELL / RS)) * R + Math.min(R - 1, Math.round((i + 0.5) * CELL / RS))];
+  const simP = startSim();
+  buildScene(sh, ao);
+  await simP;
+  for (let i = 0; i < N * N; i++) { wetData[i * 4 + 1] = gravel[i] * 255; wetData[i * 4 + 2] = shadowSim[i] * 255; wetData[i * 4 + 3] = 255; }
+  wetTex.needsUpdate = true;
+  setTool(state.tool);
+  updateCamera();
+  ld.style.opacity = 0; setTimeout(() => ld.style.display = 'none', 600);
+  if (!localSeen) { localSeen = true; setTimeout(() => toast('Tracez un barrage en travers de la rivière, puis cassez-le'), 900); }
+}
+let localSeen = false;
+async function tickProgress(v, m) { progress(v, m); await tick(); }
+
+function start(data) {
+  saved = data || {};
+  if (saved.flow != null) $('flow').value = saved.flow;
+  if (saved.speed != null) $('speed').value = saved.speed;
+  if (saved.tool) state.tool = saved.tool;
+  if (saved.cam) Object.assign(cam, saved.cam);
+  else cam.dist *= Math.max(1, 0.9 / (innerWidth / innerHeight));
+  sync();
+  initRenderer();
+  requestAnimationFrame(frame);
+  build(saved.seed || 20261221);
+}
+hot && hot.snapshot && hot.snapshot(() => ({ seed: state.seed, tool: state.tool, flow: state.flow, speed: state.speed, cam: { tx: cam.tx, tz: cam.tz, yaw: cam.yaw, pitch: cam.pitch, dist: cam.dist } }));
+hot && hot.ready ? hot.ready(start) : start(hot && hot.data || {});
+}
+</script>
+</body>
+</html>
