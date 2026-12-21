@@ -18,7 +18,8 @@ export function diurnal(h, sr) {
   return s + 0.4382 * fall / 24;
 }
 // densité de la neige fraîche (kg/m³) selon la température (Hedstrom & Pomeroy)
-export const rhoNew = T => clamp(67 + 51 * Math.exp(T / 2.6), 55, 250);
+// (÷0,7 : neige fraîche un peu plus dense que la formule d'origine → 30 % de hauteur en moins pour la même eau)
+export const rhoNew = T => clamp((67 + 51 * Math.exp(T / 2.6)) / 0.7, 80, 330);
 
 // fraction neigeuse : neige dès 0 °C, et jusqu'à +3 °C si les dernières 24 h ont été froides
 export function snowFraction(T, mean24, rate) {

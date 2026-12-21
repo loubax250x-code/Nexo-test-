@@ -40,11 +40,16 @@ float hillH(vec2 p){
   h -= 45.*sst(150., 1300., p.x)*sst(0., 600., p.y);
   return h;
 }
+// altitude de la crête d'en face (ballons) selon x
+float crestAt(float x){
+  float n1 = fbm(vec2(x*0.00035 + 7.3, 1.3), 4);
+  float crest = 915. + 190.*sst(0.3, 0.7, n1);
+  float bal = vn(vec2(x/1100. + 3.3, 0.7));
+  return crest + 70.*bal*bal*bal;
+}
 float bigH(vec2 p){
   float h = hillH(p);
-  float n1 = fbm(vec2(p.x*0.00035 + 7.3, 1.3), 4);
-  float crest = 915. + 190.*sst(0.3, 0.7, n1);
-  float bal = vn(vec2(p.x/1100. + 3.3, 0.7)); crest += 70.*bal*bal*bal;
+  float crest = crestAt(p.x);
   float zc = 4300. + 900.*vn(vec2(p.x*0.0003 + 2.1, 4.2));
   float u = clamp((p.y - 2250.)/(zc - 2250.), 0., 1.);
   float prof = u*u*(3. - 2.*u);
@@ -152,6 +157,14 @@ float forestMask(vec2 p, float h){
   f *= sst(0.85, 1.15, length(q));
   f *= sst(712., 735., h);
   f *= 1. - sst(1105., 1135., h)*sst(0.45, 0.55, vn(p*0.0012 + 5.));
+  // hautes chaumes : la crête d'en face est dégagée (pâturages sommitaux, comme sur les crêtes vosgiennes),
+  // lisière irrégulière, quelques arbres isolés
+  if(p.y > 2600.){
+    float lim = crestAt(p.x) - 115. + 80.*(fbm(p*0.0016 + vec2(3.1, 8.7), 3) - 0.5);
+    float ch = sst(lim - 14., lim + 10., h);
+    float lone = step(0.95, vn(p*0.03));
+    f *= 1. - ch*(1. - 0.6*lone);
+  }
   return f;
 }
 float beechFrac(float alt){ return 0.55*sst(1050., 820., alt) + 0.1; }
