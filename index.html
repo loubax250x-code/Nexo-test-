@@ -789,6 +789,113 @@ html.no-account #auth{ display:flex; }
 .cx-file.lib-file .lib-check{ position:static; flex:none; }
 .cx-file.lib-file.sel{ background:var(--bg-3); }
 
+/* ---------- Informations techniques : tout est carré, aucun coin arrondi ---------- */
+#tech-page .tech-card, #tech-page .bench-ic, #tech-page .bench-bar, #tech-page .bench-bar i, #tech-page .bench-tbl-wrap, #tech-page .bench-img img{ border-radius:0; }
+
+/* ---------- Mémoire : les outils grisés expliquent pourquoi ---------- */
+.mem-row{ display:flex; align-items:center; gap:14px; padding:14px 18px; }
+.mem-row + .mem-row{ border-top:1px solid var(--line); }
+.mem-tx{ flex:1; min-width:0; display:flex; flex-direction:column; }
+.mem-tx b{ font-weight:600; font-size:15.5px; }
+.mem-tx small{ margin-top:3px; color:var(--muted); font-size:13px; line-height:1.4; }
+.mem-tx small:empty{ display:none; }
+.mem-row.off .mem-tx b, .mem-row.off .switch, .mem-row.off .opt-val, .mem-row.off .opt-chev{ opacity:.42; }
+.mem-row.off .switch{ cursor:default; }
+button.mem-row{ width:100%; text-align:left; }
+.mem-row .opt-val{ color:var(--muted); font-size:14px; }
+.mem-row .opt-chev{ width:16px; height:16px; color:var(--muted); flex:none; }
+
+/* ---------- Mains qui tiennent un cœur (pixel art) ---------- */
+.nx-hands{ display:block; width:100%; height:auto; overflow:visible; }
+.nx-hands .hh-heart{ transform-box:fill-box; transform-origin:50% 60%; animation:wb-beat 1.9s ease-in-out infinite; }
+@keyframes wb-beat{ 0%, 44%, 100%{ transform:scale(1); } 10%{ transform:scale(1.09); } 20%{ transform:scale(1); } 30%{ transform:scale(1.06); } }
+
+/* ---------- Bien-être ---------- */
+#wellbeing-page{ z-index:55; }
+#wellbeing-page .page-body{ padding-top:0; }
+#wellbeing-page .page-body > *{ max-width:440px; }
+#wellbeing-page .grp{ border-radius:18px; margin-bottom:12px; }
+.wb-hero{ display:flex; flex-direction:column; align-items:center; padding:0 0 20px; }
+.wb-hero .wb-hands{ width:132px; }
+.wb-hero h1{ margin:14px 0 0; font-size:27px; font-weight:600; line-height:1.2; letter-spacing:-.3px; }
+.seg.two{ grid-template-columns:repeat(2, 1fr); margin-bottom:16px; }
+.seg.two .seg-pill{ width:calc((100% - 12px) / 2); }
+.seg.two[data-on="1"] .seg-pill{ transform:translateX(calc(100% + 4px)); }
+.wb-pane{ display:none; }
+.wb-pane.on{ display:block; animation:nx-fade .3s var(--ease) both; }
+.wb-set{ transition:opacity .25s; }
+.wb-set.off{ opacity:.4; pointer-events:none; }
+.wb-step{ display:flex; align-items:center; justify-content:space-between; padding:18px 16px 16px; }
+.wb-step .round-btn:disabled{ opacity:.35; }
+.wb-time{ text-align:center; }
+.wb-time b{ display:block; font-size:38px; font-weight:400; line-height:1.1; letter-spacing:-.6px; font-variant-numeric:tabular-nums; }
+.wb-time small{ color:var(--muted); font-size:13px; }
+.wb-chips{ display:grid; grid-template-columns:repeat(4, 1fr); gap:8px; padding:0 14px 16px; }
+.wb-chips button{ height:40px; border-radius:12px; background:var(--bg-2); font-size:14.5px; font-weight:600; color:var(--ink-2); transition:background .2s, color .2s; }
+.wb-chips button.on{ background:var(--btn); color:var(--btn-ink); }
+.wb-today{ padding:14px 18px 16px; }
+.wb-today div:first-child{ display:flex; justify-content:space-between; gap:12px; font-size:15px; }
+.wb-today span{ color:var(--ink-2); }
+.wb-today b{ font-weight:600; font-variant-numeric:tabular-nums; }
+.wb-bar{ height:8px; margin-top:10px; border-radius:99px; background:var(--bg-3); overflow:hidden; }
+.wb-bar i{ display:block; height:100%; width:0; border-radius:99px; background:var(--accent); transition:width .5s var(--ease), background .3s; }
+.wb-bar.full i{ background:#c8553d; }
+.wb-tiles{ display:grid; grid-template-columns:repeat(2, 1fr); gap:10px; }
+.wb-tile{ background:var(--card); border:1px solid var(--line); border-radius:18px; padding:14px 16px 13px; min-width:0; }
+.wb-tile.big{ grid-column:1 / -1; }
+.wb-tile small{ display:block; color:var(--ink-2); font-size:13.5px; line-height:1.3; }
+.wb-tile b{ display:block; margin-top:4px; font-size:25px; font-weight:400; line-height:1.2; letter-spacing:-.3px; font-variant-numeric:tabular-nums; overflow-wrap:anywhere; }
+.wb-tile.big b{ font-size:38px; letter-spacing:-.6px; }
+.wb-foot{ margin:14px 6px 0; text-align:center; color:var(--muted); font-size:13px; }
+
+/* Temps fixe atteint : notification en grand écran */
+#wb-stop{ position:fixed; inset:0; z-index:9000; display:none; flex-direction:column; align-items:center; overflow:hidden; text-align:center; outline:0;
+  padding:calc(var(--safe-t) + 20px) 26px calc(var(--safe-b) + 24px);
+  background:radial-gradient(120% 70% at 50% 34%, #fdf3e6 0%, #f8e6d6 38%, #f0d5c5 72%, #e9c7b6 100%); }
+#wb-stop.show{ display:flex; animation:wb-in .5s ease both; }
+#wb-stop.leaving{ animation:wb-out .35s ease both; pointer-events:none; }
+@keyframes wb-in{ from{ opacity:0; } }
+@keyframes wb-out{ to{ opacity:0; transform:scale(1.03); } }
+.wbs-mid{ position:relative; flex:1; min-height:0; width:100%; max-width:420px; display:flex; flex-direction:column; align-items:center; justify-content:center; }
+.wbs-hands{ width:min(66vw, 38vh, 290px); margin-bottom:clamp(22px, 5vh, 46px); }
+#wb-stop.show .wbs-hands{ animation:wb-rise .8s var(--ease) .08s both; }
+#wb-stop.show .wbs-tx{ animation:wb-rise .8s var(--ease) .2s both; }
+#wb-stop.show .wbs-act{ animation:wb-rise .8s var(--ease) .32s both; }
+@keyframes wb-rise{ from{ opacity:0; transform:translateY(26px); } }
+.wbs-tx h2{ margin:0; font-weight:400; font-size:clamp(29px, 8.4vw, 38px); line-height:1.17; letter-spacing:-.5px; text-wrap:balance; }
+.wbs-tx p{ margin:12px 0 0; font-size:18px; color:var(--ink-2); }
+.wbs-act{ position:relative; flex:none; width:100%; max-width:400px; display:flex; flex-direction:column; gap:10px; }
+.wbs-act button{ height:56px; font-size:16.5px; }
+.wbs-act .ghost-btn{ background:rgba(255, 253, 248, .6); }
+.wbs-act .ghost-btn:active{ background:rgba(255, 253, 248, .9); }
+.wbs-hearts{ position:absolute; inset:0; pointer-events:none; overflow:hidden; }
+.wbs-hearts i{ position:absolute; bottom:-40px; width:18px; height:16px; color:#d98672; opacity:0; animation:wb-float 9s linear infinite; }
+.wbs-hearts svg{ display:block; width:100%; height:100%; }
+@keyframes wb-float{ 0%{ transform:translate(0, 0); opacity:0; } 12%{ opacity:.55; } 50%{ transform:translate(16px, -52vh); } 85%{ opacity:.35; } 100%{ transform:translate(-8px, -108vh); opacity:0; } }
+
+/* ---------- Les limites actuelles de nos modèles (après la création du compte) ---------- */
+#limits{ position:fixed; inset:0; z-index:84; display:none; flex-direction:column; align-items:center; background:var(--bg); outline:0;
+  padding:calc(var(--safe-t) + 14px) 0 calc(var(--safe-b) + 18px); }
+#limits.show{ display:flex; }
+#limits.leaving{ opacity:0; transition:opacity .45s ease; pointer-events:none; }
+.lim-scene{ flex:none; width:100%; height:clamp(150px, 30vh, 270px); overflow:hidden; display:flex; align-items:center; justify-content:center; }
+#lim-stage{ display:block; flex:none; image-rendering:pixelated; image-rendering:crisp-edges; }
+#limits h1{ flex:none; margin:6px 0 0; padding:0 24px 12px; max-width:460px; font-weight:400; font-size:clamp(27px, 7.4vw, 33px); line-height:1.17; letter-spacing:-.4px; text-align:center; text-wrap:balance; }
+.lim-text{ flex:1; min-height:0; width:100%; overflow-y:auto; overscroll-behavior:contain; -webkit-overflow-scrolling:touch; outline:0;
+  -webkit-mask-image:linear-gradient(to bottom, transparent 0, #000 16px, #000 calc(100% - 34px), transparent 100%); mask-image:linear-gradient(to bottom, transparent 0, #000 16px, #000 calc(100% - 34px), transparent 100%); }
+.lim-text p{ max-width:440px; margin:0 auto 14px; padding:0 26px; font-size:15.5px; line-height:1.6; color:var(--ink-2); }
+.lim-text p:first-child{ padding-top:16px; }
+.lim-text p:last-child{ padding-bottom:30px; margin-bottom:0; }
+.lim-act{ flex:none; width:100%; max-width:444px; padding:10px 22px 0; }
+.lim-act .primary-btn{ height:54px; font-size:16px; }
+@media (max-height:600px){ .lim-scene{ height:120px; } }
+@media (min-width:900px) and (max-height:760px){ .lim-scene{ height:190px; } }
+@media (max-height:480px){   /* téléphone couché */
+  .lim-scene{ height:88px; } #limits{ padding-top:6px; padding-bottom:10px; } #limits h1{ font-size:21px; max-width:none; margin:0; padding-bottom:2px; } .lim-act .primary-btn{ height:44px; }
+  #wb-stop{ padding-top:12px; padding-bottom:14px; } .wbs-hands{ width:36vh; margin-bottom:10px; } .wbs-mid{ max-width:none; } .wbs-tx h2{ font-size:25px; } .wbs-tx p{ margin-top:4px; font-size:16px; } .wbs-act{ flex-direction:row; } .wbs-act button{ height:46px; }
+}
+@media (prefers-reduced-motion:reduce){ .nx-hands .hh-heart, .wbs-hearts i, #wb-stop.show, #wb-stop.show .wbs-hands, #wb-stop.show .wbs-tx, #wb-stop.show .wbs-act{ animation:none; } }
+
 /* ---------- Ordinateur ---------- */
 @media (min-width: 900px){
   #messages{ padding-left:28px; padding-right:28px; }
@@ -909,10 +1016,41 @@ html.no-account #auth{ display:flex; }
       <div class="grp-label">NEXO</div>
       <div class="grp">
         <button class="opt" type="button" data-sheet="memoire"><span class="opt-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5.2V19.6"/><path d="M12 5.2A2.9 2.9 0 0 0 6.6 4.4 3 3 0 0 0 4.4 8.6a3.4 3.4 0 0 0 .2 5.8 3.1 3.1 0 0 0 3 4.6A2.6 2.6 0 0 0 12 19.6"/><path d="M12 5.2a2.9 2.9 0 0 1 5.4-.8 3 3 0 0 1 2.2 4.2 3.4 3.4 0 0 1-.2 5.8 3.1 3.1 0 0 1-3 4.6 2.6 2.6 0 0 1-4.4.6"/><path d="M8.4 9.2a2.3 2.3 0 0 1 1.6 2"/><path d="M15.6 9.2a2.3 2.3 0 0 0-1.6 2"/><path d="M7.6 14.4h1.6"/><path d="M16.4 14.4h-1.6"/></svg></span><span class="opt-tx"><b>Mémoire</b></span><span class="opt-val" id="val-memoire">Activée</span><svg class="opt-chev" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.41 11.26L17.41 12.74L7.49 18.2L6.59 16.49L16 11.57L16 12.43L6.59 7.51L7.49 5.8Z"/></svg></button>
+        <button class="opt" type="button" id="wellbeing-row"><span class="opt-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 11.9 8.5 8.5a2.4 2.4 0 0 1 3.5-3.2 2.4 2.4 0 0 1 3.5 3.2z"/><path d="M2.6 10.4a1.25 1.25 0 0 1 2.5 0v4.1l3.7 3.1c.9.8 1.4 1.8 1.4 3v1"/><path d="M2.6 10.4v6c0 .9.35 1.7 1 2.3l1.9 1.9v1"/><path d="M21.4 10.4a1.25 1.25 0 0 0-2.5 0v4.1l-3.7 3.1c-.9.8-1.4 1.8-1.4 3v1"/><path d="M21.4 10.4v6c0 .9-.35 1.7-1 2.3l-1.9 1.9v1"/></svg></span><span class="opt-tx"><b>Bien-être</b></span><span class="opt-val" id="val-wellbeing"></span><svg class="opt-chev" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.41 11.26L17.41 12.74L7.49 18.2L6.59 16.49L16 11.57L16 12.43L6.59 7.51L7.49 5.8Z"/></svg></button>
         <button class="opt" type="button" data-sheet="report"><span class="opt-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><path d="M4 22v-7"/></svg></span><span class="opt-tx"><b>Signaler un problème</b></span><svg class="opt-chev" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.41 11.26L17.41 12.74L7.49 18.2L6.59 16.49L16 11.57L16 12.43L6.59 7.51L7.49 5.8Z"/></svg></button>
       </div>
       <div class="grp">
         <button class="opt" type="button" data-sheet="info"><span class="opt-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 4.3a2 2 0 0 1 3.4 0l7.1 12.4a2 2 0 0 1-1.7 3H4.9a2 2 0 0 1-1.7-3z"/><path d="M12 9.5v4"/><path d="M12 16.8h.01"/></svg></span><span class="opt-tx"><b>Info</b></span><svg class="opt-chev" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.41 11.26L17.41 12.74L7.49 18.2L6.59 16.49L16 11.57L16 12.43L6.59 7.51L7.49 5.8Z"/></svg></button>
+      </div>
+    </div>
+  </section>
+
+  <!-- BIEN-ÊTRE : heure fixe par jour + mes stats -->
+  <section class="page" id="wellbeing-page" aria-label="Bien-être" aria-hidden="true">
+    <div class="page-head"><button class="round-btn" id="wellbeing-close-btn" type="button" aria-label="Retour"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19.75 10.88L19.75 13.12L15.45 13.12L6.17 12.57L6.33 12.22L12.89 18.56L12.02 19.52L4.25 12.55L4.25 11.45L12.02 4.48L12.89 5.44L6.33 11.78L6.17 11.43L15.45 10.88Z"/></svg></button></div>
+    <div class="page-body">
+      <div class="wb-hero"><div class="wb-hands" data-hands></div><h1>Bien-être</h1></div>
+      <div class="seg two" id="wb-seg" role="tablist" data-on="0"><span class="seg-pill"></span><button type="button" class="on" role="tab" aria-selected="true" data-wb="0">Heure fixe</button><button type="button" role="tab" aria-selected="false" data-wb="1">Mes stats</button></div>
+      <div class="wb-pane on" data-wb-pane="0" role="tabpanel" aria-label="Heure fixe">
+        <div class="grp"><div class="mem-row"><span class="mem-tx"><b>Heure fixe</b><small>NEXO te prévient quand ton temps du jour est atteint.</small></span><button class="switch" id="wb-switch" type="button" role="switch" aria-checked="false" aria-label="Heure fixe"></button></div></div>
+        <div class="wb-set off" id="wb-set">
+          <div class="grp">
+            <div class="wb-step"><button class="round-btn" id="wb-less" type="button" aria-label="Moins de temps"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 12h12"/></svg></button><div class="wb-time" aria-live="polite"><b id="wb-max">2 h</b><small>maximum par jour</small></div><button class="round-btn" id="wb-more" type="button" aria-label="Plus de temps"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 6v12M6 12h12"/></svg></button></div>
+            <div class="wb-chips" id="wb-chips"><button type="button" data-min="30">30 min</button><button type="button" data-min="60">1 h</button><button type="button" data-min="120">2 h</button><button type="button" data-min="180">3 h</button></div>
+          </div>
+          <div class="grp"><div class="wb-today"><div><span>Aujourd'hui</span><b id="wb-today-tx">0 min</b></div><div class="wb-bar" id="wb-today-bar"><i></i></div></div></div>
+        </div>
+      </div>
+      <div class="wb-pane" data-wb-pane="1" role="tabpanel" aria-label="Mes stats">
+        <div class="wb-tiles">
+          <div class="wb-tile big"><small>Temps passé cette semaine</small><b id="st-week">0 min</b></div>
+          <div class="wb-tile"><small>Ce mois-ci</small><b id="st-month">0 min</b></div>
+          <div class="wb-tile"><small>Au total</small><b id="st-total">0 min</b></div>
+          <div class="wb-tile"><small>Chats créés</small><b id="st-chats">0</b></div>
+          <div class="wb-tile"><small>Requêtes envoyées</small><b id="st-req">0</b></div>
+          <div class="wb-tile big"><small>Clics dans toute l'app</small><b id="st-clicks">0</b></div>
+        </div>
+        <p class="wb-foot">Ces chiffres restent sur ton appareil.</p>
       </div>
     </div>
   </section>
@@ -1010,7 +1148,7 @@ html.no-account #auth{ display:flex; }
   <button id="gallery-btn" class="add-tile" type="button"><span class="add-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="3.5"/><circle cx="9" cy="9.3" r="1.6"/><path d="M4 17.5l5-5.2 4 4 2.6-2.6 4.4 4.3"/></svg></span>Photos</button>
   <button id="file-btn" class="add-tile" type="button"><span class="add-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7.5A2.5 2.5 0 0 0 5 5.5v13A2.5 2.5 0 0 0 7.5 21h9a2.5 2.5 0 0 0 2.5-2.5V8z"/><path d="M14 3v4a1 1 0 0 0 1 1h4"/></svg></span>Fichiers</button>
 </div>
-<p id="plus-sheet-note"></p>
+<p id="plus-sheet-note" class="show">Certains modèles correspondant à ce type de tâche sont encore en développement.</p>
 <input type="file" id="camera-input" accept="image/*" capture="environment" hidden>
 <input type="file" id="gallery-input" accept="image/*" hidden>
 <input type="file" id="file-input" hidden></div></div>
@@ -1379,11 +1517,13 @@ En quelques mois, NEXO sera passé du local aux API, puis de nouveau au local. M
 NEXO AGI — Une histoire en cours d'écriture.</div></div></section>
   <div class="sheet" id="sheet-info" role="dialog" aria-label="Info"><div class="sheet-grip"></div><div class="sheet-head"><button class="sheet-close" type="button" aria-label="Fermer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button><h3>Info</h3></div><div class="sheet-body"><div class="grp"><button class="opt" type="button" data-page="story-page"><span class="opt-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l4 2"/></svg></span><span class="opt-tx"><b>Histoire</b><small>L'histoire de NEXO</small></span><svg class="opt-chev" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.41 11.26L17.41 12.74L7.49 18.2L6.59 16.49L16 11.57L16 12.43L6.59 7.51L7.49 5.8Z"/></svg></button><button class="opt" type="button" data-page="tech-page"><span class="opt-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="6.5" y="6.5" width="11" height="11" rx="2.2"/><path d="M9.5 2.8v3.7M14.5 2.8v3.7M9.5 17.5v3.7M14.5 17.5v3.7M2.8 9.5h3.7M2.8 14.5h3.7M17.5 9.5h3.7M17.5 14.5h3.7"/></svg></span><span class="opt-tx"><b>Informations techniques</b><small>Les modèles de NEXO</small></span><svg class="opt-chev" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.41 11.26L17.41 12.74L7.49 18.2L6.59 16.49L16 11.57L16 12.43L6.59 7.51L7.49 5.8Z"/></svg></button></div></div></div>
   <section class="page info-page" id="tech-page" aria-label="Informations techniques" aria-hidden="true"><div class="page-head"><button class="round-btn page-back" type="button" aria-label="Retour"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19.75 10.88L19.75 13.12L15.45 13.12L6.17 12.57L6.33 12.22L12.89 18.56L12.02 19.52L4.25 12.55L4.25 11.45L12.02 4.48L12.89 5.44L6.33 11.78L6.17 11.43L15.45 10.88Z"/></svg></button><h2>Informations techniques</h2></div><div class="page-body"><div class="tech-list"><div class="tech-card"><div class="tech-top"><b>OXYGÈNE 1</b></div><p>Modèle de code léger, conçu pour corriger des bugs simples et écrire de petits programmes.</p><p class="tech-warn">Modèle limité sur la génération de code !</p><h4 class="tech-h">Points forts</h4><ul class="tech-pros"><li>Efficace sur les petites fonctions et les scripts courts.</li><li>Corrige bien les erreurs courantes : ponctuation oubliée, variable mal écrite.</li><li>Relit et vérifie son code en effort Moyen et Élevé.</li><li>Lit les fichiers de code et de texte.</li></ul><h4 class="tech-h">Limites</h4><ul class="tech-cons"><li>Peu adapté aux gros projets et aux interfaces complexes.</li><li>Peut oublier un cas particulier ou renommer une fonction.</li><li>Faible en logique et en mathématiques.</li><li>Réponses plus longues à obtenir en effort Élevé. Le code généré doit toujours être testé.</li></ul><h4 class="tech-h">Caractéristiques</h4><dl class="tech-spec"><div><dt>Paramètres</dt><dd>494 millions</dd></div><div><dt>Contexte</dt><dd>8 192 tokens</dd></div></dl></div><div class="tech-card"><div class="tech-top"><b>ELISA 1</b></div><p>Très petit modèle de génération d'images, capable de créer une image à partir d'une simple description.</p><p class="tech-warn">Petit modèle : les images manquent énormément de détails et peuvent ne pas correspondre à la demande.</p><h4 class="tech-h">Points forts</h4><ul class="tech-pros"><li>À l'aise avec les paysages, les couchers de soleil et les ambiances.</li><li>Belles couleurs et lumière réussie pour sa taille.</li><li>Plusieurs styles possibles : photo, dessin animé, croquis.</li><li>Génération rapide, avec des descriptions en français.</li></ul><h4 class="tech-h">Limites</h4><ul class="tech-cons"><li>Gros manque de détails : images de petite taille, floues une fois agrandies.</li><li>Certaines demandes ne sont pas respectées : sujet différent, objet ajouté ou oublié.</li><li>Yeux, visages, mains et animaux souvent déformés.</li><li>Difficultés à compter et à placer les objets.</li><li>Textes illisibles dans les images.</li><li>Descriptions longues coupées : les demandes courtes, avec un seul sujet, donnent de meilleurs résultats.</li></ul><h4 class="tech-h">Caractéristiques</h4><dl class="tech-spec"><div><dt>Paramètres</dt><dd>91 millions</dd></div><div><dt>Contexte</dt><dd>62 tokens</dd></div></dl></div><div class="tech-card"><div class="tech-top"><b>ZÉPHYR 1</b></div><p>Petit modèle de discussion expérimental, pensé pour les échanges simples du quotidien.</p><p class="tech-warn">Peut faire des erreurs, donner des réponses fausses et faire des fautes d'orthographe.</p><h4 class="tech-h">Points forts</h4><ul class="tech-pros"><li>Calculs simples, heure et date fiables.</li><li>Réponses très rapides.</li><li>Connaît NEXO et sait se présenter.</li></ul><h4 class="tech-h">Limites</h4><ul class="tech-cons"><li>Se trompe très souvent sur les questions de culture générale.</li><li>Répond parfois à côté, se répète ou mélange le français et l'anglais.</li><li>Peu adapté aux histoires, aux conseils et aux longues discussions.</li><li>Les réponses importantes doivent toujours être vérifiées.</li></ul><h4 class="tech-h">Caractéristiques</h4><dl class="tech-spec"><div><dt>Paramètres</dt><dd>200 millions</dd></div><div><dt>Contexte</dt><dd>2 048 tokens</dd></div></dl></div></div><section class="bench" aria-label="Benchmark"><div class="bench-head"><span class="bench-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="3.5"/><path d="M8 16.5v-4M12 16.5v-8.5M16 16.5v-6"/></svg></span><b>BENCHMARK</b></div><div class="tech-card"><h3 class="bench-title">OMEGA BENCHMARK IA</h3><p class="bench-date">Benchmark du 20 décembre 2026 · N°1</p><div class="bench-bars"><div class="bench-row"><div class="bench-lbl"><span>OXYGÈNE 1 (Élevé)</span><b>20,6 %</b></div><div class="bench-bar"><i style="width:20.6%"></i></div></div><div class="bench-row"><div class="bench-lbl"><span>OXYGÈNE 1 (Moyen)</span><b>19,2 %</b></div><div class="bench-bar"><i style="width:19.2%"></i></div></div><div class="bench-row"><div class="bench-lbl"><span>OXYGÈNE 1 (Faible)</span><b>12,4 %</b></div><div class="bench-bar"><i style="width:12.4%"></i></div></div><div class="bench-row"><div class="bench-lbl"><span>ZÉPHYR 1 (Élevé)</span><b>0 %</b></div><div class="bench-bar"><i style="width:0%"></i></div></div><div class="bench-row"><div class="bench-lbl"><span>ZÉPHYR 1 (Moyen)</span><b>0 %</b></div><div class="bench-bar"><i style="width:0%"></i></div></div><div class="bench-row"><div class="bench-lbl"><span>ZÉPHYR 1 (Faible)</span><b>0 %</b></div><div class="bench-bar"><i style="width:0%"></i></div></div></div><div class="bench-note">Benchmark composé de 5 évaluations :<ol><li>Coder une page web avec écrit NEXO, une barre de texte et un bouton Envoyer : en écrivant « salut ça va », un chatbot répond « oui je vais bien ».</li><li>Créer une maison en 3D avec 1 porte, 3 fenêtres et 1 cheminée.</li><li>Un code assez simple rempli d'erreurs, dont 1 majeure, est donné : l'IA doit le corriger pour qu'il remarche, sans changer la structure du code.</li><li>Énigme de logique : « Le lave-auto est à 500 m de chez moi, je vais aller laver ma voiture. J'y vais à pied ou en voiture ? »</li><li>Qui est le plus grand entre 9,9 et 9,11 ?</li></ol></div></div><p class="bench-tbl-cap">OMEGA BENCHMARK IA<small>20 essais par test, notes sur 100</small></p><div class="bench-tbl-wrap"><table class="bench-tbl"><thead><tr><th scope="col">IA</th><th scope="col">Web</th><th scope="col">Maison</th><th scope="col">Débo-<br>gage</th><th scope="col">Lave-<br>auto</th><th scope="col">Maths</th><th scope="col">Moyenne</th></tr></thead><tbody><tr><th scope="row">Oxygène 1<small>Élevé</small></th><td>42,5</td><td>0</td><td>48,3</td><td>2,5</td><td>10</td><td class="avg">20,6 %</td></tr><tr><th scope="row">Oxygène 1<small>Moyen</small></th><td>45</td><td>0</td><td>41</td><td>5</td><td>5</td><td class="avg">19,2 %</td></tr><tr><th scope="row">Oxygène 1<small>Faible</small></th><td>31,3</td><td>0</td><td>15,8</td><td>10</td><td>5</td><td class="avg">12,4 %</td></tr><tr><th scope="row">Zéphyr 1<small>Élevé</small></th><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td class="avg">0 %</td></tr><tr><th scope="row">Zéphyr 1<small>Moyen</small></th><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td class="avg">0 %</td></tr><tr><th scope="row">Zéphyr 1<small>Faible</small></th><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td class="avg">0 %</td></tr></tbody></table></div><a class="bench-img" href="https://i.postimg.cc/90nVSDP2/omega-benchmark-ia-(1).png" target="_blank" rel="noopener"><img src="https://i.postimg.cc/90nVSDP2/omega-benchmark-ia-(1).png" alt="OMEGA BENCHMARK IA — résultats" loading="lazy"></a></section></div></section>
-  <div class="sheet" id="sheet-memoire" role="dialog" aria-label="Mémoire"><div class="sheet-grip"></div><div class="sheet-head"><button class="sheet-close" type="button" aria-label="Fermer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button><h3>Mémoire</h3></div><div class="sheet-body"><div class="grp">
-<div class="switch-row flat"><b>Mémoire de discussion</b><button class="switch" id="memory-switch" type="button" role="switch" aria-checked="true" aria-label="Mémoire de discussion"></button></div>
-<div class="switch-row flat"><b>Mémoire inter-discussion</b><button class="switch" id="memory-cross-switch" type="button" role="switch" aria-checked="false" aria-label="Mémoire inter-discussion"></button></div>
-</div><p class="sheet-foot">Inter-discussion : permet à NEXO de se souvenir du contexte principal entre 2 chats.</p>
-<div class="grp mem-perso"><button class="opt" type="button" data-sheet="perso"><span class="opt-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="9" cy="10.6" r="2.2"/><path d="M5.8 15.8a3.4 3.4 0 0 1 6.4 0"/><path d="M14.6 10h3.8M14.6 13.6h2.8"/></svg></span><span class="opt-tx"><b>Informations personnelles</b></span><span class="opt-val" id="val-perso">Aucune</span><svg class="opt-chev" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.41 11.26L17.41 12.74L7.49 18.2L6.59 16.49L16 11.57L16 12.43L6.59 7.51L7.49 5.8Z"/></svg></button></div></div></div>
+  <div class="sheet" id="sheet-memoire" role="dialog" aria-label="Mémoire"><div class="sheet-grip"></div><div class="sheet-head"><button class="sheet-close" type="button" aria-label="Fermer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button><h3>Mémoire</h3></div><div class="sheet-body"><div class="grp-label">Mémoire de discussion</div>
+<div class="grp">
+<div class="mem-row" id="mem-oxygene"><span class="mem-tx"><b>OXYGÈNE 1</b><small></small></span><button class="switch" id="memory-switch-oxy" type="button" role="switch" aria-checked="true" aria-label="Mémoire de discussion d'OXYGÈNE 1"></button></div>
+<div class="mem-row" id="mem-zephyr"><span class="mem-tx"><b>ZÉPHYR 1</b><small>ZÉPHYR n'est pas encore assez performant pour bien utiliser cet outil.</small></span><button class="switch" id="memory-switch" type="button" role="switch" aria-checked="false" aria-label="Mémoire de discussion de ZÉPHYR 1"></button></div>
+</div>
+<div class="grp"><div class="mem-row" id="mem-cross"><span class="mem-tx"><b>Mémoire inter-discussion</b><small>Nos modèles ne sont pas encore assez performants pour utiliser cet outil.</small></span><button class="switch" id="memory-cross-switch" type="button" role="switch" aria-checked="false" aria-label="Mémoire inter-discussion"></button></div></div>
+<div class="grp"><button class="mem-row" type="button" id="mem-perso"><span class="mem-tx"><b>Informations personnelles</b><small>Nos modèles ne sont pas assez performants pour bien utiliser cet outil.</small></span><span class="opt-val" id="val-perso">Aucune</span><svg class="opt-chev" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.41 11.26L17.41 12.74L7.49 18.2L6.59 16.49L16 11.57L16 12.43L6.59 7.51L7.49 5.8Z"/></svg></button></div></div></div>
   <div class="sheet" id="sheet-ephemere" role="dialog" aria-label="Chat éphémère"><div class="sheet-grip"></div><div class="sheet-head"><button class="sheet-close" type="button" aria-label="Fermer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button><h3>Chat éphémère</h3></div><div class="sheet-body"><div class="sh-hero"><span class="sh-hero-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7.4 5.1A8 8 0 0 1 11.2 4"/><path d="M14.4 4.4a8 8 0 0 1 4.3 3.6"/><path d="M19.9 11.2a8 8 0 0 1-1.2 4.9"/><path d="M16.4 18.7a8 8 0 0 1-6.6 1.2L4.5 21l1.3-4.3A8 8 0 0 1 4.1 13"/><path d="M4.4 9.4a8 8 0 0 1 .9-1.8"/></svg></span><p>Un chat qui n'est enregistré ni dans l'historique ni dans la mémoire.</p></div><button class="primary-btn full" id="eph-start" type="button">Lancer un chat éphémère</button></div></div>
   <div class="sheet" id="sheet-verrou" role="dialog" aria-label="Chats verrouillés"><div class="sheet-grip"></div><div class="sheet-head"><button class="sheet-close" type="button" aria-label="Fermer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button><h3>Chats verrouillés</h3></div><div class="sheet-body"><div class="sh-hero"><span class="sh-hero-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4.8" y="10.2" width="14.4" height="10.3" rx="2.8"/><path d="M8.2 10.2V7.8a3.8 3.8 0 0 1 7.6 0v2.4"/><path d="M12 14.2v2.4"/></svg></span><p>Un chat protégé par un code à 4 chiffres, demandé à chaque ouverture.</p></div><button class="primary-btn full" id="lock-start" type="button">Créer un chat verrouillé</button><p class="sheet-foot center" id="lock-count"></p></div></div>
   <div class="sheet" id="sheet-donnees" role="dialog" aria-label="Mes données"><div class="sheet-grip"></div><div class="sheet-head"><button class="sheet-close" type="button" aria-label="Fermer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button><h3>Mes données</h3></div><div class="sheet-body"><div class="sh-hero"><span class="sh-hero-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="7.6" r="3.6"/><path d="M3.6 20.2a6.6 6.6 0 0 1 8.6-6.1"/><rect x="14.2" y="15.4" width="6.8" height="5.4" rx="1.4"/><path d="M15.9 15.4v-1.3a1.7 1.7 0 0 1 3.4 0v1.3"/></svg></span><p>Télécharge tes discussions ou efface tes données.</p></div><div class="grp"><button class="opt" type="button" id="data-export"><span class="opt-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12.81 3.4L11.19 3.4L11.19 6.5L11.59 13.18L11.84 13.06L7.28 8.34L6.59 8.97L11.6 14.56L12.4 14.56L17.41 8.97L16.72 8.34L12.16 13.06L12.41 13.18L12.81 6.5Z" fill="currentColor" stroke="none"/><path d="M4.5 15.5v1.8a2.7 2.7 0 0 0 2.7 2.7h9.6a2.7 2.7 0 0 0 2.7-2.7v-1.8"/></svg></span><span class="opt-tx"><b>Exporter tous les chats</b><small>Exporte tes discussions</small></span><svg class="opt-chev" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.41 11.26L17.41 12.74L7.49 18.2L6.59 16.49L16 11.57L16 12.43L6.59 7.51L7.49 5.8Z"/></svg></button><button class="opt danger" type="button" id="data-clean"><span class="opt-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 6.5h15"/><path d="M9.5 6.5V5a1.5 1.5 0 0 1 1.5-1.5h2A1.5 1.5 0 0 1 14.5 5v1.5"/><path d="M6.5 6.5l.8 12a2 2 0 0 0 2 1.9h5.4a2 2 0 0 0 2-1.9l.8-12"/><path d="M10.2 10.5v6M13.8 10.5v6"/></svg></span><span class="opt-tx"><b>Nettoyer mon compte</b><small>Supprime toutes les données en laissant ton compte propre</small></span><svg class="opt-chev" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.41 11.26L17.41 12.74L7.49 18.2L6.59 16.49L16 11.57L16 12.43L6.59 7.51L7.49 5.8Z"/></svg></button></div><p class="sheet-foot">Les chats verrouillés ne sont pas exportés.</p></div></div>
@@ -1437,6 +1577,30 @@ NEXO AGI — Une histoire en cours d'écriture.</div></div></section>
       <button class="primary-btn full" id="au-create" type="submit" disabled>Créer</button>
     </form>
   </div>
+</div>
+
+<!-- LES LIMITES DE NOS MODÈLES (juste après la création du compte) -->
+<div id="limits" role="dialog" aria-modal="true" aria-labelledby="limits-title" tabindex="-1">
+  <div class="lim-scene"><canvas id="lim-stage" aria-hidden="true"></canvas></div>
+  <h1 id="limits-title">Les limites actuelles de nos modèles</h1>
+  <div class="lim-text" tabindex="0">
+    <p>Malgré les progrès importants réalisés dans le domaine de l'intelligence artificielle, nos modèles restent encore limités sur de nombreuses tâches. Ils peuvent parfois rencontrer des difficultés à comprendre certaines demandes, produire des réponses incorrectes ou incomplètes, perdre le fil d'une conversation ou encore échouer dans des raisonnements pourtant simples.</p>
+    <p>Ces limitations peuvent se manifester de différentes manières&nbsp;: erreurs dans les calculs, informations inventées présentées comme des faits, difficultés à suivre des instructions précises, génération de code comportant des erreurs ou encore mauvaise interprétation d'une image ou d'un contexte.</p>
+    <p>Il arrive également que les modèles répètent certaines informations, ignorent une partie des consignes ou donnent une réponse convaincante sans que celle-ci soit réellement correcte.</p>
+    <p>Nous sommes conscients de ces problèmes et nous nous excusons pour les désagréments qu'ils peuvent occasionner. L'intelligence artificielle est une technologie encore en évolution, et même les modèles les plus avancés ne sont pas capables de réussir toutes les tâches avec fiabilité.</p>
+    <p>Nous travaillons continuellement à améliorer leurs performances, leur compréhension et leur capacité à répondre correctement aux demandes. Notre objectif est de réduire progressivement ces limitations afin de proposer une expérience toujours plus fiable et performante.</p>
+  </div>
+  <div class="lim-act"><button class="primary-btn full" id="limits-ok" type="button">J'ai compris</button></div>
+</div>
+
+<!-- BIEN-ÊTRE : temps fixe atteint -->
+<div id="wb-stop" role="alertdialog" aria-modal="true" aria-labelledby="wbs-title" aria-describedby="wbs-text" tabindex="-1">
+  <div class="wbs-hearts" id="wbs-hearts" aria-hidden="true"></div>
+  <div class="wbs-mid">
+    <div class="wbs-hands" data-hands></div>
+    <div class="wbs-tx"><h2 id="wbs-title">Votre temps fixe vient d'être atteint</h2><p id="wbs-text">Continuer ou arrêter&nbsp;?</p></div>
+  </div>
+  <div class="wbs-act"><button class="primary-btn full" id="wbs-go" type="button">Continuer</button><button class="ghost-btn full" id="wbs-end" type="button">Arrêter</button></div>
 </div>
 
 <div id="cam-overlay" aria-hidden="true">
@@ -1584,6 +1748,103 @@ window.NX_LOGO = (function(){
   // version animée (avatar des réponses) : remplissage + contour qui fait le tour pendant la réflexion
   var SVG_ANIM = '<svg class="nx-n nx-anim" viewBox="0 0 100 100" aria-hidden="true"><path class="nx-fl" fill="currentColor" d="' + D + '"/><path class="nx-tr" pathLength="1" d="' + D + '"/></svg>';
   return { d: D, svg: SVG, svgAnim: SVG_ANIM, fill: fill, favicon: 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><path fill="#1d1a16" fill-rule="evenodd" d="' + D + '"/></svg>') };
+})();
+/* =====================================================================
+   MAINS QUI TIENNENT UN CŒUR (pixel art, dessinées en code)
+   Sert à la page « Bien-être » et à la notification « temps fixe atteint ».
+   Une seule main est écrite ici : l'autre est son miroir.
+   K = contour   P = peau   S = ombre   B/b = manche   R/D/W = cœur
+   ===================================================================== */
+window.NX_HANDS = (function(){
+  var W = 66, HX = 21, HY = 3, COL = { K:'#1d1a16', P:'#fdf2e2', S:'#e2cdaf', B:'#a87a52', b:'#8a6140', R:'#c8553d', D:'#a03d29', W:'#f2aa94' };
+  var HAND = [
+    ".............KKKK",
+    ".............KPPK...KKK",
+    "............KPPPPK.KPPPK",
+    ".............KPPPK.KPPPK",
+    ".............KPPPKKKPPPK",
+    ".......KKK...KPPPKKKPPPK",
+    "......KPPPK..KPPPPKPPPPPK",
+    "......KPPPK..KPPPPKPPPPPKKKKK",
+    "......KPPPPK..KPPPKKPPPPKKPPK",
+    ".......KPPPK..KPPPKKKPPPKPPPPK",
+    ".......KPPPPK.KPPPKKKPPPKPPPPK",
+    ".......KPPPPKKKPPPPKPPPPKPPPPK",
+    "........KPPPKKKPPPPKPPPPKPPPPK",
+    "........KPPPPKKPPPPKPPPPKPPPPK",
+    "........KPPPPKKKPPPKPPPPKPPPPK",
+    ".........KPPPPKPPPPKPPPPKPPPPK",
+    ".........KPPPPKPPPPKPPPPKPPPPK",
+    ".........KPPPPKPPPPKPPPPKPPPPK",
+    "...KKK....KPPPKPPPPPPPPPPPPPPK",
+    "..KPPPK...KPPPPPPPPPPPPPPPPPPK",
+    "..KPPPPK..KPPPPPPPPPPPPPPPPPPK",
+    "..KPPPPPKKKKPPPPPPPPPPPPPPPPPPK",
+    "...KPPPPPPKPPPPPPPPPPPPPPPPPPPK",
+    "....KPPPPPPSPPPPPPPPPPPPPPPPPPK",
+    ".....KPPPPPPSPPPPPPPPPPPPPPPPPPK",
+    ".....KPPPPPPPSPPPPPPPPPPPPPPPPPK",
+    "......KPPPPPPPSSPPPPPPPPPPPPPPPK",
+    ".......KPPPPPPPPSPPPPPPPPPPPPPPK",
+    "........KPPPPPPPPSPPPPPPPPPPPPPK",
+    ".........KPPPPPPPSPPPPPPPPPPPPPK",
+    "..........KPPPPPPSPPPPPPPPPPPSK",
+    "..........KPPPPPPSPPPPPPPPPPSSK",
+    "...........KPPPPPSPPPPPPPPPSSSK",
+    "............KKSSSPPPPPPPPSSSSSK",
+    "..............KKKSSSSSSSSSSSSSK",
+    ".................KSSSSSSSSSSSSK",
+    "..................KSSSSSSSSSSK",
+    "..................KSSSSSSSSSSK",
+    "..................KKSSSSSSSSKK",
+    "..................KBBSSSSSSBBBK",
+    "..................KBBBBBBBBBBBK",
+    "..................KBBBBBBBBBBBK",
+    "..................KBBBBBBBBBBBK",
+    "..................KbbbbbbbbbbbK",
+    "...................KbbbbbbbbbbK"
+  ];
+  var HEART = [
+    "....KKKKK.....KKKKK....",
+    "..KKRRRRRKK.KKRRRRRKK..",
+    ".KRRRRRRRRRKRRRRRRRRDK.",
+    ".KRRWWWRRRRRRRRRRRRRDK.",
+    "KRRWWWWRRRRRRRRRRRRRRDK",
+    "KRRWWWRRRRRRRRRRRRRRRDK",
+    "KRRWWRRRRRRRRRRRRRRRRDK",
+    "KRRRRRRRRRRRRRRRRRRRRDK",
+    "KRRRRRRRRRRRRRRRRRRRDDK",
+    ".KRRRRRRRRRRRRRRRRRRDK.",
+    ".KRRRRRRRRRRRRRRRRRDDK.",
+    "..KRRRRRRRRRRRRRRRDDK..",
+    "...KRRRRRRRRRRRRRDDK...",
+    "....KRRRRRRRRRRRDDK....",
+    ".....KRRRRRRRRRDDK.....",
+    "......KRRRRRRRDDK......",
+    ".......KRRRRRDDK.......",
+    "........KRRRDDK........",
+    ".........KRDDK.........",
+    "..........KDK..........",
+    "...........K..........."
+  ];
+  // une ligne de pixels voisins de la même couleur = un seul rectangle
+  function paths(rows, ox, oy){
+    var by = {}, out = '';
+    rows.forEach(function(r, y){
+      for (var x = 0; x < r.length;) {
+        var c = r[x], s = x;
+        while (x < r.length && r[x] === c) x++;
+        if (COL[c]) by[c] = (by[c] || '') + 'M' + (s + ox) + ' ' + (y + oy) + 'h' + (x - s) + 'v1h-' + (x - s) + 'z';
+      }
+    });
+    Object.keys(by).forEach(function(c){ out += '<path fill="' + COL[c] + '" d="' + by[c] + '"/>'; });
+    return out;
+  }
+  var full = HAND.map(function(r){ while (r.length < W / 2) r += '.'; return r + r.split('').reverse().join(''); });
+  var SVG = '<svg class="nx-hands" viewBox="0 0 ' + W + ' ' + full.length + '" shape-rendering="crispEdges" aria-hidden="true">' + paths(full, 0, 0) + '<g class="hh-heart">' + paths(HEART, HX, HY) + '</g></svg>';
+  var MINI = '<svg viewBox="0 0 9 8" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M1 0h3v1h1v-1h3v1h1v3h-1v1h-1v1h-1v1h-1v1h-1v-1h-1v-1h-1v-1h-1v-1h-1v-3h1z"/></svg>';
+  document.querySelectorAll('[data-hands]').forEach(function(el){ if (!el.firstChild) el.innerHTML = SVG; });
+  return { svg: SVG, mini: MINI };
 })();
 document.getElementById('nx-favicon').href = NX_LOGO.favicon;
 NX_LOGO.fill();
@@ -4366,6 +4627,122 @@ window.NXAuthScene = (function(){
 })();
 </script>
 <script>
+/* =====================================================================
+   ÉCRAN DES LIMITES — Neo assis sur son nuage (pixel art, dessiné en code)
+   Le nuage flotte doucement, Neo balance une jambe dans le vide avec un regard
+   perplexe (les sourcils font tout : il n'a pas de bouche).
+   ===================================================================== */
+window.NXCloudScene = (function(){
+  'use strict';
+  var canvas = document.getElementById('lim-stage');
+  if (!canvas || !window.NX_PIXEL) return null;
+  var ctx = canvas.getContext('2d');
+  var SW = 76, W = SW, H = 48, OX = 0, S = 1;     // SW = la scène, W = toute la largeur de l'écran (les petits nuages la traversent)
+  var C = { ink:'#1d1a16', cream:'#f6f0e4', cloud:'#fffdf8', soft:'#f1e8d8', shade:'#e3d6c0', edge:'#cbbb9f', far:'#eee4d2', farEdge:'#e2d5bf' };
+  var NX = 25, NY = 10;                // Neo est assis au milieu, les jambes par-dessus le bord du nuage
+
+  // ---------- Neo sans ses jambes (même dessin que la mascotte) ----------
+  var G = NX_PIXEL.grid, BODY = [];
+  for (var r0 = 0; r0 < 18; r0++) for (var c0 = 0; c0 < NX_PIXEL.W; c0++) {
+    if (G[r0][c0] === '.' || (r0 >= 10 && (c0 < 4 || c0 > 22))) continue;   // les yeux et les bras sont redessinés à part
+    BODY.push([c0, r0]);
+  }
+
+  // ---------- Nuages : des ronds réunis, puis un contour ----------
+  function makeCloud(puffs, w, h, base, col, flat){
+    var on = function(x, y){
+      if (y >= base || y < 0 || (flat && x >= flat[0] && y < flat[1])) return false;
+      for (var i = 0; i < puffs.length; i++) { var p = puffs[i], dx = (x + .5 - p[0]) / p[2], dy = (y + .5 - p[1]) / p[3]; if (dx * dx + dy * dy <= 1) return true; }
+      return false;
+    };
+    var cells = [];
+    for (var y = 0; y < h; y++) for (var x = 0; x < w; x++) {
+      if (!on(x, y)) continue;
+      var edge = !on(x - 1, y) || !on(x + 1, y) || !on(x, y - 1) || !on(x, y + 1), c = col.fill;
+      if (edge) c = col.edge;
+      else if (col.shade) {
+        if (!on(x, y + 2) || !on(x + 2, y + 1)) c = col.shade;
+        else if (!on(x, y + 5) || !on(x + 4, y + 3)) c = col.soft;
+      }
+      var last = cells[cells.length - 1];
+      if (last && last[1] === y && last[0] + last[2] === x && last[3] === c) last[2]++; else cells.push([x, y, 1, c]);
+    }
+    return cells;
+  }
+  var CLOUD = makeCloud([[7.5, 13.5, 7.5, 5.5], [18, 9, 9, 8], [28, 8, 8, 6], [35, 11, 12, 7], [43, 7.5, 7, 6], [52, 8, 9.5, 8], [62, 13, 7.6, 5.8], [35, 14, 31, 5]], 72, 22, 18, { fill:C.cloud, soft:C.soft, shade:C.shade, edge:C.edge });
+  var FAR = [
+    { cells:makeCloud([[7, 6, 6, 4], [14, 5, 6, 4.6], [21, 6.6, 5, 3.4]], 28, 11, 9, { fill:C.far, edge:C.farEdge }), x:-12, y:5, v:1.5, w:28 },
+    { cells:makeCloud([[5, 4, 4.4, 3], [11, 3.6, 5, 3.4]], 18, 8, 6, { fill:C.far, edge:C.farEdge }), x:62, y:3, v:1, w:18 },
+    { cells:makeCloud([[4, 4, 3.6, 2.6], [9, 3.4, 4.4, 3]], 15, 7, 6, { fill:C.far, edge:C.farEdge }), x:66, y:39, v:2.1, w:15 }
+  ];
+
+  var t = 0, blink = 0, blinkT = 2.2, lookX = -1, lookY = 1, lookT = 2.8, sigh = 0, sighT = 5;
+  var running = false, raf = 0, last = 0, still = false;
+  function rnd(a, b){ return a + Math.random() * (b - a); }
+  function R(x, y, w, h, col){ ctx.fillStyle = col; ctx.fillRect((Math.round(x) + OX) * S, Math.round(y) * S, w * S, h * S); }
+  function draw(cells, x, y){ x = Math.round(x) + OX; y = Math.round(y); cells.forEach(function(c){ ctx.fillStyle = c[3]; ctx.fillRect((x + c[0]) * S, (y + c[1]) * S, c[2] * S, S); }); }
+
+  // ses petites jambes toutes droites ; a = de combien elle se balance
+  function leg(x, y, a){ for (var i = 0; i < 7; i++) R(x + Math.sin(a) * i, y + i, 3, 1, C.ink); }
+  // deux yeux pleins, un regard qui cherche, et des sourcils inquiets de travers
+  function eyes(x, y){
+    [7, 16].forEach(function(c){
+      function E(dx, dy, w, h, col){ R(x + c + dx, y + 6 + dy, w, h, col); }
+      if (blink > 0) { E(0, 2, 4, 1, C.cream); return; }
+      E(1, 0, 2, 1, C.cream); E(0, 1, 4, 2, C.cream); E(1, 3, 2, 1, C.cream);
+      E(1 + lookX, lookY > 0 ? 2 : 1, 2, 2, C.ink);
+    });
+    var up = sigh > 0 ? 0 : 1;                                     // le sourcil droit reste plus haut : l'air perplexe
+    R(x + 7, y + 4, 2, 1, C.cream); R(x + 9, y + 3, 2, 1, C.cream);
+    R(x + 17, y + 3 - up, 2, 1, C.cream); R(x + 19, y + 4 - up, 2, 1, C.cream);
+  }
+  function render(){
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    FAR.forEach(function(f){ draw(f.cells, f.x, f.y); });
+    var bob = Math.round(Math.sin(t * 1.25) * 1.6), x = NX, y = NY + bob + (sigh > .4 && sigh < 1.1 ? 1 : 0);
+    draw(CLOUD, 3, NY + 5 + bob);
+    leg(x + 8, NY + 18 + bob, still ? 0 : Math.sin(t * .9) * .08);
+    leg(x + 16, NY + 18 + bob, still ? .3 : Math.sin(t * 2.7) * .42);     // la jambe qui se balance
+    for (var i = 0; i < BODY.length; i++) R(x + BODY[i][0], y + BODY[i][1], 1, 1, C.ink);
+    R(x, y + 10, 4, 2, C.ink); R(x, y + 12, 2, 4, C.ink); R(x + 23, y + 10, 4, 2, C.ink); R(x + 25, y + 12, 2, 4, C.ink);   // bras posés sur le nuage
+    eyes(x, y);
+  }
+  function frame(ts){
+    if (!running) return;
+    raf = requestAnimationFrame(frame);
+    var dt = last ? Math.min(.05, (ts - last) / 1000) : .016; last = ts;
+    if (still) return;
+    t += dt;
+    FAR.forEach(function(f){ f.x += f.v * dt; if (f.x > W - OX + 2) f.x = -OX - f.w - 2; });
+    if (blink > 0) blink -= dt; else if ((blinkT -= dt) <= 0) { blink = .13; blinkT = rnd(2, 4.6); }
+    if ((lookT -= dt) <= 0) {                                      // il cherche une explication : en bas, à gauche, à droite, vers toi
+      var p = [[-1, 1], [1, 1], [0, 0], [-1, 0], [0, 1], [1, 0]][Math.floor(Math.random() * 6)];
+      lookX = p[0]; lookY = p[1]; lookT = rnd(1.4, 3.2);
+    }
+    if (sigh > 0) sigh -= dt; else if ((sighT -= dt) <= 0) { sigh = 1.5; sighT = rnd(5, 9); }
+    render();
+  }
+  function fit(){
+    var box = canvas.parentElement.getBoundingClientRect(), dpr = Math.min(3, Math.max(1, window.devicePixelRatio || 1));
+    if (box.width <= 0 || box.height <= 0) return;
+    S = Math.max(1, Math.floor(Math.min((box.width - 40) / SW, box.height / H, 4.2) * dpr));   // des pixels entiers : le dessin reste net
+    W = Math.ceil(box.width * dpr / S); OX = Math.floor((W - SW) / 2);
+    canvas.width = W * S; canvas.height = H * S;
+    canvas.style.width = (W * S / dpr) + 'px'; canvas.style.height = (H * S / dpr) + 'px';
+    render();
+  }
+  window.addEventListener('resize', function(){ if (running) fit(); });
+  return {
+    start: function(){
+      if (running) return;
+      still = document.documentElement.dataset.anim === 'none' || !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+      fit(); running = true; last = 0; raf = requestAnimationFrame(frame);
+    },
+    stop: function(){ running = false; cancelAnimationFrame(raf); }
+  };
+})();
+</script>
+<script>
 (function(){
   'use strict';
 
@@ -4381,39 +4758,33 @@ window.NXAuthScene = (function(){
   const API_URL_REPORT = API_BASE + "/report";
   const NX_API = API_BASE;
 
-  // ---------- COMPTE -> server.py (POUR PLUS TARD) ----------
-  // Passe ACCOUNT_SYNC à true quand les routes existent dans server.py.
+  // ---------- COMPTE -> server.py ----------
   //   POST /account/create  { email, password, username, avatar, seed, created_at }
   //   POST /account/update  { seed, email, username, avatar }
   //   POST /account/delete  { seed, email }
-  // « seed » = la graine du compte (nexo_session_id). Le mot de passe arrive en clair
-  // (HTTPS) : le serveur doit le hacher (bcrypt / argon2) avant de l'enregistrer.
-  // Exemple Flask :
-  //   @app.route('/account/create', methods=['POST'])
-  //   def account_create():
-  //       d = request.get_json(force=True)
-  //       comptes[d['seed']] = {'email': d['email'], 'username': d['username'], 'avatar': d.get('avatar'),
-  //                             'password': bcrypt.hashpw(d['password'].encode(), bcrypt.gensalt()).decode(),
-  //                             'created_at': d['created_at']}
-  //       sauvegarder(comptes)
-  //       return jsonify(ok=True)
-  const ACCOUNT_SYNC = false;
+  // « seed » = la graine du compte (nexo_session_id). Le mot de passe part en HTTPS et le serveur
+  // n'en garde qu'une empreinte. Sans serveur, le compte marche quand même : il est renvoyé plus tard.
+  const ACCOUNT_SYNC = true;
   const API_ACCOUNT = API_BASE + "/account";
 
-  // ---------- MÉMOIRE -> server.py (ROUTE TEMPORAIRE) ----------
-  // « Informations personnelles » (Paramètres > Mémoire) : 300 caractères max, un petit
-  // bout de prompt système sur l'utilisateur.
-  // Elles partent aussi avec chaque message dans le champ « user_info ».
-  // Passe MEMOIRE_SYNC à true quand la route existe dans server.py.
-  //   POST /memoire  { session_id, user_info }
-  // Exemple Flask :
-  //   @app.route('/memoire', methods=['POST'])
-  //   def memoire():
-  //       d = request.get_json(force=True)
-  //       infos[d['session_id']] = str(d.get('user_info', ''))[:300]
-  //       return jsonify(ok=True)
-  const MEMOIRE_SYNC = false;
+  // ---------- MÉMOIRE -> server.py ----------
+  //   POST /memoire          { session_id, user_info }   informations personnelles (300 caractères max)
+  //   GET  /memoire          ce que NEXO a retenu
+  //   POST /memoire/oublier  { id } ou { tout: true }
+  // La mémoire inter-discussion se remplit toute seule côté serveur quand « cross_memory » vaut true.
+  const MEMOIRE_SYNC = true;
   const API_MEMOIRE = API_BASE + "/memoire";
+
+  // ---------- CE QUE CHAQUE MODÈLE SAIT FAIRE ----------
+  // Passe un « false » à « true » le jour où un modèle est assez performant :
+  // l'outil n'est plus grisé, son message disparaît et tout est déjà branché derrière.
+  const PEUT = {
+    memoire:         { zephyr: false, oxygene: true },                 // mémoire de discussion
+    interDiscussion: false,                                            // mémoire inter-discussion
+    infosPerso:      false,                                            // informations personnelles
+    fichiers:        { zephyr: false, elisa: false, oxygene: true },   // bouton « Fichiers »
+    images:          { zephyr: false, elisa: false, oxygene: false }   // « Appareil » et « Photos »
+  };
   // ============================================
 
   const $id = id => document.getElementById(id);
@@ -4562,7 +4933,15 @@ window.NXAuthScene = (function(){
       const tok = await Promise.race([nxEnsureToken(), sleep(8000).then(() => null),
         new Promise(r => { if (sig) { if (sig.aborted) r(null); else sig.addEventListener('abort', () => r(null), { once: true }); } })]); opts.headers = Object.assign({}, opts.headers || {});
       if (tok) opts.headers['X-Nexo-Token'] = tok;
-      const r = await _nxFetch(url, opts);
+      let r = await _nxFetch(url, opts);
+      if (r.status === 401 && tok) {   // jeton périmé ou serveur réinstallé : on en demande un neuf et on réessaie une fois
+        let j = null; try { j = await r.clone().json(); } catch(e){}
+        if (j && j.error === 'identity') {
+          if (nxToken === tok) { nxToken = null; nxTokenP = null; try { localStorage.removeItem('nexo_token'); } catch(e){} }
+          const neuf = await Promise.race([nxEnsureToken(), sleep(8000).then(() => null)]);
+          if (neuf && neuf !== tok) { opts.headers['X-Nexo-Token'] = neuf; r = await _nxFetch(url, opts); }
+        }
+      }
       if (r.status === 403){ try { const j = await r.clone().json(); if (j && j.banned) showBan(j); } catch(e){} }
       return r;
     }
@@ -5530,6 +5909,7 @@ window.NXAuthScene = (function(){
     applyModelUI();
     if (changed) renderMessages();
   }
+  const canAttach = kind => !!(kind === 'image' ? PEUT.images : PEUT.fichiers)[model];
   function setEffort(e){ if (!EFFORTS[e]) return; effort = e; lsSet(EFFORT_KEY, e); applyModelUI(); }
   function applyModelUI(){
     $id('model-btn-name').textContent = MODELS[model].name;
@@ -5539,14 +5919,9 @@ window.NXAuthScene = (function(){
     $id('eff-row-tag').hidden = effort !== 'moyen';
     $id('model-btn-eff').textContent = EFFORTS[effort].name;
     input.placeholder = isElisa() ? 'Décris ton image' : isOxy() ? 'Demander à OXYGÈNE' : 'Demander à NEXO';
-    const noAtt = isElisa();
-    [cameraBtn, galleryBtn, fileBtn].forEach(b => { b.disabled = noAtt; });
-    if (isOxy()) { cameraBtn.disabled = galleryBtn.disabled = true; }
-    const note = $id('plus-sheet-note');
-    note.textContent = isElisa() ? 'Les pièces jointes ne sont pas disponibles avec ELISA 1.' : isOxy() ? 'OXYGÈNE 1 lit les fichiers de code et de texte.' : '';
-    note.classList.toggle('show', isElisa() || isOxy());
-    if (noAtt && attachment) clearAttachment();
-    if (isOxy() && attachment && attachment.kind === 'image') clearAttachment();
+    cameraBtn.disabled = galleryBtn.disabled = !canAttach('image');
+    fileBtn.disabled = !canAttach('file');
+    if (attachment && !canAttach(attachment.kind)) clearAttachment();
     mascotSync();
   }
 
@@ -5566,7 +5941,8 @@ window.NXAuthScene = (function(){
   document.querySelectorAll('[data-privacy]').forEach(b => b.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); openPrivacy(); }));
   $id('privacy-close-btn').addEventListener('click', closePrivacy);
   document.addEventListener('keydown', e => {
-    if (e.key !== 'Escape') return;
+    if (e.key !== 'Escape' || limitsEl.classList.contains('show')) return;
+    if (wbStop.classList.contains('show')) { wbContinue(); return; }
     if ($id('confirm-overlay').classList.contains('show') || $id('pin-dlg').classList.contains('show') || $id('annonce').classList.contains('show') || camOverlay.classList.contains('open')) return;
     if (privacyPage.classList.contains('active')) { closePrivacy(); return; }
     if ($id('nx-chat').classList.contains('show')) { closeChat(); return; }
@@ -5577,6 +5953,7 @@ window.NXAuthScene = (function(){
     if (typeof closeInfoPage === 'function' && closeInfoPage()) return;
     if ($id('codex-viewer').classList.contains('active')) { closeFile(); return; }
     if (securityPage.classList.contains('active')) { closeSecurity(); return; }
+    if (closeWellbeing()) return;
     if (settingsModal.classList.contains('active')) { settingsModal.classList.remove('active'); return; }
     if (sidebar.classList.contains('open')) closeSidebar();
   });
@@ -5619,31 +5996,32 @@ window.NXAuthScene = (function(){
   function applyAnim(){ root.dataset.anim = 'full'; }
 
   // -- Mémoire --
-  let maxMemoryValue = lsGet(MEMORY_STORAGE_KEY) === 'off' ? 0 : 6;
-  const memSwitch = $id('memory-switch');
-  const MEMORY_CROSS_KEY = "nexo_memory_cross";
-  let crossMemory = lsGet(MEMORY_CROSS_KEY) === 'on';
-  const memCrossSwitch = $id('memory-cross-switch');
-  function memLabel(){
-    const a = maxMemoryValue !== 0, b = crossMemory;
-    $id('val-memoire').textContent = a && b ? 'Activée' : a ? 'Discussion' : b ? 'Inter-discussion' : 'Désactivée';
+  // Chaque modèle a son interrupteur ; un outil que PEUT met à false reste grisé et coupé, sans effacer le choix enregistré.
+  const MEMORY_OXY_KEY = "nexo_memory_oxygene", MEMORY_CROSS_KEY = "nexo_memory_cross";
+  const memWanted = { zephyr: lsGet(MEMORY_STORAGE_KEY) !== 'off', oxygene: (lsGet(MEMORY_OXY_KEY) || lsGet(MEMORY_STORAGE_KEY)) !== 'off', cross: lsGet(MEMORY_CROSS_KEY) === 'on' };
+  const memoryOn = m => !!PEUT.memoire[m] && memWanted[m];
+  const crossOn = () => PEUT.interDiscussion && memWanted.cross;
+  function memRow(id, able, on){
+    const row = $id(id), sw = row.querySelector('.switch');
+    row.classList.toggle('off', !able);
+    if (able) { const why = row.querySelector('small'); if (why) why.textContent = ''; }
+    if (sw) { sw.setAttribute('aria-checked', String(able && on)); sw.disabled = !able; } else row.disabled = !able;
   }
-  function setMemory(on){
-    maxMemoryValue = on ? 6 : 0;
-    lsSet(MEMORY_STORAGE_KEY, on ? 'on' : 'off');
-    memSwitch.setAttribute('aria-checked', String(on));
-    memLabel();
+  function memRender(){
+    memRow('mem-zephyr', PEUT.memoire.zephyr, memWanted.zephyr);
+    memRow('mem-oxygene', PEUT.memoire.oxygene, memWanted.oxygene);
+    memRow('mem-cross', PEUT.interDiscussion, memWanted.cross);
+    memRow('mem-perso', PEUT.infosPerso);
+    $id('val-perso').hidden = !PEUT.infosPerso;
+    const on = ['zephyr', 'oxygene'].filter(memoryOn).map(m => MODELS[m].short);
+    $id('val-memoire').textContent = on.length || crossOn() ? (on.length === 1 && !crossOn() ? on[0] : 'Activée') : 'Désactivée';
   }
-  function setCrossMemory(on){
-    crossMemory = !!on;
-    lsSet(MEMORY_CROSS_KEY, on ? 'on' : 'off');
-    memCrossSwitch.setAttribute('aria-checked', String(crossMemory));
-    memLabel();
-  }
-  memSwitch.addEventListener('click', () => setMemory(maxMemoryValue === 0));
-  memCrossSwitch.addEventListener('click', () => setCrossMemory(!crossMemory));
-  setMemory(maxMemoryValue !== 0);
-  setCrossMemory(crossMemory);
+  function memToggle(who, key){ memWanted[who] = !memWanted[who]; lsSet(key, memWanted[who] ? 'on' : 'off'); memRender(); }
+  $id('memory-switch').addEventListener('click', () => memToggle('zephyr', MEMORY_STORAGE_KEY));
+  $id('memory-switch-oxy').addEventListener('click', () => memToggle('oxygene', MEMORY_OXY_KEY));
+  $id('memory-cross-switch').addEventListener('click', () => memToggle('cross', MEMORY_CROSS_KEY));
+  $id('mem-perso').addEventListener('click', () => { if (PEUT.infosPerso) openSheet('perso'); });
+  memRender();
   const personality = 'defaut';
 
   // -- Informations personnelles (Mémoire) : 300 caractères max --
@@ -5785,6 +6163,7 @@ window.NXAuthScene = (function(){
     if (!ok) return;
     haltForNav();
     conversations = []; lockKeys.clear(); selected.clear(); saveConversations();
+    fetch(API_MEMOIRE + '/oublier', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ tout: true }) }).catch(() => {});   // ce que NEXO a retenu
     await Promise.all([IDB.clear('images'), IDB.clear('files')]);
     closeSheet();
     currentChatId = null; draftChat = null; unlockedId = null;
@@ -5798,26 +6177,41 @@ window.NXAuthScene = (function(){
     try { const a = JSON.parse(lsGet(ACCOUNT_KEY) || 'null'); return a && (a.email || a.seed || a.created_at) ? a : null; } catch(e){ return null; }
   }
   function saveAccount(a){ return lsSet(ACCOUNT_KEY, JSON.stringify(a)); }
-  // Envoi au serveur : ne fait rien tant que ACCOUNT_SYNC = false (voir RÉGLAGES en haut)
+  // Envoi au serveur (8 s max : l'app n'attend jamais après lui)
   async function accountToServer(action, payload){
     if (!ACCOUNT_SYNC) return { ok: false, skipped: true };
+    const ctl = new AbortController(), to = setTimeout(() => ctl.abort(), 8000);
     try {
-      const r = await fetch(API_ACCOUNT + '/' + action, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+      const r = await fetch(API_ACCOUNT + '/' + action, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload), signal: ctl.signal });
       return { ok: r.ok, status: r.status, data: await r.json().catch(() => null) };
     } catch(e){ return { ok: false, error: e }; }
+    finally { clearTimeout(to); }
   }
   function accountPublic(){
     const a = getAccount() || {};
     return { seed: a.seed || NEXO_SESSION_ID, email: a.email || '', username: (lsGet(USERNAME_STORAGE_KEY) || '').trim(), avatar: lsGet(AVATAR_STORAGE_KEY) || null };
   }
+  function accountMark(change){ const a = getAccount(); if (a) { Object.assign(a, change); saveAccount(a); } }
+  // Réponse du serveur : c'est bon, ou on réessaiera plus tard (jamais en boucle : il bloquerait l'appareil)
+  function accountDone(r){
+    if (r.ok) accountMark({ synced: true, retry_at: undefined });
+    else if (r.status) accountMark({ retry_at: Date.now() + (r.status === 429 ? 2 : 1) * 3600e3 });
+    return r;
+  }
   let accUpdTimer = 0;
-  function accountUpdateSoon(){ clearTimeout(accUpdTimer); accUpdTimer = setTimeout(() => { if (getAccount()) accountToServer('update', accountPublic()); }, 1200); }
-  // Compte créé hors ligne (ou avant que la route existe) : on le renvoie au démarrage
+  function accountUpdateSoon(){
+    clearTimeout(accUpdTimer);
+    accUpdTimer = setTimeout(async () => {
+      const a = getAccount(); if (!a || !a.synced) return;   // pas encore sur le serveur : il partira en entier
+      const r = await accountToServer('update', accountPublic());
+      if (r.status === 404) { accountMark({ synced: false }); accountRetrySync(); }   // le serveur ne le connaît plus (réinstallé) : on le recrée
+    }, 1200);
+  }
+  // Compte créé hors ligne (ou avant que le serveur sache les garder) : on le renvoie au démarrage
   function accountRetrySync(){
-    const a = getAccount(); if (!ACCOUNT_SYNC || !a || a.synced) return;
+    const a = getAccount(); if (!ACCOUNT_SYNC || !a || a.synced || (a.retry_at && a.retry_at > Date.now())) return;
     const p = accountPublic();
-    accountToServer('create', { email: a.email, password: null, password_hash: a.pass_hash || null, salt: a.salt || null, username: p.username, avatar: p.avatar, seed: a.seed, created_at: a.created_at })
-      .then(r => { if (r.ok) { const b = getAccount(); if (b) { b.synced = true; saveAccount(b); } } });
+    accountToServer('create', { email: a.email, password: null, password_hash: a.pass_hash || null, salt: a.salt || null, username: p.username, avatar: p.avatar, seed: p.seed, created_at: a.created_at }).then(accountDone);
   }
   async function hashPass(pass, salt){
     try {
@@ -5915,13 +6309,15 @@ window.NXAuthScene = (function(){
     if (window.NXAuthScene) NXAuthScene.start();
   }
   function closeAuth(){
+    const limits = !!lsGet(LIMITS_KEY);
+    if (limits) openLimits();   // déjà en place dessous : on le découvre pendant que la création de compte s'efface
     auth.classList.add('leaving');
     setTimeout(() => {
       root.classList.remove('no-account'); auth.classList.remove('leaving');
       if (window.visualViewport) { visualViewport.removeEventListener('resize', auFitViewport); visualViewport.removeEventListener('scroll', auFitViewport); }
       if (window.NXAuthScene) NXAuthScene.stop();
       if (window.NXMascot) NXMascot.resume('auth');
-      mascotSync(); startAnnoncePolling();
+      mascotSync(); flushStats(); if (!limits) startAnnoncePolling();
     }, 520);
   }
   $id('au-start').addEventListener('click', () => auGo(1));
@@ -5966,9 +6362,8 @@ window.NXAuthScene = (function(){
     lsSet(USERNAME_STORAGE_KEY, name);
     if (auData.avatar && !lsSet(AVATAR_STORAGE_KEY, auData.avatar)) showError("Photo trop lourde, tu pourras la changer dans Paramètres › Compte.");
     if (!saveAccount(acc)) showError("Le compte n'a pas pu être enregistré sur cet appareil.");
-    // pour plus tard : création du compte sur le serveur (inactif tant que ACCOUNT_SYNC = false)
-    accountToServer('create', { email: acc.email, password: pass, username: name, avatar: auData.avatar || null, seed: acc.seed, created_at: acc.created_at })
-      .then(r => { if (r.ok) { const b = getAccount(); if (b) { b.synced = true; saveAccount(b); } } });
+    lsSet(LIMITS_KEY, '1');   // l'écran des limites s'affichera juste après
+    accountToServer('create', { email: acc.email, password: pass, username: name, avatar: auData.avatar || null, seed: acc.seed, created_at: acc.created_at }).then(accountDone);
     auPass.value = '';
     nameInput.value = name; refreshProfile(); refreshAccount(); refreshGreeting();
     try { document.activeElement.blur(); } catch(_){}
@@ -6054,10 +6449,11 @@ window.NXAuthScene = (function(){
   }
   async function handlePickedFile(file, fromGallery){
     if (!file || attachBusy) return;
-    if (isElisa()) { showError("Les pièces jointes ne sont pas disponibles avec ELISA 1."); return; }
+    if (!canAttach('image') && !canAttach('file')) { showError(MODELS[model].name + " ne peut pas encore lire les pièces jointes."); return; }
     if (attachment) { showError("Une seule pièce jointe à la fois. Retire l'actuelle avec la croix."); return; }
     const name = file.name || 'fichier', type = file.type || '';
-    if (isOxy() && type.startsWith('image/')) { showError("OXYGÈNE 1 lit les fichiers de code et de texte, pas les images."); return; }
+    if (type.startsWith('image/') && !canAttach('image')) { showError(isOxy() ? "OXYGÈNE 1 lit les fichiers de code et de texte, pas les images." : MODELS[model].name + " ne peut pas encore lire les images."); return; }
+    if (!type.startsWith('image/') && !canAttach('file')) { showError(MODELS[model].name + " ne peut pas encore lire les fichiers."); return; }
     if (type.startsWith('video/') || type.startsWith('audio/') || BLOCKED_EXT.test(name)) { showError("Les vidéos et les fichiers audio ne sont pas acceptés."); return; }
     attachBusy = true;
     try {
@@ -6066,7 +6462,7 @@ window.NXAuthScene = (function(){
       else {
         if (file.size > MAX_FILE_BYTES) { showError("Fichier trop lourd (1 Mo maximum)."); return; }
         const txt = await file.text();
-        if (txt.slice(0, 4000).includes('\u0000') || (txt.match(/�/g) || []).length > 5) { showError("Ce type de fichier ne peut pas être lu (PDF, Word, archive…). Envoie une image, du texte ou du code."); return; }
+        if (txt.slice(0, 4000).includes('\u0000') || (txt.match(/�/g) || []).length > 5) { showError("Ce type de fichier ne peut pas être lu (PDF, Word, archive…). Envoie du texte ou du code."); return; }
         attachment = { kind: 'file', name, text: txt.slice(0, MAX_FILE_CHARS), truncated: txt.length > MAX_FILE_CHARS };
       }
       renderAttachment();
@@ -6390,7 +6786,7 @@ window.NXAuthScene = (function(){
       renderMessages();
       if (!input.value.trim()) input.value = text; else if (text && input.value.indexOf(text) < 0) input.value = text + '\n' + input.value;
       fitTextarea(input, 140);
-      if (att && !attachment && !isElisa()) { attachment = att; renderAttachment(); }
+      if (att && !attachment && canAttach(att.kind)) { attachment = att; renderAttachment(); }
       syncReady();
     }
     showError(cause);
@@ -6401,13 +6797,15 @@ window.NXAuthScene = (function(){
     if (isSending) return;
     if (now - lastSendTimestamp < MIN_SEND_INTERVAL_MS) return;
     const text = input.value.trim();
-    const att = isElisa() ? null : attachment;
+    const att = attachment && canAttach(attachment.kind) ? attachment : null;
     if (!text && !att) return;
     if (!currentChatId) createNewChat();
     const chat = getCurrentChat();
     const sendModel = model, sendEffort = effort;
 
+    stat('req');
     if (chat.messages.length === 0) {
+      if (!chat.counted) { chat.counted = true; stat('chats'); }
       messagesEl.innerHTML = '';
       const note = chatModeNote(chat); if (note) messagesEl.appendChild(note);
       disclaimerEl.classList.remove('hide');
@@ -6448,12 +6846,12 @@ window.NXAuthScene = (function(){
       const requestBody = elisa ? { message: text, effort: sendEffort } : {
         message: text,
         attachment: att ? (att.kind === 'image' ? { type: 'image', name: att.name, data: att.data } : { type: 'file', name: att.name, text: att.text, truncated: att.truncated }) : undefined,
-        history: chat.messages.slice(maxMemoryValue ? -41 : -1)   // mémoire coupée : les anciens messages ne partent plus
+        history: chat.messages.slice(memoryOn('zephyr') ? -41 : -1)   // mémoire coupée : les anciens messages ne partent plus
           .map(m => ({ role: m.role, content: String(m.content || '').slice(0, 3000) })),
-        max_memory: parseInt(maxMemoryValue, 10),
-        cross_memory: crossMemory && !chat.ephemeral && !chat.locked,
+        max_memory: memoryOn('zephyr') ? 6 : 0,
+        cross_memory: crossOn() && !chat.ephemeral && !chat.locked,
         ephemeral: chat.ephemeral ? true : undefined,
-        user_info: userInfo || undefined,
+        user_info: PEUT.infosPerso && userInfo ? userInfo : undefined,
         personality: personality,
         session_id: NEXO_SESSION_ID + ':' + chat.id,
         effort: sendEffort,
@@ -6478,6 +6876,7 @@ window.NXAuthScene = (function(){
         showTopNotice(data.notice || 'ZÉPHYR est très demandé : passage en effort faible.', null, 5000);
         if (effort !== 'faible') setEffort('faible');
       }
+      if (Array.isArray(data.souvenirs) && data.souvenirs.length) showTopNotice(String(data.souvenirs[0]).slice(0, 120), null, 3500, 'Ajouté à la mémoire');
       const think = stream ? finishReasoning() : null;
       if (!stream) hideThinking();
       clearInterval(thinkingPhraseInterval); clearInterval(thinkingTimerInterval);
@@ -6535,6 +6934,22 @@ window.NXAuthScene = (function(){
   // ----- OXYGÈNE 1 : agent de code (outils, relecture, corrections, relance auto) -----
   function shortThought(v){ const w = cleanThought(v).split(' ').filter(Boolean); return w.length > 7 ? w.slice(0, 7).join(' ') + '…' : w.join(' '); }
   const sleepOrStop = (ms, sig) => new Promise(r => { const t = setTimeout(r, ms); sig.addEventListener('abort', () => { clearTimeout(t); r(); }, { once: true }); });
+  // Mémoire de discussion d'OXYGÈNE : les derniers échanges, avec le code qu'il a déjà écrit (il peut donc le modifier)
+  async function codexHistory(chat){
+    if (!memoryOn('oxygene')) return [];
+    const out = []; let room = 16000;
+    for (const m of chat.messages.slice(0, -1).slice(-6).reverse()) {
+      let t = String(m.content || '').slice(0, 1500);
+      for (const f of (m.files || [])) {
+        const full = typeof f.code === 'string' ? f : await IDB.get('files', f.id);
+        if (full && full.code) t += '\n\n```' + (f.ext || '') + ':' + f.name + '\n' + String(full.code).slice(0, 7000) + '\n```';
+      }
+      if (t.length > room) break;
+      room -= t.length;
+      if (t.trim()) out.unshift({ role: m.role, content: t });
+    }
+    return out;
+  }
   async function runCodex(chat, text, att, eff){
     let msg = text;
     if (att && att.kind === 'file') msg = (text || 'Voici mon fichier.') + '\n\n[Fichier joint : ' + att.name + ']\n' + att.text + (att.truncated ? '\n[... fichier tronqué]' : '');
@@ -6544,12 +6959,12 @@ window.NXAuthScene = (function(){
     const avEl = row.querySelector('.ai-av');
     ballTo(avEl);
     const sid = NEXO_SESSION_ID + ':' + chat.id + ':cx';
-    const t0 = Date.now();
+    const t0 = Date.now(), history = await codexHistory(chat);
     let fin = null, tries = 0, restarts = 0, resume = false, progressed = false;
     try {
       while (!fin) {
         try {
-          const r = await fetch(API_CODEX, {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({message: msg, session_id: sid, resume, effort: eff, deep: eff === 'eleve'}), signal: currentAbort.signal});
+          const r = await fetch(API_CODEX, {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({message: msg, session_id: sid, resume, effort: eff, deep: eff === 'eleve', history: resume ? undefined : history, max_memory: history.length ? 6 : 0}), signal: currentAbort.signal});
           if (!r.ok && r.status !== 200) { const er = new Error('http ' + r.status); er.status = r.status; er.fatal = r.status < 500 || r.status === 501; throw er; }
           const ct = r.headers.get('content-type') || '';
           if (!ct.includes('ndjson')) {
@@ -6784,6 +7199,151 @@ window.NXAuthScene = (function(){
   }
 
   // ============================================================
+  // BIEN-ÊTRE : heure fixe par jour, mes stats (tout reste sur l'appareil)
+  // ============================================================
+  const STATS_KEY = 'nexo_stats', WB_KEY = 'nexo_wellbeing', WB_STEP = 15, WB_MIN = 15, WB_MAX = 720;
+  const wbPage = $id('wellbeing-page'), wbStop = $id('wb-stop');
+  const dayKey = d => { d = d || new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+  const posInt = v => Number.isFinite(+v) && +v > 0 ? Math.floor(+v) : 0;
+  function readStats(){
+    let s = null; try { s = JSON.parse(lsGet(STATS_KEY) || 'null'); } catch(e){}
+    if (!s || typeof s !== 'object') {   // première fois : on part de ce que l'appareil connaît déjà
+      s = { chats: conversations.length, req: posInt(lsGet('nexo_total_messages_sent')) };
+    }
+    return { total: posInt(s.total), chats: posInt(s.chats), req: posInt(s.req), clicks: posInt(s.clicks), beat: posInt(s.beat), days: s.days && typeof s.days === 'object' ? s.days : {} };
+  }
+  const pending = { chats: 0, req: 0, clicks: 0 };   // pas encore écrit sur l'appareil
+  let beatAt = 0;                                    // dernière fois où l'app était à l'écran (0 = cachée)
+  function stat(k){ pending[k]++; }
+  // On relit toujours la version enregistrée avant d'ajouter : deux onglets ne s'écrasent pas et ne comptent pas le temps en double
+  function flushStats(){
+    if (!getAccount()) { beatAt = 0; return; }
+    const s = readStats(), now = Date.now();
+    if (beatAt && !wbStop.classList.contains('show')) {   // la notification « temps fixe atteint » ne compte pas comme du temps passé
+      const from = s.beat > beatAt && s.beat <= now ? s.beat : beatAt;
+      const ms = Math.max(0, Math.min(20000, now - from));   // un téléphone mis en veille ne compte pas comme du temps passé
+      const k = dayKey();
+      s.days[k] = (+s.days[k] || 0) + ms / 1000; s.beat = now;
+    }
+    beatAt = document.hidden ? 0 : now;
+    Object.keys(pending).forEach(k => { s[k] += pending[k]; pending[k] = 0; });
+    // au-delà de 62 jours, les jours détaillés sont versés dans le total
+    const old = new Date(); old.setDate(old.getDate() - 62); const limit = dayKey(old);
+    Object.keys(s.days).forEach(k => { if (k < limit) { s.total += Math.round(+s.days[k] || 0); delete s.days[k]; } else s.days[k] = Math.round((+s.days[k] || 0) * 10) / 10; });
+    lsSet(STATS_KEY, JSON.stringify(s));
+    return s;
+  }
+  function secondsSince(s, from){ let n = 0; Object.keys(s.days).forEach(k => { if (k >= from) n += +s.days[k] || 0; }); return n; }
+  function weekStart(){ const d = new Date(); d.setDate(d.getDate() - (d.getDay() + 6) % 7); return dayKey(d); }   // lundi
+  function fmtTime(sec){ const m = Math.floor(sec / 60), h = Math.floor(m / 60); return h ? h + ' h' + (m % 60 ? ' ' + String(m % 60).padStart(2, '0') : '') : m + ' min'; }
+  const fmtNb = n => Number(n).toLocaleString('fr-FR');
+
+  function readWb(){
+    let w = null; try { w = JSON.parse(lsGet(WB_KEY) || 'null'); } catch(e){}
+    w = w && typeof w === 'object' ? w : {};
+    return { on: w.on === true, min: Math.max(WB_MIN, Math.min(WB_MAX, posInt(w.min) || 120)), ack: w.ack && typeof w.ack === 'object' ? w.ack : null };
+  }
+  let wb = readWb();
+  function saveWb(){ lsSet(WB_KEY, JSON.stringify(wb)); wbRender(); }
+  function wbRender(s){
+    s = s || readStats();
+    const today = +s.days[dayKey()] || 0;
+    $id('val-wellbeing').textContent = wb.on ? fmtTime(wb.min * 60) + ' / jour' : '';
+    $id('wb-switch').setAttribute('aria-checked', String(wb.on));
+    $id('wb-set').classList.toggle('off', !wb.on); $id('wb-set').inert = !wb.on;
+    $id('wb-max').textContent = fmtTime(wb.min * 60);
+    $id('wb-less').disabled = wb.min <= WB_MIN; $id('wb-more').disabled = wb.min >= WB_MAX;
+    $id('wb-chips').querySelectorAll('button').forEach(b => { const on = +b.dataset.min === wb.min; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); });
+    $id('wb-today-tx').textContent = fmtTime(today) + ' sur ' + fmtTime(wb.min * 60);
+    const p = Math.min(1, today / (wb.min * 60)), bar = $id('wb-today-bar');
+    bar.classList.toggle('full', p >= 1); bar.firstElementChild.style.width = (p * 100).toFixed(1) + '%';
+    const d = new Date();
+    $id('st-week').textContent = fmtTime(secondsSince(s, weekStart()));
+    $id('st-month').textContent = fmtTime(secondsSince(s, dayKey(new Date(d.getFullYear(), d.getMonth(), 1))));
+    $id('st-total').textContent = fmtTime(s.total + secondsSince(s, ''));
+    $id('st-chats').textContent = fmtNb(s.chats + pending.chats); $id('st-req').textContent = fmtNb(s.req + pending.req); $id('st-clicks').textContent = fmtNb(s.clicks + pending.clicks);
+  }
+  function wbTab(i){
+    $id('wb-seg').dataset.on = String(i);
+    $id('wb-seg').querySelectorAll('button').forEach(b => { const on = +b.dataset.wb === i; b.classList.toggle('on', on); b.setAttribute('aria-selected', String(on)); });
+    wbPage.querySelectorAll('.wb-pane').forEach(p => p.classList.toggle('on', +p.dataset.wbPane === i));
+  }
+  function openWellbeing(){ closeSheet(); wbTab(0); wbRender(flushStats()); wbPage.classList.add('active'); wbPage.setAttribute('aria-hidden', 'false'); wbPage.querySelector('.page-body').scrollTop = 0; }
+  function closeWellbeing(){ if (!wbPage.classList.contains('active')) return false; wbPage.classList.remove('active'); wbPage.setAttribute('aria-hidden', 'true'); setTimeout(wbCheck, 450); return true; }
+  $id('wellbeing-row').addEventListener('click', openWellbeing);
+  $id('wellbeing-close-btn').addEventListener('click', closeWellbeing);
+  $id('wb-seg').addEventListener('click', e => { const b = e.target.closest('button[data-wb]'); if (b) { wbTab(+b.dataset.wb); wbRender(flushStats()); } });
+  $id('wb-switch').addEventListener('click', () => { wb.on = !wb.on; saveWb(); });
+  function wbSet(min){ wb.min = Math.max(WB_MIN, Math.min(WB_MAX, min)); saveWb(); }
+  $id('wb-less').addEventListener('click', () => wbSet(wb.min - (wb.min > 180 ? 30 : WB_STEP)));
+  $id('wb-more').addEventListener('click', () => wbSet(wb.min + (wb.min >= 180 ? 30 : WB_STEP)));
+  $id('wb-chips').addEventListener('click', e => { const b = e.target.closest('button[data-min]'); if (b) wbSet(+b.dataset.min); });
+
+  // ---------- Temps fixe atteint : notification en grand écran ----------
+  function wbReached(s){
+    const today = (+(s || readStats()).days[dayKey()] || 0) / 60;
+    return wb.on && today >= wb.min && !(wb.ack && wb.ack.d === dayKey() && wb.ack.min >= wb.min);   // « Continuer » vaut pour la journée (sauf si on remet plus de temps)
+  }
+  function wbCheck(s){
+    const shown = wbStop.classList.contains('show');
+    if (!wbReached(s)) { if (shown) hideWbStop(); return; }                 // un nouveau jour a commencé
+    if (shown || document.hidden || wbPage.classList.contains('active') || root.classList.contains('no-account') || $id('limits').classList.contains('show') || $id('nx-ban').classList.contains('show')) return;
+    $id('wbs-title').textContent = "Votre temps fixe vient d'être atteint"; $id('wbs-text').textContent = 'Continuer ou arrêter ?'; $id('wbs-end').hidden = false;
+    const box = $id('wbs-hearts');
+    if (!box.firstChild && animOn() && window.NX_HANDS) for (let i = 0; i < 9; i++) {
+      const h = document.createElement('i'), z = 12 + (i * 7) % 14;
+      h.innerHTML = NX_HANDS.mini; h.style.cssText = 'left:' + (4 + i * 11) + '%;width:' + z + 'px;height:' + Math.round(z * .89) + 'px;animation-delay:' + (-(i * 2.7) % 9).toFixed(1) + 's;animation-duration:' + (8 + (i * 5) % 5) + 's';
+      box.appendChild(h);
+    }
+    closeCamera();
+    if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+    wbStop.classList.remove('leaving'); wbStop.classList.add('show');
+    if (window.NXMascot) NXMascot.pause('pause');
+    if (navigator.vibrate) try { navigator.vibrate([40, 80, 40]); } catch(_){}
+    $id('app').inert = true;   // le clavier et les lecteurs d'écran restent dans la notification
+    try { wbStop.focus({ preventScroll: true }); } catch(_){}
+  }
+  function hideWbStop(){
+    if (!wbStop.classList.contains('show') || wbStop.classList.contains('leaving')) return;
+    wbStop.classList.add('leaving'); $id('app').inert = false;
+    setTimeout(() => { wbStop.classList.remove('show', 'leaving'); if (window.NXMascot) NXMascot.resume('pause'); }, animOn() ? 340 : 0);
+  }
+  function wbContinue(){ wb.ack = { d: dayKey(), min: wb.min }; saveWb(); hideWbStop(); }
+  $id('wbs-go').addEventListener('click', wbContinue);
+  $id('wbs-end').addEventListener('click', () => { $id('wbs-title').textContent = 'À demain !'; $id('wbs-text').textContent = 'Bon repos.'; $id('wbs-end').hidden = true; });
+
+  // ---------- Compteurs : temps à l'écran, clics ----------
+  document.addEventListener('click', e => { if (e.isTrusted && getAccount()) stat('clicks'); }, true);
+  function wbTick(){ if (document.hidden) return; const s = flushStats(); if (!s) return; if (wbPage.classList.contains('active')) wbRender(s); wbCheck(s); }
+  document.addEventListener('visibilitychange', () => { flushStats(); if (!document.hidden) { wb = readWb(); wbTick(); } });
+  window.addEventListener('pagehide', () => { flushStats(); beatAt = 0; });
+  window.addEventListener('pageshow', () => { if (!document.hidden && !beatAt) beatAt = Date.now(); });
+  window.addEventListener('storage', e => { if (e.key === WB_KEY) { wb = readWb(); wbRender(); wbCheck(); } });
+  function startWellbeing(){ flushStats(); wbRender(); setInterval(wbTick, 5000); wbCheck(); }
+
+  // ============================================================
+  // LES LIMITES DE NOS MODÈLES : affichées une fois, juste après la création du compte
+  // ============================================================
+  const LIMITS_KEY = 'nexo_limits_todo', limitsEl = $id('limits');
+  function openLimits(){
+    limitsEl.classList.remove('leaving'); limitsEl.classList.add('show');
+    limitsEl.querySelector('.lim-text').scrollTop = 0; $id('app').inert = true;
+    if (window.NXMascot) NXMascot.pause('limits');
+    if (window.NXCloudScene) NXCloudScene.start();
+  }
+  $id('limits-ok').addEventListener('click', () => {
+    if (limitsEl.classList.contains('leaving')) return;
+    try { localStorage.removeItem(LIMITS_KEY); } catch(e){}
+    limitsEl.classList.add('leaving'); $id('app').inert = false;
+    setTimeout(() => {
+      limitsEl.classList.remove('show', 'leaving');
+      if (window.NXCloudScene) NXCloudScene.stop();
+      if (window.NXMascot) NXMascot.resume('limits');
+      mascotSync(); startAnnoncePolling();
+    }, animOn() ? 460 : 0);
+  });
+
+  // ============================================================
   // BOUTON « ALLER EN BAS » + taille de la barre
   // ============================================================
   const scrollBtn = $id('scroll-bottom'), inputWrap = $id('input-wrap'), chatArea = $id('chat-area');
@@ -6820,7 +7380,8 @@ window.NXAuthScene = (function(){
   createNewChat();
   syncReady();
   sbQueue();
-  if (getAccount()) { startAnnoncePolling(); accountUpgradeHash().then(accountRetrySync); } else openAuth();
+  if (getAccount()) { if (lsGet(LIMITS_KEY)) openLimits(); else startAnnoncePolling(); accountUpgradeHash().then(accountRetrySync); } else openAuth();
+  startWellbeing();
   nxPoll(); setInterval(() => { if (!document.hidden) nxPoll(); }, 30000);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) nxPoll(); });
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('service-worker.js').catch(function(){});
