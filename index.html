@@ -482,25 +482,68 @@ html:not([data-anim="none"]) .ic-bounce .b-ball{ animation:ic-bounce 1.3s cubic-
 #nx-ban .help{ font-size:14px; color:var(--ink-2); margin:14px 0 0; }
 .nx-link{ text-decoration:underline; font-weight:600; }
 .nx-timebtn{ display:inline-flex; margin-top:22px; height:44px; padding:0 18px; align-items:center; border-radius:999px; background:var(--btn); color:var(--btn-ink); font-weight:600; font-size:14px; }
-.nx-pop{ z-index:9300; }
-.nx-pop .dlg-box{ text-align:left; max-width:420px; max-height:80dvh; display:flex; flex-direction:column; }
-.nx-pop .hd{ display:flex; align-items:center; justify-content:space-between; margin-bottom:10px; }
-.nx-pop .hd h3{ margin:0; }
-.nx-pop .x{ width:34px; height:34px; border-radius:50%; background:var(--bg-2); display:grid; place-items:center; }
-.nx-pop .bd{ overflow-y:auto; font-size:14px; color:var(--ink-2); }
-.nx-pop h4{ margin:14px 0 6px; font-size:14.5px; color:var(--ink); }
-.nx-pop ul{ margin:0; padding-left:18px; }
-.nx-pop .dur{ display:flex; justify-content:space-between; padding:6px 0; border-bottom:1px solid var(--line); }
-.nx-pop .small,.nx-pop .note{ font-size:12.5px; color:var(--muted); }
-.nx-pop .log{ flex:1; min-height:120px; overflow-y:auto; display:flex; flex-direction:column; gap:6px; padding:6px 0; }
-.nx-pop .bub{ max-width:80%; padding:8px 12px; border-radius:16px; font-size:14px; }
-.nx-pop .bub.me{ align-self:flex-end; background:var(--bg-2); }
-.nx-pop .bub.ad{ align-self:flex-start; background:var(--btn); color:var(--btn-ink); }
-.nx-pop .cnt{ font-size:12.5px; color:var(--muted); margin:6px 0; }
-.nx-pop .row{ display:flex; gap:8px; align-items:flex-end; }
-.nx-pop textarea{ flex:1; resize:none; border:1px solid var(--line); border-radius:16px; background:var(--field); padding:10px 12px; outline:0; }
-.nx-pop .row button{ height:44px; padding:0 16px; border-radius:999px; background:var(--btn); color:var(--btn-ink); font-weight:600; }
-.nx-pop .row button:disabled{ opacity:.35; }
+/* Suspendu : l'app disparaît complètement, il ne reste que les pages de suspension */
+html.nx-locked #app, html.nx-locked #auth, html.nx-locked #limits, html.nx-locked #wb-stop, html.nx-locked #cam-overlay,
+html.nx-locked .dlg{ opacity:0 !important; visibility:hidden !important; pointer-events:none !important; }
+#nx-ban{ padding:calc(var(--safe-t) + 24px) 24px calc(var(--safe-b) + 24px); overflow-y:auto; }
+#nx-ban .box{ margin:auto; }
+/* Centre d'aide et Chat direct : de vraies pages, sur tout l'écran */
+.nx-page{ z-index:9300; }
+.nx-page.show{ transform:none; visibility:visible; transition:transform .42s var(--ease), visibility 0s; }
+.nx-page .page-body > *{ max-width:440px; }
+.hc-hero{ display:flex; flex-direction:column; align-items:center; text-align:center; padding:4px 0 26px; }
+.hc-hero .dlg-logo{ width:60px; height:60px; border-radius:18px; margin-bottom:14px; }
+.hc-hero h1{ margin:0; font-size:27px; font-weight:600; line-height:1.2; letter-spacing:-.3px; }
+.nx-page h3{ margin:30px auto 10px; font-size:18px; font-weight:600; }
+.nx-page .page-body > p{ margin-top:0; margin-bottom:12px; font-size:15px; line-height:1.55; color:var(--ink-2); }
+.nx-page .page-body > p b{ color:var(--ink); }
+.hc-facts{ display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+.hc-facts div{ background:var(--bg-2); border-radius:18px; padding:14px 16px; }
+.hc-facts b{ display:block; font-size:30px; font-weight:600; line-height:1.1; }
+.hc-facts span{ display:block; margin-top:6px; font-size:13.5px; line-height:1.4; color:var(--ink-2); }
+/* Les 4 paliers, reliés par un trait */
+.hc-steps{ list-style:none; padding:0; margin-top:0; margin-bottom:12px; }
+.hc-steps li{ position:relative; padding:0 0 20px 40px; }
+.hc-steps li:last-child{ padding-bottom:4px; }
+.hc-steps li::before{ content:attr(data-step); position:absolute; left:0; top:0; width:26px; height:26px; border-radius:50%; display:grid; place-items:center; background:var(--bg-2); color:var(--ink); font-size:13.5px; font-weight:600; }
+.hc-steps li:not(:last-child)::after{ content:""; position:absolute; left:12px; top:30px; bottom:4px; width:2px; border-radius:2px; background:var(--line); }
+.hc-steps b{ display:block; font-size:15.5px; font-weight:600; line-height:1.55; }
+.hc-steps em{ display:block; font-style:normal; font-size:14.5px; font-weight:600; color:var(--ink-2); }
+.hc-steps p{ margin:3px 0 0; font-size:14px; line-height:1.45; color:var(--muted); }
+.hc-steps li.grave::before{ background:var(--danger); color:#fff; }
+.hc-steps li.grave em{ color:var(--danger); }
+.hc-steps li.here::before{ background:var(--btn); color:var(--btn-ink); }
+.hc-steps li.grave.here::before{ background:var(--danger); color:#fff; }
+.hc-here{ display:none; margin-top:8px; padding:3px 11px; border-radius:99px; background:var(--btn); color:var(--btn-ink); font-size:12.5px; font-weight:600; }
+.hc-steps li.here .hc-here{ display:inline-block; }
+.hc-grave{ background:#f3ddd6; border-radius:20px; padding:18px 18px 16px; }
+.hc-grave b{ display:block; font-size:16px; font-weight:600; color:var(--danger); }
+.hc-grave p{ margin:6px 0 0; font-size:14.5px; line-height:1.5; color:var(--ink); }
+.nx-page ul{ margin-top:0; margin-bottom:0; padding-left:20px; }
+.nx-page ul li{ margin:0 0 8px; font-size:15px; line-height:1.5; color:var(--ink-2); }
+.hc-grave ul{ margin-top:10px; } .hc-grave ul li{ margin-bottom:5px; font-size:14.5px; color:var(--ink); }
+.hc-faq details + details{ border-top:1px solid var(--line); }
+.hc-faq summary{ display:flex; align-items:center; gap:12px; padding:15px 18px; font-size:15px; font-weight:600; line-height:1.4; cursor:pointer; list-style:none; }
+.hc-faq summary::-webkit-details-marker{ display:none; }
+.hc-faq summary::after{ content:""; flex:none; margin-left:auto; width:8px; height:8px; border-right:2px solid var(--muted); border-bottom:2px solid var(--muted); transform:translateY(-2px) rotate(45deg); transition:transform .25s var(--ease); }
+.hc-faq details[open] summary::after{ transform:translateY(2px) rotate(225deg); }
+.hc-faq details p{ margin:-4px 0 0; padding:0 18px 16px; font-size:14.5px; line-height:1.5; color:var(--ink-2); animation:nx-fade .3s var(--ease) both; }
+#nx-help .primary-btn{ display:flex; width:100%; height:52px; }
+#nx-chat{ bottom:auto; height:100%; }
+#nx-chat .page-body{ display:flex; flex-direction:column; padding-bottom:calc(var(--safe-b) + 14px); min-height:0; }
+#nx-chat .page-body > *{ width:100%; }
+#nx-chat .hc-hero{ padding-bottom:14px; }
+#nx-chat .hc-hero p{ text-wrap:balance; margin:8px 0 0; font-size:14.5px; line-height:1.5; color:var(--ink-2); }
+#nx-chat .log{ flex:1; min-height:60px; overflow-y:auto; display:flex; flex-direction:column; gap:8px; padding:8px 0; }
+#nx-chat .bub{ max-width:82%; padding:10px 14px; border-radius:18px; font-size:15px; line-height:1.4; overflow-wrap:anywhere; }
+#nx-chat .bub.me{ align-self:flex-end; background:var(--bg-2); }
+#nx-chat .bub.ad{ align-self:flex-start; background:var(--btn); color:var(--btn-ink); }
+#nx-chat .cnt{ font-size:13px; color:var(--muted); margin-top:6px; margin-bottom:8px; }
+#nx-chat .row{ display:flex; gap:8px; align-items:flex-end; }
+#nx-chat textarea{ flex:1; min-width:0; resize:none; border:1px solid var(--line); border-radius:18px; background:var(--field); padding:12px 14px; font-size:16px; outline:0; }
+#nx-chat .row button{ height:48px; padding:0 18px; border-radius:999px; background:var(--btn); color:var(--btn-ink); font-weight:600; }
+#nx-chat .row button:disabled{ opacity:.35; }
+@media (max-height:560px){ #nx-chat .hc-hero .dlg-logo, #nx-chat .hc-hero h1{ display:none; } #nx-chat .hc-hero{ padding-bottom:4px; } }
 #nx-warn-t{ white-space:pre-wrap; color:var(--ink-2); font-size:14.5px; margin-bottom:18px; }
 
 /* ---------- Scène de la mascotte (OXYGÈNE 1) ---------- */
@@ -1636,29 +1679,48 @@ NEXO AGI — Une histoire en cours d'écriture.</div></div></section>
   <p class="help">Si vous avez des questions, contactez-nous via le <button class="nx-link" id="nx-open-chat" type="button">Chat direct</button>.</p>
   <span class="nx-timebtn" id="nx-ban-t">--</span>
 </div></div>
-<div class="dlg nx-pop" id="nx-help" role="dialog" aria-label="Centre d'aide"><div class="dlg-box">
-  <div class="hd"><h3>Centre d'aide</h3><button class="x" type="button" data-close aria-label="Fermer"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
-  <div class="bd">
-    <h4>Motifs de suspension</h4>
-    <ul><li>Contenu sexuel ou nudité</li><li>Propos haineux, racistes ou discriminatoires</li><li>Harcèlement ou incitation au harcèlement</li><li>Violence graphique liée à un crime</li><li>Moquerie ou glorification d'un événement choquant</li><li>Insultes envers l'IA</li><li>Triche, contournement des règles, faux signalements</li><li>Spam</li><li>Toute autre violation des règles de NEXO AGI</li></ul>
-    <h4>Durées de suspension</h4>
-    <div class="dur"><span>1re infraction</span><b>Avertissement</b></div><div class="dur"><span>2e infraction</span><b>1 minute</b></div><div class="dur"><span>3e infraction</span><b>5 minutes</b></div><div class="dur"><span>4e infraction</span><b>30 minutes</b></div><div class="dur"><span>5e infraction</span><b>2 heures</b></div><div class="dur"><span>Cas graves</span><b>Jusqu'à 30 jours</b></div>
-    <p class="small">Insulter l'IA peut entraîner une suspension directe, dès 1 minute. La durée finale est décidée par l'administrateur selon la gravité et la récidive.</p>
-    <h4>Spam</h4>
-    <p class="small">5 messages maximum toutes les 30 secondes. Au-delà, le message est bloqué. Après 3 blocages en moins de 10 minutes, la suspension est automatique, et plus longue à chaque récidive.</p>
-    <div class="dur"><span>1re fois</span><b>5 minutes</b></div><div class="dur"><span>2e fois</span><b>1 heure</b></div><div class="dur"><span>3e fois</span><b>24 heures</b></div><div class="dur"><span>4e fois</span><b>48 h + compte supprimé</b></div>
-    <h4>Quand utiliser le Chat direct ?</h4>
-    <ul><li>Vous pensez qu'il s'agit d'une erreur</li><li>Vous voulez expliquer ce qui s'est passé</li><li>Vous avez une question sur votre suspension</li></ul>
-    <p class="small">Vous disposez de 2 messages maximum. Les insultes ou les messages répétés ne seront pas pris en compte.</p>
+<!-- CENTRE D'AIDE : les durées sont celles de la section antispam du serveur (config.yaml) -->
+<section class="page nx-page" id="nx-help" role="dialog" aria-modal="true" aria-label="Centre d'aide">
+  <div class="page-head"><button class="round-btn" type="button" data-close aria-label="Retour"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19.75 10.88L19.75 13.12L15.45 13.12L6.17 12.57L6.33 12.22L12.89 18.56L12.02 19.52L4.25 12.55L4.25 11.45L12.02 4.48L12.89 5.44L6.33 11.78L6.17 11.43L15.45 10.88Z"/></svg></button></div>
+  <div class="page-body">
+    <div class="hc-hero"><div class="dlg-logo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.4a2.5 2.5 0 1 1 3.6 2.3c-.8.4-1.2.9-1.2 1.8M12 16.6h.01"/></svg></div><h1>Centre d'aide</h1></div>
+    <h3 style="margin-top:0">Pourquoi un compte est suspendu</h3>
+    <p>Pour une seule raison : le <b>spam</b>. C'est quand un compte envoie trop de messages, trop vite, plusieurs fois de suite.</p>
+    <div class="hc-facts"><div><b>5</b><span>messages maximum toutes les 30 secondes. Au-delà, ils sont bloqués.</span></div><div><b>3</b><span>messages bloqués en moins de 10 minutes, et le compte est suspendu.</span></div></div>
+    <h3>Motifs et durées</h3>
+    <ol class="hc-steps" id="hc-steps">
+      <li data-step="1"><b>Spam</b><em>5 minutes</em><p>3 messages bloqués en moins de 10 minutes.</p><span class="hc-here">Votre suspension</span></li>
+      <li data-step="2"><b>Spam répétitif</b><em>1 heure</em><p>2 messages bloqués dans les 15 minutes après la première suspension.</p><span class="hc-here">Votre suspension</span></li>
+      <li data-step="3"><b>Spam répétitif, dernier avertissement</b><em>24 heures</em><p>3 messages bloqués dans les 30 minutes après la suspension d'une heure.</p><span class="hc-here">Votre suspension</span></li>
+      <li data-step="4" class="grave"><b>Spam répétitif</b><em>48 heures, puis compte supprimé</em><p>3 messages bloqués dans les 3 heures après la suspension de 24 heures.</p><span class="hc-here">Votre suspension</span></li>
+    </ol>
+    <p>Si vous laissez passer ce délai sans être suspendu, vous repartez du début.</p>
+    <h3>Cas graves</h3>
+    <div class="hc-grave"><b>Suppression du compte</b><p>Continuer à spammer après le dernier avertissement supprime le compte à la fin des 48 heures.</p>
+      <ul><li>Votre profil, vos discussions et vos images sont effacés.</li><li>C'est définitif : rien ne peut être récupéré.</li><li>Créer un autre compte pendant une suspension ne marche pas, il est refusé aussi.</li></ul></div>
+    <h3>Comment l'éviter</h3>
+    <ul><li>Attendez la fin d'une réponse avant d'envoyer le message suivant.</li><li>Si un message est bloqué, attendez le temps affiché. Le renvoyer tout de suite compte comme un blocage de plus.</li></ul>
+    <h3>Questions fréquentes</h3>
+    <div class="grp hc-faq">
+      <details><summary>Quand pourrai-je revenir ?</summary><p>À la fin du compte à rebours. L'accès revient tout seul, vous n'avez rien à faire.</p></details>
+      <details><summary>Mes discussions sont-elles perdues ?</summary><p>Non. Elles restent sur votre appareil et vous les retrouvez à la fin. Seule la suppression du compte les efface.</p></details>
+      <details><summary>« NEXO reçoit trop de demandes »</summary><p>Ce n'est pas du spam : le serveur est plein pour quelques secondes. Cela ne compte jamais comme un blocage.</p></details>
+      <details><summary>Je viens d'arriver et je suis déjà suspendu</summary><p>Quelqu'un est suspendu pour spam sur le même réseau que vous. Les nouveaux comptes y sont refusés jusqu'à la fin de sa suspension.</p></details>
+    </div>
+    <h3>C'est une erreur ?</h3>
+    <p>Écrivez à l'administrateur. Vous avez 2 messages par suspension : expliquez tout dès le premier.</p>
+    <button class="primary-btn" id="nx-help-chat" type="button">Ouvrir le Chat direct</button>
   </div>
-</div></div>
-<div class="dlg nx-pop" id="nx-chat" role="dialog" aria-label="Chat direct"><div class="dlg-box">
-  <div class="hd"><h3>Chat direct</h3><button class="x" type="button" data-close aria-label="Fermer"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
-  <p class="note">Écrivez à l'administrateur (2 messages maximum). Sa réponse apparaîtra ici.</p>
-  <div class="log" id="nx-chat-log"></div>
-  <div class="cnt" id="nx-chat-cnt"></div>
-  <div class="row"><textarea id="nx-chat-in" maxlength="300" rows="2" placeholder="Votre message…"></textarea><button id="nx-chat-send" type="button">Envoyer</button></div>
-</div></div>
+</section>
+<section class="page nx-page" id="nx-chat" role="dialog" aria-modal="true" aria-label="Chat direct">
+  <div class="page-head"><button class="round-btn" type="button" data-close aria-label="Retour"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19.75 10.88L19.75 13.12L15.45 13.12L6.17 12.57L6.33 12.22L12.89 18.56L12.02 19.52L4.25 12.55L4.25 11.45L12.02 4.48L12.89 5.44L6.33 11.78L6.17 11.43L15.45 10.88Z"/></svg></button></div>
+  <div class="page-body">
+    <div class="hc-hero"><div class="dlg-logo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-7l-4.5 3.5V17H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z"/></svg></div><h1>Chat direct</h1><p>Écrivez à l'administrateur, 2 messages maximum. Sa réponse s'affichera ici.</p></div>
+    <div class="log" id="nx-chat-log"></div>
+    <div class="cnt" id="nx-chat-cnt"></div>
+    <div class="row"><textarea id="nx-chat-in" maxlength="300" rows="1" placeholder="Votre message…"></textarea><button id="nx-chat-send" type="button">Envoyer</button></div>
+  </div>
+</section>
 <div class="dlg" id="nx-down" role="alertdialog" aria-labelledby="nx-down-h"><div class="dlg-box">
   <div class="dlg-logo red"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5M12 16.5h.01"/></svg></div>
   <h3 id="nx-down-h">ELISA est hors service</h3><p>ELISA ne fonctionne pas en ce moment. Le problème sera peut-être réglé lors de la prochaine mise à jour.</p>
@@ -7161,8 +7223,9 @@ window.NXCloudScene = (function(){
     $id('nx-ban-msg').textContent = j.message ? j.message : 'Décision interne';
     const perm = (j.ends_at - (Date.now() + off)) > 3.15e11;
     $id('nx-ban-until').textContent = perm ? 'Permanent' : new Date(j.ends_at).toLocaleString('fr-FR', {dateStyle: 'long', timeStyle: 'short'});
-    if (!$id('nx-ban').classList.contains('show')) tn.classList.remove('show');   // l'avertissement d'avant ne reste pas par-dessus
-    $id('nx-ban').classList.add('show');
+    banLock();
+    const m = String(j.message || ''), step = m === 'Spam' ? 1 : !m.startsWith('Spam répétitif') ? 0 : m.includes('supprimé') ? 4 : m.includes('dernier avertissement') ? 3 : 2;
+    $id('hc-steps').querySelectorAll('li').forEach(li => li.classList.toggle('here', +li.dataset.step === step));   // « Votre suspension » dans le centre d'aide
     if (j.chat) { nxChat = j.chat; if ($id('nx-chat').classList.contains('show')) chatRender(); }
     clearInterval(banTimer);
     const tick = () => { const left = j.ends_at - (Date.now() + off); $id('nx-ban-t').textContent = left > 3.15e11 ? 'Bannissement permanent' : 'Temps restant : ' + fmtRest(left);
@@ -7170,9 +7233,23 @@ window.NXCloudScene = (function(){
     banTimer = setInterval(tick, 1000); tick();
   }
   $id('nx-down-ok').addEventListener('click', () => $id('nx-down').classList.remove('show'));
-  function hideBan(){ clearInterval(banTimer); $id('nx-ban').classList.remove('show'); closeHelp(); closeChat(); }
+  // Suspendu : l'écran prend toute la place et l'app est coupée derrière (ni visible, ni utilisable)
+  function banLock(){
+    if ($id('nx-ban').classList.contains('show')) return;
+    tn.classList.remove('show'); closeCamera();
+    if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+    $id('nx-ban').classList.add('show'); root.classList.add('nx-locked'); $id('app').inert = true;
+    if (window.NXMascot) NXMascot.pause('ban');
+  }
+  function hideBan(){
+    if (!$id('nx-ban').classList.contains('show')) return;
+    clearInterval(banTimer); closeHelp(); closeChat();
+    $id('nx-ban').classList.remove('show'); root.classList.remove('nx-locked');
+    $id('app').inert = $id('limits').classList.contains('show') || $id('wb-stop').classList.contains('show');
+    if (window.NXMascot) NXMascot.resume('ban');
+  }
   let nxChat = { user: [], admin: [] }, chatTimer = null, chatBusy = false;
-  function openHelp(){ $id('nx-help').classList.add('show'); }
+  function openHelp(){ const h = $id('nx-help'); h.querySelector('.page-body').scrollTop = 0; h.querySelectorAll('details').forEach(d => { d.open = false; }); h.classList.add('show'); }
   function closeHelp(){ $id('nx-help').classList.remove('show'); }
   function chatRender(){
     const log = $id('nx-chat-log'); log.textContent = '';
@@ -7186,7 +7263,10 @@ window.NXCloudScene = (function(){
       : 'Vous avez utilisé vos 2 messages.' + (ad.length ? '' : " Attendez la réponse de l'administrateur.");
     $id('nx-chat-in').disabled = $id('nx-chat-send').disabled = !left || chatBusy;
   }
-  function openChat(){ $id('nx-chat').classList.add('show'); chatRender(); clearInterval(chatTimer); chatTimer = setInterval(nxPoll, 5000); nxPoll(); }
+  // Clavier du téléphone : la page se cale sur la partie visible
+  function chatFit(){ const vv = window.visualViewport, c = $id('nx-chat'); if (!vv) return; const on = c.classList.contains('show'); c.style.height = on ? vv.height + 'px' : ''; c.style.top = on ? vv.offsetTop + 'px' : ''; }
+  if (window.visualViewport) { visualViewport.addEventListener('resize', chatFit); visualViewport.addEventListener('scroll', chatFit); }
+  function openChat(){ $id('nx-chat').classList.add('show'); chatFit(); chatRender(); clearInterval(chatTimer); chatTimer = setInterval(nxPoll, 5000); nxPoll(); }
   function closeChat(){ clearInterval(chatTimer); $id('nx-chat').classList.remove('show'); }
   async function chatSend(){
     const inp = $id('nx-chat-in'), text = inp.value.trim();
@@ -7204,8 +7284,9 @@ window.NXCloudScene = (function(){
   $id('nx-open-help').addEventListener('click', openHelp);
   $id('nx-open-chat').addEventListener('click', openChat);
   $id('nx-chat-send').addEventListener('click', chatSend);
-  $id('nx-help').addEventListener('click', e => { if (e.target === e.currentTarget || e.target.closest('[data-close]')) closeHelp(); });
-  $id('nx-chat').addEventListener('click', e => { if (e.target === e.currentTarget || e.target.closest('[data-close]')) closeChat(); });
+  $id('nx-help-chat').addEventListener('click', openChat);
+  $id('nx-help').addEventListener('click', e => { if (e.target.closest('[data-close]')) closeHelp(); });
+  $id('nx-chat').addEventListener('click', e => { if (e.target.closest('[data-close]')) closeChat(); });
   const nxWarnQ = [];
   function nxShowWarn(){ if (!nxWarnQ.length) return; $id('nx-warn-t').textContent = nxWarnQ[0]; $id('nx-warn').classList.add('show'); }
   $id('nx-warn-ok').addEventListener('click', () => { nxWarnQ.shift(); $id('nx-warn').classList.remove('show'); setTimeout(nxShowWarn, 250); });
