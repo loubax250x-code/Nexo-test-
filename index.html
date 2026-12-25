@@ -6,7 +6,11 @@
 <meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="theme-color" content="#f6f0e4">
 <title>NEXO IA</title>
-<link rel="icon" type="image/svg+xml" id="nx-favicon" href="data:,">
+<!-- Icône du site vue de l'extérieur : Google, onglet, écran d'accueil, partages (logo blanc sur fond noir).
+     Dans le site, le logo reste celui dessiné en code (NX_LOGO). -->
+<link rel="icon" href="favicon.ico" sizes="48x48">
+<link rel="icon" type="image/png" sizes="192x192" href="nexo-icone-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,400..700;1,8..60,400..700&display=swap" rel="stylesheet">
@@ -21,6 +25,8 @@
 <meta name="twitter:card" content="summary">
 <meta name="twitter:title" content="NEXO IA">
 <meta property="og:url" content="https://nexoagi.fr">
+<meta property="og:image" content="https://nexoagi.fr/nexo-icone-512.png">
+<meta name="twitter:image" content="https://nexoagi.fr/nexo-icone-512.png">
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"WebSite","name":"NEXO IA","alternateName":"NEXO IA","url":"https://nexoagi.fr","inLanguage":"fr","description":"NEXO IA : intelligence artificielle française, accessible et 100 % gratuite, vouée à rester gratuite pour profiter d'une expérience sans limite. NEXO est une intelligence artificielle française développée par OMEGA TECH, créée le 23 juillet 2026. Notre objectif est de rendre l'intelligence artificielle accessible à tous, sans abonnement, sans paiement et sans limite artificielle. NEXO est entièrement gratuit et le restera dans sa philosophie de développement.","publisher":{"@type":"Organization","name":"OMEGA TECH"}}
 </script>
@@ -89,6 +95,12 @@ html[data-anim="none"] *, html[data-anim="none"] *::before, html[data-anim="none
 #model-btn .mb-name{ white-space:nowrap; }
 #model-btn .mb-eff{ color:var(--muted); font-weight:500; white-space:nowrap; }
 #model-btn:disabled{ opacity:.55; }
+.tb-right{ display:flex; align-items:center; gap:8px; min-width:0; }
+#model-btn{ min-width:0; }
+#chat-pill{ flex:none; display:flex; align-items:center; height:46px; padding:0 4px; border-radius:23px; background:var(--bg-2); }
+#chat-pill button{ width:43px; height:46px; display:grid; place-items:center; border-radius:20px; color:var(--ink); transition:opacity .2s, transform .2s var(--ease); }
+#chat-pill button:active{ opacity:.55; transform:scale(.92); }
+#chat-pill svg{ width:25px; height:25px; }
 
 /* ---------- Zone des messages ---------- */
 #messages{ flex:1; overflow-y:auto; overflow-x:hidden; padding:calc(var(--safe-t) + 80px) 18px 24px; scroll-behavior:auto; overscroll-behavior:none; }
@@ -99,7 +111,7 @@ html[data-anim="none"] *, html[data-anim="none"] *::before, html[data-anim="none
 #empty-state{ min-height:100%; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; padding:0 10px 40px; animation:nx-fade .5s var(--ease) both; }
 #empty-state .home-logo{ width:64px; height:auto; color:var(--ink); margin-bottom:22px; }
 #empty-state .home-logo.ghost{ visibility:hidden; height:70px; width:1px; margin-bottom:12px; }
-#empty-state h1{ margin:0; font-family:var(--font); font-weight:400; font-size:clamp(30px, 8.4vw, 42px); line-height:1.18; letter-spacing:-.4px; color:var(--ink); max-width:16ch; }
+#empty-state h1{ margin:0; font-family:var(--font); font-weight:400; font-size:clamp(23px, 7.1vw, 38px); line-height:1.22; letter-spacing:-.3px; color:var(--ink); max-width:24ch; text-wrap:balance; }
 #empty-state h1 em, #empty-state h1 .ch.em{ font-style:normal; color:var(--accent); }
 @keyframes nx-fade{ from{ opacity:0; transform:translateY(8px); } to{ opacity:1; transform:none; } }
 
@@ -161,6 +173,9 @@ html[data-anim="none"] *, html[data-anim="none"] *::before, html[data-anim="none
 .ia-msg-actions{ display:flex; align-items:center; gap:2px; margin:6px 0 0 -6px; }
 .msg-like-btn.liked{ color:var(--ink); }
 .msg-like-btn.liked svg{ fill:currentColor; }
+/* « Recommencer » : seulement sous la dernière réponse, et pas pendant que NEXO écrit */
+.msg-row.ia:not(:last-child) .msg-redo-btn{ display:none; }
+#messages.generating .msg-redo-btn{ opacity:.35; pointer-events:none; }
 .ia-time{ font-size:12px; color:var(--muted); margin-left:6px; }
 
 /* Avatar de l'IA (logo NEXO) */
@@ -259,15 +274,15 @@ html[data-anim="none"] *, html[data-anim="none"] *::before, html[data-anim="none
 #sidebar-overlay.open{ opacity:1; pointer-events:auto; }
 #sidebar{ position:fixed; z-index:41; top:0; bottom:0; left:0; width:min(84vw, 320px); background:var(--card); display:flex; flex-direction:column; padding:calc(var(--safe-t) + 18px) 12px calc(var(--safe-b) + 12px); transform:translateX(-102%); transition:transform .38s var(--ease); }
 #sidebar.open{ transform:none; box-shadow:var(--shadow-lg); }
-.sb-title{ display:flex; align-items:center; gap:10px; font-weight:700; font-size:19px; letter-spacing:1.5px; padding:4px 10px 16px; }
-.sb-title svg{ width:28px; height:28px; }
-.sb-item{ display:flex; align-items:center; gap:12px; width:100%; padding:11px 12px; border-radius:14px; font-weight:500; font-size:14.5px; text-align:left; transition:background .2s; }
+.sb-title{ display:flex; align-items:center; gap:10px; font-weight:700; font-size:22px; letter-spacing:1.5px; padding:4px 10px 16px; }
+.sb-title svg{ width:33px; height:33px; }
+.sb-item{ display:flex; align-items:center; gap:15px; width:100%; padding:11px 12px; border-radius:14px; font-weight:500; font-size:18.5px; line-height:1.4; text-align:left; transition:background .2s; }
 .sb-item:active,.sb-item:hover{ background:var(--bg-2); }
-.sb-item svg{ width:20px; height:20px; color:var(--ink-2); flex:none; }
+.sb-item svg{ width:27px; height:27px; color:var(--ink-2); flex:none; }
 #chat-list{ flex:1; overflow-y:auto; margin:10px 0 6px; padding-top:6px; border-top:1px solid var(--line); }
-.sb-sec{ font-size:12px; font-weight:600; color:var(--muted); padding:12px 12px 6px; display:flex; align-items:center; gap:6px; }
-.sb-sec .pin-star{ width:12px; height:12px; fill:var(--muted); }
-.chat-item{ padding:10px 12px; border-radius:12px; font-size:14.5px; cursor:pointer; user-select:none; -webkit-user-select:none; transition:background .2s; }
+.sb-sec{ font-size:14px; font-weight:600; color:var(--muted); padding:12px 12px 6px; display:flex; align-items:center; gap:6px; }
+.sb-sec .pin-star{ width:14px; height:14px; fill:var(--muted); }
+.chat-item{ padding:11px 12px; border-radius:12px; font-size:16.5px; cursor:pointer; user-select:none; -webkit-user-select:none; transition:background .2s; }
 .chat-item:hover{ background:var(--bg-2); }
 .chat-item.active{ background:var(--bg-2); font-weight:600; }
 .chat-item.selected{ background:var(--bg-3); }
@@ -280,8 +295,8 @@ html[data-anim="none"] *, html[data-anim="none"] *::before, html[data-anim="none
 #sel-cancel{ width:36px; padding:0; display:grid; place-items:center; margin-left:auto; }
 #sel-cancel svg{ width:15px; height:15px; }
 #sb-bottom{ display:flex; flex-direction:column; gap:8px; padding-top:8px; border-top:1px solid var(--line); }
-#new-chat-btn{ display:flex; align-items:center; justify-content:center; gap:8px; height:46px; border-radius:999px; background:var(--btn); color:var(--btn-ink); font-weight:600; }
-#new-chat-btn svg{ width:18px; height:18px; }
+#new-chat-btn{ display:flex; align-items:center; justify-content:center; gap:10px; height:52px; border-radius:999px; background:var(--btn); color:var(--btn-ink); font-weight:600; font-size:17.5px; }
+#new-chat-btn svg{ width:22px; height:22px; }
 #account-row{ display:flex; align-items:center; gap:12px; padding:8px 10px; border-radius:14px; text-align:left; transition:background .2s; }
 #account-row:active,#account-row:hover{ background:var(--bg-2); }
 #account-gear{ width:38px; height:38px; border-radius:50%; background:var(--bg-2); display:grid; place-items:center; overflow:hidden; flex:none; }
@@ -424,14 +439,18 @@ html:not([data-anim="none"]) .ic-bounce .b-ball{ animation:ic-bounce 1.3s cubic-
 .dlg-logo.red{ background:#f3ddd6; color:var(--danger); }
 .dlg-logo.red svg{ width:26px; }
 
-/* Menu appui long sur un message */
-#msg-menu{ position:fixed; z-index:95; min-width:190px; background:var(--card); border-radius:18px; box-shadow:var(--shadow-lg); padding:6px; opacity:0; transform:scale(.92); transform-origin:top right; pointer-events:none; transition:opacity .18s, transform .25s var(--ease); }
-#msg-menu.show{ opacity:1; transform:none; pointer-events:auto; }
-#msg-menu button{ display:flex; align-items:center; gap:12px; width:100%; padding:11px 12px; border-radius:12px; font-size:15px; font-weight:500; text-align:left; }
-#msg-menu button:active{ background:var(--bg-2); }
+/* Menu appui long sur un message, et menu des 3 points (discussion ouverte) */
+#msg-menu, #chat-menu{ position:fixed; z-index:95; min-width:190px; background:var(--card); border-radius:18px; box-shadow:var(--shadow-lg); padding:6px; opacity:0; transform:scale(.92); transform-origin:top right; pointer-events:none; transition:opacity .18s, transform .25s var(--ease); }
+#msg-menu.show, #chat-menu.show{ opacity:1; transform:none; pointer-events:auto; }
+#msg-menu button, #chat-menu button{ display:flex; align-items:center; gap:12px; width:100%; padding:11px 12px; border-radius:12px; font-size:15px; font-weight:500; text-align:left; }
+#msg-menu button:active, #chat-menu button:active{ background:var(--bg-2); }
 #msg-menu svg{ width:18px; height:18px; color:var(--ink-2); }
-#msg-menu-ov{ position:fixed; inset:0; z-index:94; display:none; }
-#msg-menu-ov.show{ display:block; }
+#chat-menu button{ padding:13px 12px; gap:13px; font-size:16.5px; }
+#chat-menu svg{ width:23px; height:23px; color:var(--ink-2); flex:none; }
+#chat-menu button:disabled{ opacity:.38; background:none; }
+#chat-menu .danger, #chat-menu .danger svg{ color:var(--danger); }
+#msg-menu-ov, #chat-menu-ov{ position:fixed; inset:0; z-index:94; display:none; }
+#msg-menu-ov.show, #chat-menu-ov.show{ display:block; }
 
 /* ---------- Notification (style iPhone) ---------- */
 #top-notice{ position:fixed; z-index:9500; top:calc(var(--safe-t) + 10px); left:50%; width:min(calc(100% - 20px), 420px); display:flex; align-items:center; gap:12px; padding:12px 14px; border-radius:24px;
@@ -793,7 +812,7 @@ html.no-account #auth{ display:flex; }
 #empty-state .chat-mode{ margin:22px auto 0 !important; }
 /* Chat verrouillé dans le menu */
 .chat-item.locked .chat-item-title{ display:flex; align-items:center; gap:7px; }
-.chat-item.locked .chat-item-title svg{ width:14px; height:14px; flex:none; color:var(--muted); }
+.chat-item.locked .chat-item-title svg{ width:17px; height:17px; flex:none; color:var(--muted); }
 .chat-item.locked .chat-item-title span{ min-width:0; overflow:hidden; text-overflow:ellipsis; }
 /* Code à 4 chiffres */
 #pin-dlg{ z-index:92; }
@@ -949,6 +968,15 @@ button.mem-row{ width:100%; text-align:left; }
   #messages{ padding-left:28px; padding-right:28px; }
   #topbar{ padding-left:22px; padding-right:22px; }
 }
+/* ---------- Petits téléphones : tout tient sur une ligne en haut ---------- */
+@media (max-width: 400px){
+  .tb-right{ gap:7px; }
+  #model-btn{ padding:0 13px; gap:6px; }
+  #model-btn .mb-name{ font-size:15px; }
+  #model-btn .mb-eff{ font-size:14px; }
+  #chat-pill button{ width:40px; }
+}
+@media (max-width: 350px){ #model-btn .mb-eff{ display:none; } }
 </style>
 </head>
 <body>
@@ -1032,7 +1060,7 @@ button.mem-row{ width:100%; text-align:left; }
     <nav id="sidebar" aria-label="Menu">
       <div class="sb-title"><span data-logo></span>NEXO<button id="account-row" type="button" aria-label="Paramètres"><span id="account-gear"><span id="account-gear-svg" data-logo></span><img id="account-avatar-mini" alt="" hidden></span><span id="account-username-display" hidden>Utilisateur</span></button></div>
       <button class="sb-item" id="images-btn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 7.5V6a3 3 0 0 1 3-3h7a3 3 0 0 1 3 3v7a3 3 0 0 1-3 3h-1.5"/><rect x="3" y="7.5" width="13.5" height="13.5" rx="3"/><path d="M3.6 18.6l3.5-3.5a1.5 1.5 0 0 1 2.1 0l5.6 5.6"/><circle cx="12" cy="11.8" r="1.3"/></svg>Images</button>
-      <button class="sb-item" id="news-btn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3.8 10.4v3.2a1.4 1.4 0 0 0 1.4 1.4H7l8.6 4.4V4.6L7 9H5.2a1.4 1.4 0 0 0-1.4 1.4z"/><path d="M7.2 15l1 4.4h2.4l-.8-3.4"/><path d="M19 9.6a3.4 3.4 0 0 1 0 4.8"/></svg>Nouveautés</button>
+      <button class="sb-item" id="news-btn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3.8 10.4v3.2a1.4 1.4 0 0 0 1.4 1.4H7l8.6 4.4V4.6L7 9H5.2a1.4 1.4 0 0 0-1.4 1.4z"/><path d="M7.1 15.05l1.1 4.85h2.9l-.65-3.1"/><path d="M19 9.6a3.4 3.4 0 0 1 0 4.8"/></svg>Nouveautés</button>
       <button class="sb-item" id="projects-btn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>Projets</button>
       <button class="sb-item" id="history-btn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l4 2"/></svg>Notre histoire</button>
       <div id="chat-list"></div>
@@ -1045,7 +1073,13 @@ button.mem-row{ width:100%; text-align:left; }
     <main id="chat-area">
       <div id="topbar">
         <button id="hamburger-btn" class="round-btn" type="button" aria-label="Menu"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3.50 7.55H20.50V9.45H3.50ZM3.50 14.55H14.50V16.45H3.50Z"/></svg></button>
-        <button id="model-btn" type="button" aria-haspopup="dialog" aria-label="Choisir le modèle"><span class="mb-name" id="model-btn-name">ZÉPHYR 1</span><span class="mb-eff" id="model-btn-eff">Moyen</span></button>
+        <div class="tb-right">
+          <button id="model-btn" type="button" aria-haspopup="dialog" aria-label="Choisir le modèle"><span class="mb-name" id="model-btn-name">ZÉPHYR 1</span><span class="mb-eff" id="model-btn-eff">Moyen</span></button>
+          <div id="chat-pill" role="group" aria-label="Discussion">
+            <button id="top-new-btn" type="button" aria-label="Nouvelle discussion"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6.6 4h10.8A3.6 3.6 0 0 1 21 7.6v5.8a3.6 3.6 0 0 1-3.6 3.6h-5.2L7.6 20.6V17h-1A3.6 3.6 0 0 1 3 13.4V7.6A3.6 3.6 0 0 1 6.6 4z"/><path d="M12 7.7v5.6M9.2 10.5h5.6"/></svg></button>
+            <button id="chat-more-btn" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Options de la discussion"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5.2" cy="12" r="1.75"/><circle cx="12" cy="12" r="1.75"/><circle cx="18.8" cy="12" r="1.75"/></svg></button>
+          </div>
+        </div>
       </div>
       <div id="messages"></div>
       <canvas id="mascot-stage" aria-hidden="true" hidden></canvas>
@@ -1193,7 +1227,7 @@ button.mem-row{ width:100%; text-align:left; }
   <div class="sheet" id="sheet-model" role="dialog" aria-label="Sélectionner un modèle"><div class="sheet-grip"></div><div class="sheet-head"><button class="sheet-close" type="button" aria-label="Fermer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button><h3>Effort</h3></div><div class="sheet-body"><div class="panes"><div class="pane pane-models">
 <div class="grp" id="model-list">
   <button class="opt" type="button" data-model="zephyr"><span class="opt-tx"><b class="mname">ZÉPHYR 1</b><small>Modèle de discussion de tous les jours</small></span><svg class="opt-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>
-  <button class="opt" type="button" data-model="elisa"><span class="opt-tx"><b class="mname">ELISA 1</b><small>Petit modèle d'images, rapide mais peu détaillé</small></span><svg class="opt-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>
+  <button class="opt" type="button" data-model="elisa"><span class="opt-tx"><b class="mname">ELISA 1</b><small>Création d'images de tout type</small></span><svg class="opt-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>
   <button class="opt" type="button" data-model="oxygene"><span class="opt-tx"><b class="mname">OXYGÈNE 1</b><small>Modèle de débogage et de création de code léger</small></span><svg class="opt-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>
 </div>
 <div class="grp"><button class="opt" type="button" id="eff-row"><span class="opt-tx"><b>Effort</b></span><span class="tag" id="eff-row-tag">Recommandé</span><span class="opt-val" id="eff-row-val">Moyen</span><svg class="opt-chev" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.41 11.26L17.41 12.74L7.49 18.2L6.59 16.49L16 11.57L16 12.43L6.59 7.51L7.49 5.8Z"/></svg></button></div>
@@ -1206,7 +1240,7 @@ button.mem-row{ width:100%; text-align:left; }
 </div></div></div></div>
   <div class="sheet" id="sheet-plus" role="dialog" aria-label="Ajouter au chat"><div class="sheet-grip"></div><div class="sheet-body"><div class="add-grid">
   <button id="camera-btn" class="add-tile" type="button"><span class="add-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8.5A2.5 2.5 0 0 1 6.5 6h1.2a1 1 0 0 0 .8-.4l.9-1.2A1 1 0 0 1 10.2 4h3.6a1 1 0 0 1 .8.4l.9 1.2a1 1 0 0 0 .8.4h1.2A2.5 2.5 0 0 1 20 8.5v8a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 16.5z"/><circle cx="12" cy="12.5" r="3.6"/></svg></span>Appareil</button>
-  <button id="gallery-btn" class="add-tile" type="button"><span class="add-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="3.5"/><circle cx="9" cy="9.3" r="1.6"/><path d="M4 17.5l5-5.2 4 4 2.6-2.6 4.4 4.3"/></svg></span>Photos</button>
+  <button id="gallery-btn" class="add-tile" type="button"><span class="add-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="3.5"/><circle cx="8.9" cy="8.7" r="1.5"/><path d="M4.3 16.9l4.3-3.6 4 3.9 2.9-2.7 4.2 2.6"/></svg></span>Photos</button>
   <button id="file-btn" class="add-tile" type="button"><span class="add-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7.5A2.5 2.5 0 0 0 5 5.5v13A2.5 2.5 0 0 0 7.5 21h9a2.5 2.5 0 0 0 2.5-2.5V8z"/><path d="M14 3v4a1 1 0 0 0 1 1h4"/></svg></span>Fichiers</button>
 </div>
 <p id="plus-sheet-note" class="show">Certains modèles correspondant à ce type de tâche sont encore en développement.</p>
@@ -1596,6 +1630,14 @@ NEXO AGI — Une histoire en cours d'écriture.</div></div></section>
 </div></div>
   <div class="sheet" id="sheet-report" role="dialog" aria-label="Signaler un problème"><div class="sheet-grip"></div><div class="sheet-head"><button class="sheet-close" type="button" aria-label="Fermer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button><h3>Signaler un problème</h3></div><div class="sheet-body"><textarea id="report-text" maxlength="50" placeholder="Décris le problème en quelques mots…"></textarea><div class="report-meta"><span id="report-status"></span><span id="report-count">0/50</span></div><button class="primary-btn full" id="report-send" type="button" disabled>Envoyer</button><p class="warn">Les faux signalements peuvent entraîner la suspension de ton compte.</p></div></div>
 
+  <!-- LES 3 POINTS EN HAUT : options de la discussion ouverte -->
+  <div id="chat-menu-ov"></div>
+  <div id="chat-menu" role="menu" aria-label="Options de la discussion">
+    <button type="button" role="menuitem" data-act="pin"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8.4 3.6h7.2"/><path d="M9.7 3.6v5.5l-2.9 3.7a.9.9 0 0 0 .7 1.5h9a.9.9 0 0 0 .7-1.5l-2.9-3.7V3.6"/><path d="M12 14.3v6.3"/></svg><span id="chat-menu-pin">Épingler</span></button>
+    <button type="button" role="menuitem" data-act="report"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><path d="M4 22v-7"/></svg>Signaler</button>
+    <button type="button" role="menuitem" data-act="del" class="danger"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 6.5h15"/><path d="M9.5 6.5V5a1.5 1.5 0 0 1 1.5-1.5h2A1.5 1.5 0 0 1 14.5 5v1.5"/><path d="M6.5 6.5l.8 12a2 2 0 0 0 2 1.9h5.4a2 2 0 0 0 2-1.9l.8-12"/><path d="M10.2 10.5v6M13.8 10.5v6"/></svg>Supprimer</button>
+  </div>
+
   <!-- APPUI LONG SUR UN MESSAGE -->
   <div id="msg-menu-ov"></div>
   <div id="msg-menu" role="menu">
@@ -1817,8 +1859,7 @@ window.NX_PIXEL = (function(){
 })();
 /* =====================================================================
    LOGO NEXO (le « N » dans son parallélogramme) — dessiné en code, aucune image
-   Sert au menu, aux paramètres, aux notifications, à l'onglet du navigateur
-   et à l'avatar des réponses. La mascotte pixel reste dans l'interface principale.
+   Sert au menu, aux paramètres, aux notifications et à l'avatar des réponses. La mascotte pixel reste dans l'interface principale.
    ===================================================================== */
 window.NX_LOGO = (function(){
   var D = "M2 79.9 35.6 20.1 91.7 20.1 98 30.2 70.7 79.9 30.7 79.9 42.6 59.6 48.2 70.1 63.7 70.1 86.1 30.2 57.4 30.2 63.4 40 57.4 51.2 45.4 30.2 42.4 30.2 14.6 79.9Z";
@@ -1826,7 +1867,7 @@ window.NX_LOGO = (function(){
   function fill(root){ (root || document).querySelectorAll('[data-logo]').forEach(function(el){ if (!el.firstChild) el.innerHTML = SVG; }); }
   // version animée (avatar des réponses) : remplissage + contour qui fait le tour pendant la réflexion
   var SVG_ANIM = '<svg class="nx-n nx-anim" viewBox="0 0 100 100" aria-hidden="true"><path class="nx-fl" fill="currentColor" d="' + D + '"/><path class="nx-tr" pathLength="1" d="' + D + '"/></svg>';
-  return { d: D, svg: SVG, svgAnim: SVG_ANIM, fill: fill, favicon: 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><path fill="#1d1a16" fill-rule="evenodd" d="' + D + '"/></svg>') };
+  return { d: D, svg: SVG, svgAnim: SVG_ANIM, fill: fill };
 })();
 /* =====================================================================
    MAINS QUI TIENNENT UN CŒUR (pixel art, dessinées en code)
@@ -1925,7 +1966,6 @@ window.NX_HANDS = (function(){
   document.querySelectorAll('[data-hands]').forEach(function(el){ if (!el.firstChild) el.innerHTML = SVG; });
   return { svg: SVG, mini: MINI };
 })();
-document.getElementById('nx-favicon').href = NX_LOGO.favicon;
 NX_LOGO.fill();
 NX_PIXEL.fill();
 </script>
@@ -5251,10 +5291,10 @@ window.NXCloudScene = (function(){
     relockAll();
     renderChatList(); renderMessages(); closeSidebar();
   }
-  function deleteChats(ids){
+  function deleteChats(ids, fromTop){
     conversations = conversations.filter(c => !ids.includes(c.id));
     saveConversations(); selected.clear();
-    if (ids.includes(currentChatId)) { currentChatId = null; draftChat = null; createNewChat(); openSidebar(); return; }
+    if (ids.includes(currentChatId)) { currentChatId = null; draftChat = null; createNewChat(); if (!fromTop) openSidebar(); return; }
     renderChatList();   // la discussion ouverte n'a pas changé : on ne touche pas à la réponse en cours
   }
   function selectChat(id){
@@ -5267,6 +5307,44 @@ window.NXCloudScene = (function(){
     renderChatList(); renderMessages(); closeSidebar();
   }
   $id('new-chat-btn').addEventListener('click', () => createNewChat());
+  $id('top-new-btn').addEventListener('click', () => createNewChat());
+
+  // ---------- Les 3 points : épingler, signaler ou supprimer la discussion ouverte ----------
+  const chatMenu = $id('chat-menu'), chatMenuOv = $id('chat-menu-ov'), chatMoreBtn = $id('chat-more-btn');
+  const chatMenuBtn = act => chatMenu.querySelector('[data-act="' + act + '"]');
+  function placeChatMenu(){
+    const r = chatMoreBtn.getBoundingClientRect();
+    chatMenu.style.top = (r.bottom + 10) + 'px';
+    chatMenu.style.right = Math.max(12, root.clientWidth - r.right - 4) + 'px';
+  }
+  function openChatMenu(){
+    const chat = getCurrentChat(), empty = !chat || !chat.messages.length;
+    chatMenuBtn('pin').disabled = empty || !!chat.ephemeral;   // un chat éphémère n'est jamais gardé : rien à épingler
+    chatMenuBtn('report').disabled = chatMenuBtn('del').disabled = empty;
+    $id('chat-menu-pin').textContent = chat && chat.pinned ? 'Désépingler' : 'Épingler';
+    placeChatMenu();
+    chatMenu.classList.add('show'); chatMenuOv.classList.add('show'); chatMoreBtn.setAttribute('aria-expanded', 'true');
+  }
+  function closeChatMenu(){ chatMenu.classList.remove('show'); chatMenuOv.classList.remove('show'); chatMoreBtn.setAttribute('aria-expanded', 'false'); }
+  chatMoreBtn.addEventListener('click', () => { chatMenu.classList.contains('show') ? closeChatMenu() : openChatMenu(); });
+  chatMenuOv.addEventListener('click', closeChatMenu);
+  window.addEventListener('resize', placeChatMenu);   // le clavier qui se ferme change la taille : le menu doit rester ouvert
+  chatMenu.addEventListener('click', async e => {
+    const b = e.target.closest('button'); if (!b || b.disabled) return;
+    const chat = getCurrentChat(); closeChatMenu();
+    if (!chat || !chat.messages.length) return;
+    if (b.dataset.act === 'pin') {
+      chat.pinned = !chat.pinned;
+      saveConversations(); renderChatList();
+      showTopNotice(chat.pinned ? 'Discussion épinglée.' : 'Discussion désépinglée.', null, 2200);
+    } else if (b.dataset.act === 'report') reportChat(chat);
+    else if (b.dataset.act === 'del') {
+      const ok = await nexoConfirm({ title: 'Supprimer cette discussion ?', text: 'Cette discussion sera supprimée définitivement.', okLabel: 'Supprimer', danger: true });
+      if (!ok) return;
+      deleteChats([chat.id], true);
+      showTopNotice('Discussion supprimée.', null, 2200);
+    }
+  });
   async function unlockChat(chat){
     const pin = await askPin({ title: 'Chat verrouillé', text: 'Entre le code à 4 chiffres',
       check: async p => { if (pinWait(chat.id)) return false; const ok = await openLocked(chat, p); pinResult(chat.id, ok); if (ok && !pinState) relockAll(); return ok; },   // fenêtre fermée pendant la vérification : on referme
@@ -5482,6 +5560,7 @@ window.NXCloudScene = (function(){
   const ICON_COPY_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="12" rx="2.5"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg>';
   const ICON_CHECK_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
   const ICON_LIKE_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 11v9H4.5A1.5 1.5 0 0 1 3 18.5v-6A1.5 1.5 0 0 1 4.5 11z"/><path d="M7 11l4-8a2.5 2.5 0 0 1 2.5 2.5V9h5.2a2 2 0 0 1 2 2.3l-1.2 7A2 2 0 0 1 17.5 20H7"/></svg>';
+  const ICON_REDO_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3L20 9.4"/><path d="M20 4.4v5h-5"/></svg>';
   function flashCopied(btn){
     if (!btn.dataset.orig) btn.dataset.orig = btn.innerHTML;
     btn.classList.add('copied'); btn.innerHTML = ICON_CHECK_SVG;
@@ -5504,7 +5583,7 @@ window.NXCloudScene = (function(){
     info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>',
     check:'<circle cx="12" cy="12" r="9"/><path d="M8 12.5l3 3 5-6"/>',
     croix:'<circle cx="12" cy="12" r="9"/><path d="M9 9l6 6M15 9l-6 6"/>',
-    ampoule:'<path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/>',
+    ampoule:'<path d="M9.3 18.7h5.4M10.4 21.4h3.2"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/>',
     code:'<path d="M8 8l-5 4 5 4M16 8l5 4-5 4M14 5l-4 14"/>',
     livre:'<path d="M12 6c-2-1.5-4.5-2-8-2v14c3.5 0 6 .5 8 2 2-1.5 4.5-2 8-2V4c-3.5 0-6 .5-8 2z"/><path d="M12 6v14"/>',
     coeur:'<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>',
@@ -5692,7 +5771,7 @@ window.NXCloudScene = (function(){
     return block;
   }
 
-  // ---------- Barre sous une réponse : j'aime + copier ----------
+  // ---------- Barre sous une réponse : j'aime + copier + recommencer ----------
   function createIaActionsToolbar(fullText){
     const tb = document.createElement('div'); tb.className = 'ia-msg-actions';
     const like = document.createElement('button'); like.type = 'button'; like.className = 'msg-action-btn msg-like-btn'; like.setAttribute('aria-label', 'Aimer cette réponse'); like.innerHTML = ICON_LIKE_SVG;
@@ -5703,7 +5782,9 @@ window.NXCloudScene = (function(){
     });
     const copy = document.createElement('button'); copy.type = 'button'; copy.className = 'msg-action-btn'; copy.setAttribute('aria-label', 'Copier la réponse'); copy.innerHTML = ICON_COPY_SVG;
     copy.addEventListener('click', async () => { const t = typeof fullText === 'function' ? fullText() : fullText; if (await copyText(t)) flashCopied(copy); else showError("Impossible de copier la réponse."); });
-    tb.append(like, copy);
+    const redo = document.createElement('button'); redo.type = 'button'; redo.className = 'msg-action-btn msg-redo-btn'; redo.setAttribute('aria-label', 'Recommencer la réponse'); redo.innerHTML = ICON_REDO_SVG;
+    redo.addEventListener('click', redoLast);
+    tb.append(like, copy, redo);
     return tb;
   }
   async function sendLikeToServer(){
@@ -6037,6 +6118,7 @@ window.NXCloudScene = (function(){
     if ($id('nx-chat').classList.contains('show')) { closeChat(); return; }
     if ($id('nx-help').classList.contains('show')) { closeHelp(); return; }
     if (msgMenu.classList.contains('show')) { closeMsgMenu(); return; }
+    if (chatMenu.classList.contains('show')) { closeChatMenu(); return; }
     if ($id('img-lightbox').classList.contains('show')) { $id('img-lightbox').classList.remove('show'); return; }
     if (openSheetEl) { closeSheet(); return; }
     if (typeof closeInfoPage === 'function' && closeInfoPage()) return;
@@ -6221,22 +6303,25 @@ window.NXCloudScene = (function(){
     showTopNotice('Chat verrouillé créé.', null, 2500, 'Chat verrouillé');
   });
 
+  // Une discussion en texte : sert à l'export et au signalement
+  const fmtDate = t => { try { return new Date(t).toLocaleString('fr-FR', { dateStyle: 'long', timeStyle: 'short' }); } catch(e){ return new Date(t).toLocaleString(); } };
+  function msgToText(m){
+    let txt = String(m.content || '');
+    if (m.attachment) txt = '[' + (m.attachment.kind === 'image' ? 'Image' : 'Fichier') + ' : ' + (m.attachment.name || '') + ']' + (txt ? '\n' + txt : '');
+    if (m.image_url) txt += (txt ? '\n' : '') + (/^data:/.test(m.image_url) ? '[Image générée]' : '[Image : ' + m.image_url + ']');
+    return txt;
+  }
+
   // Mes données : exporter tous les chats / nettoyer le compte
   function exportChats(){
     const list = conversations.filter(c => !c.locked && c.messages.length);
     if (!list.length) { showTopNotice(conversations.length ? "Tu n'as que des chats verrouillés : rien à exporter." : 'Aucune discussion à exporter.', null, 3200); return; }
-    const fmt = t => { try { return new Date(t).toLocaleString('fr-FR', { dateStyle: 'long', timeStyle: 'short' }); } catch(e){ return new Date(t).toLocaleString(); } };
     const me = (lsGet(USERNAME_STORAGE_KEY) || '').trim() || 'Toi';
     const line = '────────────────────────────────────────', big = '════════════════════════════════════════';
-    const L = ['NEXO — Export des discussions', 'Exporté le ' + fmt(Date.now()), list.length + (list.length > 1 ? ' discussions' : ' discussion'), ''];
+    const L = ['NEXO — Export des discussions', 'Exporté le ' + fmtDate(Date.now()), list.length + (list.length > 1 ? ' discussions' : ' discussion'), ''];
     list.forEach((c, i) => {
-      L.push(big, (i + 1) + '. ' + (c.title || 'Sans titre'), 'Créée le ' + fmt(c.createdAt || c.updatedAt || Date.now()) + (c.pinned ? ' · épinglée' : ''), line, '');
-      c.messages.forEach(m => {
-        let txt = String(m.content || '');
-        if (m.attachment) txt = '[' + (m.attachment.kind === 'image' ? 'Image' : 'Fichier') + ' : ' + (m.attachment.name || '') + ']' + (txt ? '\n' + txt : '');
-        if (m.image_url) txt += (txt ? '\n' : '') + (/^data:/.test(m.image_url) ? '[Image générée]' : '[Image : ' + m.image_url + ']');
-        L.push((m.role === 'user' ? me : 'NEXO') + ' :', txt, '');
-      });
+      L.push(big, (i + 1) + '. ' + (c.title || 'Sans titre'), 'Créée le ' + fmtDate(c.createdAt || c.updatedAt || Date.now()) + (c.pinned ? ' · épinglée' : ''), line, '');
+      c.messages.forEach(m => L.push((m.role === 'user' ? me : 'NEXO') + ' :', msgToText(m), ''));
     });
     const d = new Date(), pad = n => String(n).padStart(2, '0');
     const url = URL.createObjectURL(new Blob([L.join('\n')], { type: 'text/plain;charset=utf-8' }));
@@ -6474,22 +6559,53 @@ window.NXCloudScene = (function(){
   // -- Signaler un problème --
   const repTxt = $id('report-text'), repCnt = $id('report-count'), repBtn = $id('report-send'), repMsg = $id('report-status');
   let lastReport = 0;
+  const reportTooSoon = () => Date.now() - lastReport < 15000;
+  async function sendReport(message){
+    const r = await fetch(API_URL_REPORT, { method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ message, session_id: NEXO_SESSION_ID, user: (lsGet(USERNAME_STORAGE_KEY) || '').slice(0, 24) }) });
+    if (!r.ok) throw await httpError(r);
+    lastReport = Date.now();
+  }
   repTxt.addEventListener('input', () => { repCnt.textContent = repTxt.value.length + '/50'; repBtn.disabled = !repTxt.value.trim(); });
   repBtn.addEventListener('click', async () => {
     const msg = repTxt.value.trim().slice(0, 50);
     if (!msg) return;
-    if (Date.now() - lastReport < 15000) { repMsg.textContent = 'Patiente quelques secondes.'; return; }
+    if (reportTooSoon()) { repMsg.textContent = 'Patiente quelques secondes.'; return; }
     repBtn.disabled = true; repMsg.textContent = 'Envoi…';
     try {
-      const r = await fetch(API_URL_REPORT, { method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ message: msg, session_id: NEXO_SESSION_ID, user: (lsGet(USERNAME_STORAGE_KEY) || '').slice(0, 24) }) });
-      if (!r.ok) { const er = new Error('http'); er.status = r.status; throw er; }
-      lastReport = Date.now(); repTxt.value = ''; repCnt.textContent = '0/50'; repMsg.textContent = 'Merci, signalement envoyé.';
+      await sendReport(msg);
+      repTxt.value = ''; repCnt.textContent = '0/50'; repMsg.textContent = 'Merci, signalement envoyé.';
     } catch (e) {
       repMsg.textContent = ''; repBtn.disabled = !repTxt.value.trim();
       showError("Le signalement n'a pas pu être envoyé. " + errCause(e));
     }
   });
+
+  // -- Signaler une discussion (3 points en haut) : même route, mais toute la discussion part, sans limite de caractères --
+  let reporting = false;
+  async function chatReportText(chat){
+    const L = ['Signalement de discussion', 'Titre : ' + (chat.title || 'Sans titre'), 'Créée le ' + fmtDate(chat.createdAt || chat.updatedAt || Date.now()),
+      'Modèle sélectionné : ' + MODELS[model].name + ' · ' + EFFORTS[effort].name, ''];
+    for (const m of chat.messages) {
+      let t = msgToText(m);
+      for (const f of (m.files || [])) {
+        const full = typeof f.code === 'string' ? f : await IDB.get('files', f.id);
+        t += '\n[Fichier : ' + f.name + ']' + (full && full.code ? '\n' + full.code : '');
+      }
+      L.push((m.role === 'user' ? 'Utilisateur' : 'NEXO' + (m.by ? ' (' + m.by + ')' : '')) + ' :', t, '');
+    }
+    return L.join('\n').trim();
+  }
+  async function reportChat(chat){
+    if (reporting) return;
+    if (reportTooSoon()) { showTopNotice('Patiente quelques secondes avant un autre signalement.', null, 3000); return; }
+    const ok = await nexoConfirm({ title: 'Signaler cette discussion ?', text: "Toute la discussion sera envoyée à l'équipe NEXO, qui pourra la lire pour trouver le problème.", okLabel: 'Envoyer' });
+    if (!ok || !chat.messages.length) return;
+    reporting = true;
+    try { await sendReport(await chatReportText(chat)); showTopNotice('Merci, la discussion a été envoyée.', null, 3000); }
+    catch (e) { showError("Le signalement n'a pas pu être envoyé. " + errCause(e)); }
+    finally { reporting = false; }
+  }
 
   // ============================================================
   // PIÈCES JOINTES
@@ -6680,7 +6796,7 @@ window.NXCloudScene = (function(){
     const out = String(text || '').replace(/```([^\n`:]*):([^\n`]+)\n([\s\S]*?)(```|$)/g, (m, lang, name, code) => { files.push(mkFile(lang, name, code)); return ''; });
     return {text: out.replace(/\n{3,}/g, '\n\n').trim(), files};
   }
-  const IC_FILE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7.5A2.5 2.5 0 0 0 5 5.5v13A2.5 2.5 0 0 0 7.5 21h9a2.5 2.5 0 0 0 2.5-2.5V8z"/><path d="M14 3v4a1 1 0 0 0 1 1h4"/><path d="M9 13l-2 2 2 2M15 13l2 2-2 2"/></svg>';
+  const IC_FILE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7.5A2.5 2.5 0 0 0 5 5.5v13A2.5 2.5 0 0 0 7.5 21h9a2.5 2.5 0 0 0 2.5-2.5V8z"/><path d="M14 3v4a1 1 0 0 0 1 1h4"/><path d="M10.4 12.9l-2 2.1 2 2.1M13.6 12.9l2 2.1-2 2.1"/></svg>';
   function fileCard(f, sub, onClick){
     const c = document.createElement('button'); c.type = 'button'; c.className = 'cx-file';
     c.innerHTML = '<span class="cx-file-ic">' + IC_FILE + '</span><span class="cx-file-tx"><b></b><small></small></span>';
@@ -6865,6 +6981,7 @@ window.NXCloudScene = (function(){
   function setGenerating(on){
     sendBtn.classList.toggle('is-stop', on);
     sendBtn.setAttribute('aria-label', on ? "Arrêter" : "Envoyer");
+    messagesEl.classList.toggle('generating', on);
     modelBtn.disabled = on;
     if (on && openSheetEl && openSheetEl.id === 'sheet-model') closeSheet();
   }
@@ -6893,12 +7010,25 @@ window.NXCloudScene = (function(){
     if (cause) showError(cause);
   }
 
-  async function sendMessage(){
+  // « Recommencer » : la dernière réponse est supprimée, puis le message juste avant repart par la même route qu'un envoi normal
+  const attData = new WeakMap();   // contenu des pièces jointes envoyées (la discussion n'en garde que le nom)
+  function redoLast(){
+    const chat = getCurrentChat(); if (!chat || isSending) return;
+    const n = chat.messages.length, ia = chat.messages[n - 1], userMsg = chat.messages[n - 2];
+    if (!ia || ia.role === 'user' || !userMsg || userMsg.role !== 'user') return;
+    const att = userMsg.attachment ? attData.get(userMsg) : null;
+    if (userMsg.attachment && !att) { showTopNotice("Ta pièce jointe n'est plus en mémoire. Modifie ton message pour la rajouter.", null, 4500); return; }
+    if (att && !canAttach(att.kind)) { showTopNotice(MODELS[model].name + ' ne peut pas lire ta pièce jointe. Change de modèle.', null, 4500); return; }
+    sendMessage({ userMsg, att });
+  }
+
+  // redo : { userMsg, att } quand on recommence la dernière réponse, sinon rien
+  async function sendMessage(redo){
     const now = Date.now();
     if (isSending) return;
     if (now - lastSendTimestamp < MIN_SEND_INTERVAL_MS) return;
-    const text = input.value.trim();
-    const att = attachment && canAttach(attachment.kind) ? attachment : null;
+    const text = redo ? String(redo.userMsg.content || '') : input.value.trim();
+    const att = redo ? redo.att : (attachment && canAttach(attachment.kind) ? attachment : null);
     if (!text && !att) return;
     if (!currentChatId) createNewChat();
     const chat = getCurrentChat();
@@ -6923,17 +7053,31 @@ window.NXCloudScene = (function(){
     isSending = true; busyChat = chat;
     lastSendTimestamp = now;
 
-    const userMsg = { role: 'user', content: text };
-    if (att) userMsg.attachment = att.kind === 'image' ? { kind: 'image', name: att.name, thumb: att.thumb } : { kind: 'file', name: att.name };
-    chat.messages.push(userMsg);
+    const userMsg = redo ? redo.userMsg : { role: 'user', content: text };
+    let before = null;   // « Recommencer » : l'ancienne réponse, remise si la nouvelle échoue
+    if (redo) {
+      before = { ia: chat.messages.pop(), reaction: userMsg.reaction };
+      delete userMsg.reaction;
+    } else {
+      if (att) { userMsg.attachment = att.kind === 'image' ? { kind: 'image', name: att.name, thumb: att.thumb } : { kind: 'file', name: att.name }; attData.set(userMsg, att); }
+      chat.messages.push(userMsg);
+    }
     chat.updatedAt = Date.now();
     const userMsgIndex = chat.messages.length - 1;
     saveConversations(); renderChatList(); purgeOldChats();
 
-    const userBubbleEl = appendBubble('user', text, true, null, userMsg.attachment || null, userMsgIndex);
-    mascotSync();
-    clearAttachment();
-    input.value = ''; fitTextarea(input, 140); syncReady();
+    let userBubbleEl;
+    if (redo) {   // l'ancienne réponse disparaît de l'écran, le reste ne bouge pas
+      const rows = messagesEl.querySelectorAll('.msg-row.user'), row = rows[rows.length - 1];
+      while (row && row.nextSibling) row.nextSibling.remove();
+      userBubbleEl = row ? row.querySelector('.bubble') : null;
+      const badge = userBubbleEl && userBubbleEl.querySelector('.reaction-badge'); if (badge) badge.remove();
+    } else {
+      userBubbleEl = appendBubble('user', text, true, null, userMsg.attachment || null, userMsgIndex);
+      mascotSync();
+      clearAttachment();
+      input.value = ''; fitTextarea(input, 140); syncReady();
+    }
     stopRequested = false;
     currentAbort = new AbortController();
     setGenerating(true);
@@ -6992,7 +7136,7 @@ window.NXCloudScene = (function(){
       if (imageUrl && !isPrivate(chat)) saveImage(imageUrl, text);
       if (!elisa && data.reaction) { attachReactionBadge(userBubbleEl, data.reaction); if (chat.messages[userMsgIndex]) chat.messages[userMsgIndex].reaction = data.reaction; }
       if (data.ok === true) incrementSentMessageCount(text);
-      const iaMessage = { role: 'ia', content: finalReply, ms };
+      const iaMessage = { role: 'ia', content: finalReply, ms, by: MODELS[sendModel].name + ' · ' + EFFORTS[sendEffort].name };
       if (imageUrl) iaMessage.image_url = imageUrl;
       if (savedFiles.length) iaMessage.files = savedFiles;
       if (think) iaMessage.think = think;
@@ -7000,7 +7144,17 @@ window.NXCloudScene = (function(){
       saveConversations();
     } catch (err) {
       hideThinking();
-      if (stopRequested || (err && err.name === 'AbortError')) { saveConversations(); return; }   // arrêté volontairement
+      const stopped = stopRequested || (err && err.name === 'AbortError');   // arrêté volontairement
+      if (before) {   // « Recommencer » n'a rien donné : on remet l'ancienne réponse, rien n'est perdu
+        if (chat.messages[chat.messages.length - 1] === userMsg) chat.messages.push(before.ia);
+        if (before.reaction) userMsg.reaction = before.reaction;
+        saveConversations();
+        if (currentChatId === chat.id) renderMessages();
+        const cause = stopped ? '' : err && err.empty ? "NEXO n'a rien répondu." : errCause(err);
+        if (cause) showError(cause + " L'ancienne réponse est gardée.");
+        return;
+      }
+      if (stopped) { saveConversations(); return; }
       restoreFailedMessage(chat, userMsg, text, att, errCause(err));
     } finally {
       currentAbort = null; typingCancel = null; stopRequested = false;
@@ -7114,7 +7268,7 @@ window.NXCloudScene = (function(){
     const saved = await saveFiles(files, chat);
     const content = String(fin.response || '').trim() || 'Terminé.';
     const b = currentChatId === chat.id ? appendBubble('ia', content) : null;   // on a pu changer de discussion entre-temps
-    const m = {role: 'ia', content, ms, files: saved};
+    const m = {role: 'ia', content, ms, files: saved, by: MODELS.oxygene.name + ' · ' + EFFORTS[eff].name};
     renderExtras(b, m);
     if (think) m.think = think;   // ajouté après : la réflexion est déjà à l'écran (elle s'affichait 2 fois)
     chat.messages.push(m); chat.updatedAt = Date.now(); saveConversations();
