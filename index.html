@@ -747,8 +747,49 @@ html.no-account #auth{ display:flex; }
 .info-page{ z-index:56; }
 .info-page .story{ padding-top:4px; }
 #about-page .page-head{ order:-1; }
+/* Studio image : 2 lignes de 8 idées qui défilent, puis la demande, le niveau et le bouton */
+.st-intro{ margin:2px auto 14px; font-size:15.5px; line-height:1.5; color:var(--ink-2); text-align:center; text-wrap:balance; }
+#studio-page .page-body{ overflow-x:hidden; }
+#studio-page #studio-grid{ max-width:1244px; display:grid; grid-auto-flow:column; grid-template-rows:repeat(2, auto); grid-auto-columns:clamp(142px, calc((100% - 84px) / 8), 152px); gap:12px; justify-content:start;
+  margin-left:-18px; margin-right:-18px; padding:4px 18px 12px; overflow-x:auto; overscroll-behavior-x:contain; scrollbar-width:thin; scrollbar-color:var(--bg-3) transparent; }
+@media (min-width:1280px){ #studio-page #studio-grid{ margin-left:auto; margin-right:auto; } }
+.st-card{ position:relative; display:block; aspect-ratio:1; border-radius:24px; overflow:hidden; background:var(--bg-3); transition:transform .2s var(--ease), box-shadow .2s; }
+.st-card:active{ transform:scale(.97); }
+.st-card.on{ box-shadow:0 0 0 2px var(--bg), 0 0 0 4.5px var(--ink); }
+.st-card img, .st-card svg{ width:100%; height:100%; object-fit:cover; display:block; }
+.st-card span{ position:absolute; left:8px; bottom:8px; max-width:calc(100% - 16px); padding:4px 11px 5px; border-radius:14px; background:var(--card); color:var(--ink); font-size:13.5px; font-weight:600; line-height:1.25; text-align:left; }
+.st-panel{ margin-top:8px; padding:16px; border:1px solid var(--line); border-radius:26px; background:var(--card); }
+#studio-fun{ margin:0 2px 10px; font-size:15px; line-height:1.45; color:var(--ink-2); }
+#studio-text{ display:block; width:100%; min-height:98px; resize:none; border:1px solid var(--line); border-radius:18px; background:var(--field); padding:11px 14px; outline:0; font-size:16px; line-height:1.45; }
+#studio-text:focus{ border-color:#d0c2a8; }
+#studio-text::placeholder{ color:#a99d8b; }
+.st-lab{ margin:14px 4px 7px; font-size:13.5px; font-weight:600; color:var(--muted); }
+#studio-seg[data-on="1"] .seg-pill{ transform:translateX(calc(100% + 4px)); }
+#studio-seg[data-on="2"] .seg-pill{ transform:translateX(calc(200% + 8px)); }
+#studio-go{ margin-top:14px; height:52px; font-size:16px; }
+
+/* Recherche de discussion */
+.sr-field{ flex:1; min-width:0; display:flex; align-items:center; gap:10px; height:46px; padding:0 16px; border:1px solid var(--line); border-radius:23px; background:var(--field); }
+.sr-field:focus-within{ border-color:#d8c9ad; }
+.sr-field svg{ flex:none; width:20px; height:20px; color:var(--muted); }
+#search-input{ flex:1; min-width:0; border:0; outline:0; background:none; font-size:16px; }
+#search-input::placeholder{ color:#a99d8b; }
+#search-input::-webkit-search-cancel-button{ display:none; }
+.sr-title{ margin:8px auto 10px; padding:0 4px; font-size:14px; font-weight:600; color:var(--muted); }
+.sr-item{ display:block; width:100%; margin-bottom:10px; padding:14px 17px 15px; border:1px solid var(--line); border-radius:20px; background:var(--card); text-align:left; transition:background .2s, transform .2s var(--ease); }
+.sr-item:active{ background:var(--bg-2); transform:scale(.99); }
+.sr-top{ display:flex; align-items:baseline; gap:12px; }
+.sr-top b{ flex:1; min-width:0; font-size:17px; font-weight:600; line-height:1.35; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.sr-top small{ flex:none; font-size:13px; color:var(--muted); }
+.sr-snip{ display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; overflow:hidden; margin-top:4px; font-size:15px; line-height:1.45; color:var(--ink-2); overflow-wrap:anywhere; }
+.sr-item mark{ padding:0 2px; border-radius:4px; background:#edd3b4; color:var(--ink); }
+.sr-none{ margin:36px auto; text-align:center; font-size:15.5px; line-height:1.5; color:var(--ink-2); }
+.sr-foot{ margin:14px auto 0; text-align:center; font-size:13px; color:var(--muted); }
+.msg-row.found .bubble{ animation:sr-found 2.2s ease; }
+@keyframes sr-found{ 0%,55%{ background:#edd3b4; box-shadow:0 0 0 6px #edd3b4; border-radius:14px; } }
+
 /* Centre de messagerie (cloche du menu) : cartes image + titre + résumé + date, puis le texte entier */
-#bell-page .page-head h2{ flex:1; text-align:center; padding-right:58px; font-size:20px; }   /* 58 = bouton retour + écart : le titre reste au milieu */
+.page-head.mid h2{ flex:1; text-align:center; padding-right:58px; font-size:20px; }   /* 58 = bouton retour + écart : le titre reste au milieu */
 #bell-read{ z-index:57; }
 .nw-tab{ width:max-content; margin:4px 0 16px; padding:9px 18px; border-radius:99px; background:var(--btn); color:var(--btn-ink); font-size:15.5px; font-weight:600; line-height:1.4; }
 .nw-tabs{ display:flex; }
@@ -1003,7 +1044,7 @@ button.mem-row{ width:100%; text-align:left; }
   #model-btn .mb-eff{ font-size:14px; }
   #chat-pill button{ width:40px; }
 }
-@media (max-width: 350px){ #model-btn .mb-eff{ display:none; } #bell-page .page-head h2{ font-size:17px; white-space:nowrap; } }
+@media (max-width: 350px){ #model-btn .mb-eff{ display:none; } .page-head.mid h2{ font-size:17px; white-space:nowrap; } }
 </style>
 </head>
 <body>
@@ -1086,6 +1127,8 @@ button.mem-row{ width:100%; text-align:left; }
     <div id="sidebar-overlay"></div>
     <nav id="sidebar" aria-label="Menu">
       <div class="sb-title"><span data-logo></span>NEXO<button id="account-row" type="button" aria-label="Paramètres"><span id="account-gear"><span id="account-gear-svg" data-logo></span><img id="account-avatar-mini" alt="" hidden></span><span id="account-username-display" hidden>Utilisateur</span></button></div>
+      <button class="sb-item" id="search-btn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.8" cy="10.8" r="6.8"/><path d="M15.8 15.8l4.9 4.9"/></svg>Rechercher</button>
+      <button class="sb-item" id="studio-btn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.2a8.8 8.8 0 1 0 0 17.6c1.3 0 1.9-.9 1.9-1.8 0-1.3-1.1-1.6-1.1-2.7 0-.9.7-1.6 1.7-1.6h2.1a4.2 4.2 0 0 0 4.2-4.2c0-4.1-3.9-7.3-8.8-7.3z"/><circle cx="7.6" cy="12.2" r=".9"/><circle cx="9.4" cy="8.2" r=".9"/><circle cx="14" cy="7.4" r=".9"/></svg>Studio image</button>
       <button class="sb-item" id="images-btn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 7.5V6a3 3 0 0 1 3-3h7a3 3 0 0 1 3 3v7a3 3 0 0 1-3 3h-1.5"/><rect x="3" y="7.5" width="13.5" height="13.5" rx="3"/><path d="M3.6 18.6l3.5-3.5a1.5 1.5 0 0 1 2.1 0l5.6 5.6"/><circle cx="12" cy="11.8" r="1.3"/></svg>Images</button>
       <button class="sb-item" id="projects-btn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>Projets</button>
       <button class="sb-item" id="history-btn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l4 2"/></svg>Notre histoire</button>
@@ -1274,8 +1317,22 @@ button.mem-row{ width:100%; text-align:left; }
 <input type="file" id="camera-input" accept="image/*" capture="environment" hidden>
 <input type="file" id="gallery-input" accept="image/*" hidden>
 <input type="file" id="file-input" hidden></div></div>
+  <!-- RECHERCHER UNE DISCUSSION -->
+  <section class="page info-page" id="search-page" aria-label="Rechercher une discussion" aria-hidden="true"><div class="page-head"><button class="round-btn page-back" type="button" aria-label="Retour"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19.75 10.88L19.75 13.12L15.45 13.12L6.17 12.57L6.33 12.22L12.89 18.56L12.02 19.52L4.25 12.55L4.25 11.45L12.02 4.48L12.89 5.44L6.33 11.78L6.17 11.43L15.45 10.88Z"/></svg></button><label class="sr-field"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="M15.8 15.8l4.9 4.9"/></svg><input id="search-input" type="search" placeholder="Un mot ou une phrase" aria-label="Rechercher une discussion" autocomplete="off" maxlength="120" enterkeyhint="search"></label></div><div class="page-body"><div id="search-list" aria-live="polite"></div></div></section>
+  <!-- STUDIO IMAGE (ELISA) : les idées sont dans STUDIO, plus bas dans le code -->
+  <section class="page info-page" id="studio-page" aria-label="Studio image" aria-hidden="true"><div class="page-head mid"><button class="round-btn page-back" type="button" aria-label="Retour"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19.75 10.88L19.75 13.12L15.45 13.12L6.17 12.57L6.33 12.22L12.89 18.56L12.02 19.52L4.25 12.55L4.25 11.45L12.02 4.48L12.89 5.44L6.33 11.78L6.17 11.43L15.45 10.88Z"/></svg></button><h2>Studio image</h2></div><div class="page-body">
+    <p class="st-intro">Touche une idée ou écris la tienne. ELISA fait une image différente à chaque fois.</p>
+    <div id="studio-grid" role="group" aria-label="Idées d'images"></div>
+    <div class="st-panel">
+      <p id="studio-fun" hidden></p>
+      <textarea id="studio-text" maxlength="240" placeholder="Décris ton image" aria-label="Description de l'image"></textarea>
+      <p class="st-lab" id="studio-lab">Niveau</p>
+      <div class="seg" id="studio-seg" role="radiogroup" aria-labelledby="studio-lab" data-on="1"><span class="seg-pill"></span><button type="button" role="radio" data-eff="faible">Faible</button><button type="button" role="radio" data-eff="moyen">Moyen</button><button type="button" role="radio" data-eff="eleve">Élevé</button></div>
+      <button class="primary-btn full" id="studio-go" type="button" disabled>Créer l'image</button>
+    </div>
+  </div></section>
   <!-- CENTRE DE MESSAGERIE (cloche du menu) : le contenu est dans NEWS, plus bas dans le code -->
-  <section class="page info-page" id="bell-page" aria-label="Centre de messagerie" aria-hidden="true"><div class="page-head"><button class="round-btn page-back" type="button" aria-label="Retour"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19.75 10.88L19.75 13.12L15.45 13.12L6.17 12.57L6.33 12.22L12.89 18.56L12.02 19.52L4.25 12.55L4.25 11.45L12.02 4.48L12.89 5.44L6.33 11.78L6.17 11.43L15.45 10.88Z"/></svg></button><h2>Centre de messagerie</h2></div><div class="page-body"><div class="nw-tabs"><span class="nw-tab">Journal des mises à jour</span></div><div id="bell-list"></div></div></section>
+  <section class="page info-page" id="bell-page" aria-label="Centre de messagerie" aria-hidden="true"><div class="page-head mid"><button class="round-btn page-back" type="button" aria-label="Retour"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19.75 10.88L19.75 13.12L15.45 13.12L6.17 12.57L6.33 12.22L12.89 18.56L12.02 19.52L4.25 12.55L4.25 11.45L12.02 4.48L12.89 5.44L6.33 11.78L6.17 11.43L15.45 10.88Z"/></svg></button><h2>Centre de messagerie</h2></div><div class="page-body"><div class="nw-tabs"><span class="nw-tab">Journal des mises à jour</span></div><div id="bell-list"></div></div></section>
   <section class="page" id="bell-read" aria-label="Mise à jour" aria-hidden="true"><div class="page-head"><button class="round-btn" id="bell-read-back" type="button" aria-label="Retour"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19.75 10.88L19.75 13.12L15.45 13.12L6.17 12.57L6.33 12.22L12.89 18.56L12.02 19.52L4.25 12.55L4.25 11.45L12.02 4.48L12.89 5.44L6.33 11.78L6.17 11.43L15.45 10.88Z"/></svg></button></div><div class="page-body"><article class="nw-full" id="bell-article"></article></div></section>
   <div class="sheet" id="sheet-images" role="dialog" aria-label="Images"><div class="sheet-grip"></div><div class="sheet-head"><button class="sheet-close" type="button" aria-label="Fermer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button><h3>Images</h3></div><div class="sheet-body"><div class="img-grid" id="images-grid"></div></div><div class="lib-sel" id="lib-sel-images"><span class="lib-count"></span><button class="sel-btn" type="button" data-act="pin">Épingler</button><button class="sel-btn danger" type="button" data-act="del">Supprimer</button><button class="sel-btn lib-x" type="button" data-act="x" aria-label="Annuler"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div></div>
   <div class="sheet" id="sheet-projects" role="dialog" aria-label="Projets"><div class="sheet-grip"></div><div class="sheet-head"><button class="sheet-close" type="button" aria-label="Fermer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button><h3>Projets</h3></div><div class="sheet-body"><div class="proj-list" id="projects-list"></div></div><div class="lib-sel" id="lib-sel-projects"><span class="lib-count"></span><button class="sel-btn" type="button" data-act="pin">Épingler</button><button class="sel-btn danger" type="button" data-act="del">Supprimer</button><button class="sel-btn lib-x" type="button" data-act="x" aria-label="Annuler"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div></div>
@@ -1583,7 +1640,7 @@ Le 29 novembre, plusieurs modèles sont testés en entraînement. Mais ces entra
 
 Le 30 novembre, une nouvelle tombe : NEXO repassera en local.
 
-Et le 1er décembre, c'est confirmé : NEXO ORIGINEL sortira le 3 janvier 2027.
+Et le 1er décembre, c'est confirmé : NEXO ORIGINEL sortira le 20 janvier 2027.
 
 13. Une histoire qui n'est pas terminée
 
@@ -2012,7 +2069,19 @@ window.NX_NEWS_ART = (function(){
       '<path fill="' + CREAM + '" shape-rendering="geometricPrecision" transform="translate(' + (27 - 2 * k2) + ' ' + (FLOOR - 79.9 * k2) + ') scale(' + k2 + ')" d="' + NX_LOGO.d + '"/>' +
       path(INK, neo) + path(CREAM, eyes) + path(INK, pupils) + '<g class="nw-lid">' + path(INK, eyes) + path(CREAM, lash) + '</g></svg>';
   }
-  return { originel: originel() };
+  // Studio image : Neo en béret devant une toile vide (idée qui n'a pas encore d'image d'exemple)
+  function toile(ton){
+    var T = [['#ecc79c', '#dba06d', '#b05d38'], ['#e9d3a6', '#c9a962', '#8a6a2c'], ['#cfd8c2', '#9db08c', '#5f7453'], ['#d9c8d2', '#b492a5', '#7a5068']][ton % 4];
+    var G = NX_PIXEL.grid, neo = [];
+    for (var r = 0; r < G.length; r++) for (var c = 4; c < 23;) { if (G[r][c] !== '#') { c++; continue; } var s = c; while (c < 23 && G[r][c] === '#') c++; neo.push([s - 2, r + 13, c - s, 1]); }
+    neo.push([0, 23, 3, 2], [0, 25, 2, 4], [21, 23, 7, 2]);                                 // bras, le droit tend le pinceau
+    var eyes = [[5,18,4,4],[14,18,4,4]], pup = [[7,19,2,2],[16,19,2,2]];
+    return '<svg viewBox="-3 -4 54 54" shape-rendering="crispEdges" aria-hidden="true">' + path(T[0], [[-3,-4,54,54]]) + path(T[1], [[-3,2,20,1],[30,6,21,1],[38,1,13,1],[-3,31,4,1],[-3,38,54,12]]) + path(T[2], [[2,38,17,1],[30,38,17,1]]) +
+      path('#7a5434', [[31,30,2,8],[43,30,2,8],[37,9,2,3],[30,29,16,2]]) + path(INK, [[29,11,18,18]]) + path('#fbf8f1', [[30,12,16,16]]) +
+      path(T[1], [[36,15,4,1],[35,16,2,2],[39,16,2,3],[37,19,3,1],[37,20,2,2],[37,24,2,2]]) +            // un « ? » sur la toile
+      path(INK, neo) + path(CREAM, eyes) + path(INK, pup) + path('#b8442f', [[3,11,13,2],[5,10,9,1],[9,9,1,1]]) + path('#a8774a', [[26,21,1,2],[27,19,1,2]]) + path('#c8553d', [[28,17,1,2]]) + '</svg>';
+  }
+  return { originel: originel(), toile: toile };
 })();
 NX_LOGO.fill();
 NX_PIXEL.fill();
@@ -7011,7 +7080,7 @@ window.NXCloudScene = (function(){
   //   art : une image de NX_NEWS_ART   text : 'paragraphe', { h:'sous-titre' } ou { b:'mot en gras', t:'suite' }
   // ============================================================
   const NEWS = [
-    { id: 'nexo-3-originel', art: 'originel', title: 'NEXO 3 ORIGINEL IS HERE\u00a0!', date: '3 janv.', text: [
+    { id: 'nexo-3-originel', art: 'originel', title: 'NEXO 3 ORIGINEL IS HERE\u00a0!', date: '20 janv.', text: [
       'NEXO revient en local, avec trois nouveaux modèles pour discuter, créer des images et coder.',
       { h: 'Le retour au local' },
       'Les modèles ne passent plus par des API externes\u00a0: ils tournent directement sur notre propre serveur. NEXO reste 100\u00a0% gratuit et sans abonnement.',
@@ -7059,6 +7128,151 @@ window.NXCloudScene = (function(){
   $id('bell-read-back').addEventListener('click', closeNews);
   $id('bell-btn').addEventListener('click', () => { lsSet(NEWS_SEEN_KEY, NEWS[0].id); closeSidebar(); openInfoPage('bell-page', false); bellSync(); });
   bellSync();
+
+  // ============================================================
+  // STUDIO IMAGE : 16 idées pour ELISA (2 lignes de 8, remplies colonne par colonne)
+  //   img : exemple dans le dossier « studio » (vraie image du modèle d'ELISA) ; sans img, une toile vide est dessinée
+  //   fun : petite phrase affichée quand l'idée est choisie
+  // ELISA lit 62 tokens au maximum : des demandes courtes, avec un seul sujet.
+  // ============================================================
+  const STUDIO = [
+    { name: 'Cheval lunaire', img: 'astronaute', prompt: "Un astronaute à cheval sur la Lune, art numérique", fun: 'Compte bien les têtes du cheval…' },
+    { name: 'Panneau raté', img: 'panneau', prompt: "Un panneau de rue qui dit OPEN en lettres néon", fun: 'ELISA devait écrire OPEN. C\'est presque ça.' },
+    { name: 'Cerf-volant', img: 'cerf-volant', prompt: "Deux enfants qui font voler un cerf-volant sur une colline verte, sous un ciel bleu", fun: 'Ici, les enfants volent aussi.' },
+    { name: 'Robot lecteur', img: 'robot', prompt: "Un petit robot qui lit un livre dans une bibliothèque chaleureuse", fun: 'Il tient très bien son livre. Pour le lire, on verra.' },
+    { name: 'Renard roux', img: 'renard', prompt: "Un renard roux assis dans une forêt enneigée au lever du soleil, photo", fun: 'Regarde bien entre ses oreilles…' },
+    { name: 'Ville néon', img: 'ville', prompt: "Une ville futuriste la nuit, avec des néons qui se reflètent dans la pluie", fun: 'Une ville posée sur une autre ville.' },
+    { name: 'Bol de fraises', img: 'fraises', prompt: "Un bol de fraises fraîches sur une table en bois, lumière naturelle douce", fun: 'Une vraie réussite : celles-là, on les mangerait.' },
+    { name: 'Phare peint', img: 'phare', prompt: "Une aquarelle d'un phare sur une côte rocheuse", fun: 'Les paysages, c\'est son point fort.' },
+    { name: 'Chat star', prompt: "Un chat avec des lunettes de soleil, photo", fun: 'Il sait qu\'il est beau.' },
+    { name: 'Roi patate', prompt: "Une pomme de terre avec une couronne en or, photo", fun: 'Longue vie à Sa Majesté la frite.' },
+    { name: 'Canard espion', prompt: "Un canard avec un chapeau de détective, photo", fun: 'L\'enquête commence à la mare.' },
+    { name: 'Photo de classe', prompt: "Une photo de classe avec des élèves souriants", fun: 'Les visages, ELISA ne sait pas faire. C\'est ça qui est drôle.' },
+    { name: 'Pizza spatiale', prompt: "Une pizza géante qui flotte dans l'espace, art numérique", fun: 'Livraison en 30 millions d\'années.' },
+    { name: 'Coucou !', prompt: "Une main qui fait coucou, gros plan, photo", fun: 'Compte les doigts avant de dire bonjour.' },
+    { name: 'Grenouille chic', prompt: "Une grenouille en costume avec un nœud papillon, photo", fun: 'Elle a rendez-vous avec un prince.' },
+    { name: 'Fromage royal', prompt: "Un château en fromage sur une colline, art numérique", fun: 'Attention aux souris.' }
+  ];
+  const studioText = $id('studio-text'), studioGrid = $id('studio-grid');
+  let studioEff = 'moyen';
+  function studioLevel(e){
+    studioEff = e;
+    $id('studio-seg').dataset.on = String(Object.keys(EFFORTS).indexOf(e));
+    document.querySelectorAll('#studio-seg button').forEach(b => { const on = b.dataset.eff === e; b.classList.toggle('on', on); b.setAttribute('aria-checked', String(on)); });
+  }
+  function studioReady(){ $id('studio-go').disabled = !studioText.value.trim(); }
+  function studioPick(card, idea){
+    studioGrid.querySelectorAll('.st-card').forEach(c => { c.classList.toggle('on', c === card); c.setAttribute('aria-pressed', String(c === card)); });
+    $id('studio-fun').textContent = idea ? idea.fun : ''; $id('studio-fun').hidden = !idea;
+    if (idea) { studioText.value = idea.prompt; studioText.scrollTop = 0; }
+    studioReady();
+  }
+  function openStudio(){
+    if (!studioGrid.firstChild) STUDIO.forEach((idea, i) => {   // les images ne se chargent qu'à la première ouverture
+      const card = newsEl('button', 'st-card'); card.type = 'button'; card.setAttribute('aria-pressed', 'false');
+      const empty = () => { card.querySelectorAll('img').forEach(x => x.remove()); card.insertAdjacentHTML('afterbegin', NX_NEWS_ART.toile(i)); };
+      if (idea.img) { const im = new Image(); im.alt = ''; im.addEventListener('error', empty); im.src = 'studio/' + idea.img + '.webp'; card.append(im); } else empty();
+      card.append(newsEl('span', '', idea.name));
+      card.addEventListener('click', () => studioPick(card, idea));
+      studioGrid.append(card);
+    });
+    studioLevel(effort); studioReady();
+    openInfoPage('studio-page', false);
+  }
+  function studioGo(){
+    const text = studioText.value.trim(); if (!text) return;
+    if (isSending) { showTopNotice('Attends la fin de la réponse en cours.', null, 2600); return; }
+    closeInfoPage(); setModel('elisa'); setEffort(studioEff);
+    const chat = getCurrentChat();
+    if (!chat || chat.messages.length) createNewChat();
+    const draft = input.value;   // ce que tu étais en train d'écrire revient après l'envoi
+    input.value = text; sendMessage();
+    if (isSending && draft.trim()) { input.value = draft; fitTextarea(input, 140); syncReady(); }
+  }
+  studioText.addEventListener('input', () => { if (studioGrid.querySelector('.st-card.on')) studioPick(null, null); studioReady(); });
+  document.querySelectorAll('#studio-seg button').forEach(b => b.addEventListener('click', () => studioLevel(b.dataset.eff)));
+  $id('studio-go').addEventListener('click', studioGo);
+  $id('studio-btn').addEventListener('click', () => { closeSidebar(); openStudio(); });
+
+  // ============================================================
+  // RECHERCHER UNE DISCUSSION : dans les titres et les messages, 5 résultats au maximum
+  // Tout se passe sur l'appareil. Les chats verrouillés ne sont jamais cherchés.
+  // ============================================================
+  const searchInput = $id('search-input'), searchList = $id('search-list'), SEARCH_MAX = 5;
+  // Sans accents ni majuscules ; map[i] = position de la lettre i dans le texte d'origine
+  function fold(str){
+    let t = ''; const map = [];
+    for (let i = 0; i < str.length; i++) {
+      const f = str[i].normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace('œ', 'oe').replace('æ', 'ae').replace('’', "'").replace(/\s/, ' ');
+      for (const ch of f) { t += ch; map.push(i); }
+    }
+    return { t, map };
+  }
+  function searchChats(q){
+    const phrase = fold(q.trim()).t.replace(/ +/g, ' '), words = [...new Set(phrase.split(' ').filter(w => w.length > 1))];
+    if (!phrase) return [];
+    if (!words.length) words.push(phrase);
+    const hits = [];
+    conversations.forEach(c => {
+      if (c.locked) return;
+      const title = fold(c.title), inTitle = words.filter(w => title.t.includes(w));
+      let score = title.t.includes(phrase) ? 100 : inTitle.length === words.length ? 60 : inTitle.length * 12, best = null;
+      const seen = new Set(inTitle);
+      c.messages.forEach((m, idx) => {
+        const src = String(m.content || ''); if (!src) return;
+        const f = fold(src), full = f.t.includes(phrase), n = words.filter(w => f.t.includes(w));
+        if (!n.length && !full) return;
+        n.forEach(w => seen.add(w));
+        const v = full ? 50 : n.length === words.length ? 30 : n.length * 6;
+        if (!best || v > best.v) best = { v, idx, src, f, full };
+      });
+      if (best) score += best.v;
+      // il faut retrouver au moins la moitié des mots dans la discussion
+      if (score && seen.size * 2 >= words.length) hits.push({ chat: c, score, best, title, phrase, words });
+    });
+    return hits.sort((a, b) => b.score - a.score || (b.chat.updatedAt || 0) - (a.chat.updatedAt || 0)).slice(0, SEARCH_MAX);
+  }
+  // Texte avec les mots trouvés surlignés (from / to : morceau du texte d'origine)
+  function searchMark(el, src, f, terms, from, to){
+    const on = new Uint8Array(src.length);
+    terms.forEach(w => { for (let i = f.t.indexOf(w); i >= 0; i = f.t.indexOf(w, i + w.length)) on.fill(1, f.map[i], f.map[i + w.length - 1] + 1); });
+    for (let i = from; i < to;) { let j = i; while (j < to && on[j] === on[i]) j++; const part = src.slice(i, j); el.append(on[i] ? newsEl('mark', '', part) : part); i = j; }
+  }
+  const searchDate = c => { const t = c.updatedAt || c.createdAt; return t ? new Date(t).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' }) : ''; };
+  function renderSearch(){
+    const q = searchInput.value.trim();
+    const hits = q ? searchChats(q) : conversations.filter(c => !c.locked).sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0)).slice(0, SEARCH_MAX).map(c => ({ chat: c }));
+    searchList.replaceChildren();
+    if (!hits.length) { searchList.append(newsEl('p', 'sr-none', q ? 'Aucune discussion trouvée. Essaie avec un autre mot.' : 'Tes discussions apparaîtront ici.')); }
+    else searchList.append(newsEl('p', 'sr-title', q ? (hits.length > 1 ? hits.length + ' discussions trouvées' : '1 discussion trouvée') : 'Discussions récentes'));
+    hits.forEach(h => {
+      const it = newsEl('button', 'sr-item'), top = newsEl('span', 'sr-top'), b = newsEl('b'); it.type = 'button';
+      if (q) searchMark(b, h.chat.title, h.title, h.title.t.includes(h.phrase) ? [h.phrase] : h.words, 0, h.chat.title.length); else b.textContent = h.chat.title;
+      top.append(b, newsEl('small', '', searchDate(h.chat))); it.append(top);
+      if (h.best) {
+        const { src, f, full } = h.best, terms = full ? [h.phrase] : h.words;
+        const at = f.map[Math.min(...terms.map(w => f.t.indexOf(w)).filter(i => i >= 0))];
+        let from = Math.max(0, at - 40); if (from) { const sp = src.indexOf(' ', from); if (sp >= 0 && sp < at) from = sp + 1; }
+        const sn = newsEl('span', 'sr-snip'), to = Math.min(src.length, at + 170);
+        if (from) sn.append('… '); searchMark(sn, src, f, terms, from, to); if (to < src.length) sn.append('…');
+        it.append(sn);
+      }
+      it.addEventListener('click', () => {
+        closeInfoPage(); selectChat(h.chat.id);
+        if (h.best) requestAnimationFrame(() => requestAnimationFrame(() => {   // après le défilement automatique vers le bas
+          const row = messagesEl.querySelector('.msg-row[data-idx="' + h.best.idx + '"]'); if (!row) return;
+          row.scrollIntoView({ block: row.offsetHeight > messagesEl.clientHeight * .6 ? 'start' : 'center' });
+          row.classList.add('found'); setTimeout(() => row.classList.remove('found'), 2300);
+        }));
+      });
+      searchList.append(it);
+    });
+    if (conversations.some(c => c.locked)) searchList.append(newsEl('p', 'sr-foot', 'Les chats verrouillés ne sont pas cherchés.'));
+  }
+  let searchTimer = 0;
+  searchInput.addEventListener('input', () => { clearTimeout(searchTimer); searchTimer = setTimeout(renderSearch, 140); });
+  searchInput.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); clearTimeout(searchTimer); renderSearch(); searchInput.blur(); } });
+  $id('search-btn').addEventListener('click', () => { closeSidebar(); searchInput.value = ''; renderSearch(); openInfoPage('search-page', false); setTimeout(() => searchInput.focus({ preventScroll: true }), 380); });
 
   // ============================================================
   // ENVOI DE MESSAGE
