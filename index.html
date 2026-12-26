@@ -52,6 +52,7 @@
   --btn:#1d1a16;         /* boutons noirs */
   --btn-ink:#f6f0e4;     /* icônes dans les boutons noirs */
   --danger:#b8442f;
+  --new:#e0321f;         /* point rouge de la cloche */
   --ok:#4d7a52;
   --radius:22px;
   --shadow:0 1px 2px rgba(60,45,25,.06), 0 8px 24px rgba(60,45,25,.08);
@@ -294,9 +295,13 @@ html[data-anim="none"] *, html[data-anim="none"] *::before, html[data-anim="none
 .sel-btn.danger{ color:var(--danger); }
 #sel-cancel{ width:36px; padding:0; display:grid; place-items:center; margin-left:auto; }
 #sel-cancel svg{ width:15px; height:15px; }
-#sb-bottom{ display:flex; flex-direction:column; gap:8px; padding-top:8px; border-top:1px solid var(--line); }
-#new-chat-btn{ display:flex; align-items:center; justify-content:center; gap:10px; height:52px; border-radius:999px; background:var(--btn); color:var(--btn-ink); font-weight:600; font-size:17.5px; }
+#sb-bottom{ display:flex; align-items:center; gap:8px; padding-top:8px; border-top:1px solid var(--line); }
+#new-chat-btn{ flex:1; min-width:0; display:flex; align-items:center; justify-content:center; gap:10px; height:52px; border-radius:999px; background:var(--btn); color:var(--btn-ink); font-weight:600; font-size:17.5px; }
 #new-chat-btn svg{ width:22px; height:22px; }
+#bell-btn{ position:relative; flex:none; width:52px; height:52px; border-radius:50%; display:grid; place-items:center; background:var(--bg-2); transition:background .2s, transform .2s var(--ease); }
+#bell-btn:active{ transform:scale(.94); background:var(--bg-3); }
+#bell-btn svg{ width:27px; height:27px; }
+#bell-dot{ position:absolute; right:10px; bottom:10px; width:13px; height:13px; border-radius:50%; background:var(--new); border:2px solid var(--bg-2); }   /* reste là tant que la cloche n'a pas été ouverte */
 #account-row{ display:flex; align-items:center; gap:12px; padding:8px 10px; border-radius:14px; text-align:left; transition:background .2s; }
 #account-row:active,#account-row:hover{ background:var(--bg-2); }
 #account-gear{ width:38px; height:38px; border-radius:50%; background:var(--bg-2); display:grid; place-items:center; overflow:hidden; flex:none; }
@@ -743,6 +748,29 @@ html.no-account #auth{ display:flex; }
 .info-page{ z-index:56; }
 .info-page .story{ padding-top:4px; }
 #about-page .page-head{ order:-1; }
+/* Centre de messagerie (cloche du menu) : cartes image + titre + résumé + date, puis le texte entier */
+#bell-page .page-head h2{ flex:1; text-align:center; padding-right:58px; font-size:20px; }   /* 58 = bouton retour + écart : le titre reste au milieu */
+#bell-read{ z-index:57; }
+.nw-tab{ width:max-content; margin:4px 0 16px; padding:9px 18px; border-radius:99px; background:var(--btn); color:var(--btn-ink); font-size:15.5px; font-weight:600; line-height:1.4; }
+.nw-tabs{ display:flex; }
+.nw-card{ display:block; width:100%; margin-bottom:18px; border:1px solid var(--line); border-radius:28px; overflow:hidden; background:var(--card); text-align:left; transition:transform .2s var(--ease); }
+.nw-card:active{ transform:scale(.985); }
+.nw-art{ display:block; aspect-ratio:16/9; overflow:hidden; background:#b05d38; }
+.nw-art svg{ width:100%; height:100%; }
+.nw-tx{ display:block; padding:18px 20px 20px; }
+.nw-tx b{ display:block; font-size:19px; font-weight:600; line-height:1.3; }
+.nw-sum{ display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; overflow:hidden; margin-top:8px; font-size:16px; line-height:1.5; color:var(--ink-2); }
+.nw-date{ display:block; margin-top:10px; font-size:14.5px; color:var(--muted); }
+.nw-full .nw-art{ border-radius:24px; margin-bottom:20px; }
+.nw-full h1{ margin:0; font-size:25px; font-weight:600; line-height:1.25; letter-spacing:-.2px; text-wrap:balance; }
+.nw-full .nw-date{ margin:6px 0 18px; }
+.nw-full h3{ margin:22px 0 6px; font-size:17.5px; font-weight:600; }
+.nw-full p{ margin:0 0 10px; font-size:16px; line-height:1.6; color:var(--ink-2); }
+.nw-full p b{ font-weight:600; color:var(--ink); }
+.nw-lid{ opacity:0; }
+.page.active .nw-lid{ animation:nw-blink 4.6s steps(1) infinite; }
+@keyframes nw-blink{ 0%{ opacity:0; } 56%{ opacity:1; } 59%{ opacity:0; } 63%{ opacity:1; } 66%{ opacity:0; } }   /* Neo cligne deux fois, puis fixe l'écran */
+@media (prefers-reduced-motion:reduce){ .page.active .nw-lid{ animation:none; } }
 .about{ font-size:15px; line-height:1.65; color:var(--ink-2); }
 .about p{ margin:0 0 14px; }
 .about .about-lead{ margin:4px 0 22px; font-size:18px; line-height:1.5; color:var(--ink); }
@@ -976,7 +1004,7 @@ button.mem-row{ width:100%; text-align:left; }
   #model-btn .mb-eff{ font-size:14px; }
   #chat-pill button{ width:40px; }
 }
-@media (max-width: 350px){ #model-btn .mb-eff{ display:none; } }
+@media (max-width: 350px){ #model-btn .mb-eff{ display:none; } #bell-page .page-head h2{ font-size:17px; white-space:nowrap; } }
 </style>
 </head>
 <body>
@@ -1067,6 +1095,7 @@ button.mem-row{ width:100%; text-align:left; }
       <div id="sb-sel"><span id="sel-count"></span><button class="sel-btn" id="sel-pin" type="button">Épingler</button><button class="sel-btn danger" id="sel-del" type="button">Supprimer</button><button class="sel-btn" id="sel-cancel" type="button" aria-label="Annuler"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
       <div id="sb-bottom">
         <button id="new-chat-btn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>Nouveau chat</button>
+        <button id="bell-btn" type="button" aria-label="Centre de messagerie"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.2a6 6 0 0 0-6 6c0 4.6-1.4 6.2-2.2 7.1a.7.7 0 0 0 .5 1.2h15.4a.7.7 0 0 0 .5-1.2c-.8-.9-2.2-2.5-2.2-7.1a6 6 0 0 0-6-6z"/><path d="M9.8 20.4a2.5 2.5 0 0 0 4.4 0"/></svg><span id="bell-dot" hidden></span></button>
       </div>
     </nav>
 
@@ -1076,7 +1105,7 @@ button.mem-row{ width:100%; text-align:left; }
         <div class="tb-right">
           <button id="model-btn" type="button" aria-haspopup="dialog" aria-label="Choisir le modèle"><span class="mb-name" id="model-btn-name">ZÉPHYR 1</span><span class="mb-eff" id="model-btn-eff">Moyen</span></button>
           <div id="chat-pill" role="group" aria-label="Discussion">
-            <button id="top-new-btn" type="button" aria-label="Nouvelle discussion"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6.6 4h10.8A3.6 3.6 0 0 1 21 7.6v5.8a3.6 3.6 0 0 1-3.6 3.6h-5.2L7.6 20.6V17h-1A3.6 3.6 0 0 1 3 13.4V7.6A3.6 3.6 0 0 1 6.6 4z"/><path d="M12 7.7v5.6M9.2 10.5h5.6"/></svg></button>
+            <button id="top-new-btn" type="button" aria-label="Nouvelle discussion"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9.06 19.34 4.1 20.5 5.11 15.85A8.3 8.3 0 1 1 9.06 19.34Z"/><path fill="currentColor" stroke="none" d="M11.44 16.08L11.44 7.32L13.16 7.32L13.16 16.08ZM8.02 12.48L8.02 10.86L16.58 10.86L16.58 12.48Z"/></svg></button>
             <button id="chat-more-btn" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Options de la discussion"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5.2" cy="12" r="1.75"/><circle cx="12" cy="12" r="1.75"/><circle cx="18.8" cy="12" r="1.75"/></svg></button>
           </div>
         </div>
@@ -1271,6 +1300,9 @@ Quelques bugs mineurs peuvent encore subsister dans cette version. Ils feront l'
 
 NEXO TERRA 2.6.1
 Disponible depuis le 5 novembre 2026.</p></div></section>
+  <!-- CENTRE DE MESSAGERIE (cloche du menu) : le contenu est dans NEWS, plus bas dans le code -->
+  <section class="page info-page" id="bell-page" aria-label="Centre de messagerie" aria-hidden="true"><div class="page-head"><button class="round-btn page-back" type="button" aria-label="Retour"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19.75 10.88L19.75 13.12L15.45 13.12L6.17 12.57L6.33 12.22L12.89 18.56L12.02 19.52L4.25 12.55L4.25 11.45L12.02 4.48L12.89 5.44L6.33 11.78L6.17 11.43L15.45 10.88Z"/></svg></button><h2>Centre de messagerie</h2></div><div class="page-body"><div class="nw-tabs"><span class="nw-tab">Journal des mises à jour</span></div><div id="bell-list"></div></div></section>
+  <section class="page" id="bell-read" aria-label="Mise à jour" aria-hidden="true"><div class="page-head"><button class="round-btn" id="bell-read-back" type="button" aria-label="Retour"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19.75 10.88L19.75 13.12L15.45 13.12L6.17 12.57L6.33 12.22L12.89 18.56L12.02 19.52L4.25 12.55L4.25 11.45L12.02 4.48L12.89 5.44L6.33 11.78L6.17 11.43L15.45 10.88Z"/></svg></button></div><div class="page-body"><article class="nw-full" id="bell-article"></article></div></section>
   <div class="sheet" id="sheet-images" role="dialog" aria-label="Images"><div class="sheet-grip"></div><div class="sheet-head"><button class="sheet-close" type="button" aria-label="Fermer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button><h3>Images</h3></div><div class="sheet-body"><div class="img-grid" id="images-grid"></div></div><div class="lib-sel" id="lib-sel-images"><span class="lib-count"></span><button class="sel-btn" type="button" data-act="pin">Épingler</button><button class="sel-btn danger" type="button" data-act="del">Supprimer</button><button class="sel-btn lib-x" type="button" data-act="x" aria-label="Annuler"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div></div>
   <div class="sheet" id="sheet-projects" role="dialog" aria-label="Projets"><div class="sheet-grip"></div><div class="sheet-head"><button class="sheet-close" type="button" aria-label="Fermer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button><h3>Projets</h3></div><div class="sheet-body"><div class="proj-list" id="projects-list"></div></div><div class="lib-sel" id="lib-sel-projects"><span class="lib-count"></span><button class="sel-btn" type="button" data-act="pin">Épingler</button><button class="sel-btn danger" type="button" data-act="del">Supprimer</button><button class="sel-btn lib-x" type="button" data-act="x" aria-label="Annuler"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div></div>
   <section class="page info-page" id="story-page" aria-label="Histoire de NEXO" aria-hidden="true"><div class="page-head"><button class="round-btn page-back" type="button" aria-label="Retour"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19.75 10.88L19.75 13.12L15.45 13.12L6.17 12.57L6.33 12.22L12.89 18.56L12.02 19.52L4.25 12.55L4.25 11.45L12.02 4.48L12.89 5.44L6.33 11.78L6.17 11.43L15.45 10.88Z"/></svg></button><h2>Histoire de NEXO</h2></div><div class="page-body"><div class="story" id="story-text">NEXO AGI — L'histoire d'une intelligence artificielle
@@ -1965,6 +1997,48 @@ window.NX_HANDS = (function(){
   var MINI = '<svg viewBox="0 0 9 8" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M1 0h3v1h1v-1h3v1h1v3h-1v1h-1v1h-1v1h-1v1h-1v-1h-1v-1h-1v-1h-1v-1h-1v-3h1z"/></svg>';
   document.querySelectorAll('[data-hands]').forEach(function(el){ if (!el.firstChild) el.innerHTML = SVG; });
   return { svg: SVG, mini: MINI };
+})();
+/* =====================================================================
+   IMAGE DE « NEXO 3 ORIGINEL » (80 x 45 pixels, dessinée en code)
+   Neo, main sur la hanche, a le coude appuyé contre le logo NEXO.
+   Il cligne des yeux : le groupe .nw-lid (paupières) est animé en CSS.
+   ===================================================================== */
+window.NX_NEWS_ART = (function(){
+  var W = 80, H = 45, FLOOR = 40, NX = 6, NY = FLOOR - 25, INK = '#1d1a16', CREAM = '#f6f0e4';
+  var RAMP = ['#ecc79c', '#dba06d', '#c97d4e', '#b05d38', '#8f4429', '#6d3220', '#4a2318', '#341a13'];   // clair derrière Neo, foncé derrière le logo
+  function path(col, rects){ return '<path fill="' + col + '" d="' + rects.map(function(r){ return 'M' + r[0] + ' ' + r[1] + 'h' + r[2] + 'v' + r[3] + 'h-' + r[2] + 'z'; }).join('') + '"/>'; }
+  function originel(){
+    // fond : traînées de pixels (tirage fixe : l'image est toujours la même)
+    var seed = 11, by = {};
+    function rnd(){ seed = seed * 16807 % 2147483647; return seed / 2147483647; }
+    for (var y = 0; y < H; y++) for (var x = 0; x < W;) {
+      var w = Math.min(W - x, 3 + Math.floor(rnd() * 14)), sol = y >= FLOOR;
+      var k = Math.round((x + w / 2) / W * 6 + (sol ? 2.6 : 0) + Math.sin(y * .21 + 1) * .35 + Math.sin(y * .5) * .3 + (rnd() - .5) * 1.1);
+      k = Math.max(sol ? 2 : 0, Math.min(sol ? 7 : 6, k));
+      (by[k] = by[k] || []).push([x, y, w, 1]); x += w;
+    }
+    var bg = Object.keys(by).map(function(c){ return path(RAMP[c], by[c]); }).join('');
+    // Neo : le même dessin que la mascotte, le haut du corps décalé de 2 pixels vers le logo
+    var G = NX_PIXEL.grid, neo = [], eyes = [], pupils = [], lash = [];
+    for (var r = 0; r < G.length; r++) for (var c = 4; c < 23;) {
+      if (G[r][c] === '.') { c++; continue; }
+      var s = c; while (c < 23 && G[r][c] !== '.') c++;
+      neo.push([NX + s + (r < 9 ? 2 : r < 14 ? 1 : 0), NY + r, c - s, 1]);
+    }
+    [[1,10,5,2],[-1,11,2,4],[1,14,5,2],                                       // main sur la hanche
+     [23,11,6,2],[28,9,2,3],[29,7,2,3],[30,5,2,3],[31,3,2,3]                  // coude, puis avant-bras le long du logo
+    ].forEach(function(a){ neo.push([NX + a[0], NY + a[1], a[2], a[3]]); });
+    [9, 18].forEach(function(e){
+      var X = NX + e, Y = NY + 5;
+      eyes.push([X + 1, Y, 2, 1], [X, Y + 1, 4, 2], [X + 1, Y + 3, 2, 1]); pupils.push([X + 1, Y + 1, 2, 2]); lash.push([X, Y + 2, 4, 1]);
+    });
+    var k2 = 30 / 59.8;   // logo : 30 pixels de haut, posé au sol
+    return '<svg viewBox="0 0 ' + W + ' ' + H + '" shape-rendering="crispEdges" role="img" aria-label="Neo, le coude appuyé contre le logo NEXO">' + bg +
+      path(RAMP[6], [[NX + 6, FLOOR, 15, 1]]) +
+      '<path fill="' + CREAM + '" shape-rendering="geometricPrecision" transform="translate(' + (27 - 2 * k2) + ' ' + (FLOOR - 79.9 * k2) + ') scale(' + k2 + ')" d="' + NX_LOGO.d + '"/>' +
+      path(INK, neo) + path(CREAM, eyes) + path(INK, pupils) + '<g class="nw-lid">' + path(INK, eyes) + path(CREAM, lash) + '</g></svg>';
+  }
+  return { originel: originel() };
 })();
 NX_LOGO.fill();
 NX_PIXEL.fill();
@@ -6121,6 +6195,7 @@ window.NXCloudScene = (function(){
     if (chatMenu.classList.contains('show')) { closeChatMenu(); return; }
     if ($id('img-lightbox').classList.contains('show')) { $id('img-lightbox').classList.remove('show'); return; }
     if (openSheetEl) { closeSheet(); return; }
+    if (closeNews()) return;
     if (typeof closeInfoPage === 'function' && closeInfoPage()) return;
     if ($id('codex-viewer').classList.contains('active')) { closeFile(); return; }
     if (securityPage.classList.contains('active')) { closeSecurity(); return; }
@@ -6955,6 +7030,62 @@ window.NXCloudScene = (function(){
   document.querySelectorAll('.info-page .page-back').forEach(btn => btn.addEventListener('click', closeInfoPage));
   $id('history-btn').addEventListener('click', () => { closeSidebar(); openInfoPage('story-page', false); });
   $id('news-btn').addEventListener('click', () => { closeSidebar(); openInfoPage('news-page', false); });
+
+  // ============================================================
+  // CENTRE DE MESSAGERIE (cloche à droite de « Nouveau chat »)
+  // Pour annoncer une mise à jour : ajoute un bloc EN HAUT de NEWS avec un nouvel id.
+  // Le point rouge revient tout seul et reste tant que la cloche n'a pas été ouverte.
+  //   art : une image de NX_NEWS_ART   text : 'paragraphe', { h:'sous-titre' } ou { b:'mot en gras', t:'suite' }
+  // ============================================================
+  const NEWS = [
+    { id: 'nexo-3-originel', art: 'originel', title: 'NEXO 3 ORIGINEL IS HERE\u00a0!', date: '3 janv.', text: [
+      'NEXO revient en local, avec trois nouveaux modèles pour discuter, créer des images et coder.',
+      { h: 'Le retour au local' },
+      'Les modèles ne passent plus par des API externes\u00a0: ils tournent directement sur notre propre serveur. NEXO reste 100\u00a0% gratuit et sans abonnement.',
+      { h: 'Les nouveaux modèles' },
+      { b: 'ZÉPHYR 1', t: ' discute avec toi au quotidien et répond très vite.' },
+      { b: 'ELISA 1', t: ' crée des images à partir d\'une simple description, surtout des paysages et des ambiances.' },
+      { b: 'OXYGÈNE 1', t: ' corrige des bugs simples et écrit de petits programmes.' },
+      { h: 'Leurs limites' },
+      'Ce sont de petits modèles, de 91 à 494 millions de paramètres, et ils font encore des erreurs. ZÉPHYR se trompe souvent en culture générale, ELISA manque de détails et déforme les visages et les mains, et OXYGÈNE n\'est pas fait pour les gros projets.',
+      'Vérifie toujours les réponses importantes et teste le code avant de l\'utiliser.'
+    ] }
+  ];
+  const NEWS_SEEN_KEY = 'nexo_news_vue', bellRead = $id('bell-read');
+  const newsEl = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt) e.textContent = txt; return e; };
+  const newsArt = n => { const a = newsEl('span', 'nw-art'); a.innerHTML = NX_NEWS_ART[n.art] || ''; return a; };
+  function bellSync(){
+    const unread = lsGet(NEWS_SEEN_KEY) !== NEWS[0].id;
+    $id('bell-dot').hidden = !unread;
+    $id('bell-btn').setAttribute('aria-label', 'Centre de messagerie' + (unread ? ', nouveau message' : ''));
+  }
+  function openNews(n){
+    const box = $id('bell-article');
+    box.replaceChildren(newsArt(n), newsEl('h1', '', n.title), newsEl('span', 'nw-date', n.date), ...n.text.map(x => {
+      if (x.h) return newsEl('h3', '', x.h);
+      const p = newsEl('p', '', x.b ? '' : x);
+      if (x.b) p.append(newsEl('b', '', x.b), x.t);
+      return p;
+    }));
+    bellRead.classList.add('active'); bellRead.setAttribute('aria-hidden', 'false');
+    bellRead.querySelector('.page-body').scrollTop = 0;
+  }
+  function closeNews(){
+    if (!bellRead.classList.contains('active')) return false;
+    bellRead.classList.remove('active'); bellRead.setAttribute('aria-hidden', 'true');
+    return true;
+  }
+  NEWS.forEach(n => {
+    const card = newsEl('button', 'nw-card'), tx = newsEl('span', 'nw-tx');
+    card.type = 'button';
+    tx.append(newsEl('b', '', n.title), newsEl('span', 'nw-sum', n.text.filter(x => typeof x === 'string').join(' ')), newsEl('span', 'nw-date', n.date));
+    card.append(newsArt(n), tx);
+    card.addEventListener('click', () => openNews(n));
+    $id('bell-list').append(card);
+  });
+  $id('bell-read-back').addEventListener('click', closeNews);
+  $id('bell-btn').addEventListener('click', () => { lsSet(NEWS_SEEN_KEY, NEWS[0].id); closeSidebar(); openInfoPage('bell-page', false); bellSync(); });
+  bellSync();
 
   // ============================================================
   // ENVOI DE MESSAGE
