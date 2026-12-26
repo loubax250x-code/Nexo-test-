@@ -748,7 +748,6 @@ html.no-account #auth{ display:flex; }
 .info-page .story{ padding-top:4px; }
 #about-page .page-head{ order:-1; }
 /* Studio image : 2 lignes de 8 idées qui défilent, puis la demande, le niveau et le bouton */
-.st-intro{ margin:2px auto 14px; font-size:15.5px; line-height:1.5; color:var(--ink-2); text-align:center; text-wrap:balance; }
 #studio-page .page-body{ overflow-x:hidden; }
 #studio-page #studio-grid{ max-width:1244px; display:grid; grid-auto-flow:column; grid-template-rows:repeat(2, auto); grid-auto-columns:clamp(142px, calc((100% - 84px) / 8), 152px); gap:12px; justify-content:start;
   margin-left:-18px; margin-right:-18px; padding:4px 18px 12px; overflow-x:auto; overscroll-behavior-x:contain; scrollbar-width:thin; scrollbar-color:var(--bg-3) transparent; }
@@ -1318,10 +1317,9 @@ button.mem-row{ width:100%; text-align:left; }
 <input type="file" id="gallery-input" accept="image/*" hidden>
 <input type="file" id="file-input" hidden></div></div>
   <!-- RECHERCHER UNE DISCUSSION -->
-  <section class="page info-page" id="search-page" aria-label="Rechercher une discussion" aria-hidden="true"><div class="page-head"><button class="round-btn page-back" type="button" aria-label="Retour"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19.75 10.88L19.75 13.12L15.45 13.12L6.17 12.57L6.33 12.22L12.89 18.56L12.02 19.52L4.25 12.55L4.25 11.45L12.02 4.48L12.89 5.44L6.33 11.78L6.17 11.43L15.45 10.88Z"/></svg></button><label class="sr-field"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="M15.8 15.8l4.9 4.9"/></svg><input id="search-input" type="search" placeholder="Un mot ou une phrase" aria-label="Rechercher une discussion" autocomplete="off" maxlength="120" enterkeyhint="search"></label></div><div class="page-body"><div id="search-list" aria-live="polite"></div></div></section>
+  <section class="page info-page" id="search-page" aria-label="Rechercher une discussion" aria-hidden="true"><div class="page-head"><button class="round-btn page-back" type="button" aria-label="Retour"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19.75 10.88L19.75 13.12L15.45 13.12L6.17 12.57L6.33 12.22L12.89 18.56L12.02 19.52L4.25 12.55L4.25 11.45L12.02 4.48L12.89 5.44L6.33 11.78L6.17 11.43L15.45 10.88Z"/></svg></button><label class="sr-field"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="M15.8 15.8l4.9 4.9"/></svg><input id="search-input" type="search" placeholder="Référence..." aria-label="Rechercher une discussion" autocomplete="off" maxlength="120" enterkeyhint="search"></label></div><div class="page-body"><div id="search-list" aria-live="polite"></div></div></section>
   <!-- STUDIO IMAGE (ELISA) : les idées sont dans STUDIO, plus bas dans le code -->
   <section class="page info-page" id="studio-page" aria-label="Studio image" aria-hidden="true"><div class="page-head mid"><button class="round-btn page-back" type="button" aria-label="Retour"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19.75 10.88L19.75 13.12L15.45 13.12L6.17 12.57L6.33 12.22L12.89 18.56L12.02 19.52L4.25 12.55L4.25 11.45L12.02 4.48L12.89 5.44L6.33 11.78L6.17 11.43L15.45 10.88Z"/></svg></button><h2>Studio image</h2></div><div class="page-body">
-    <p class="st-intro">Touche une idée ou écris la tienne. ELISA fait une image différente à chaque fois.</p>
     <div id="studio-grid" role="group" aria-label="Idées d'images"></div>
     <div class="st-panel">
       <p id="studio-fun" hidden></p>
