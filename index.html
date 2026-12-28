@@ -218,6 +218,8 @@ html[data-anim="none"] *, html[data-anim="none"] *::before, html[data-anim="none
 .elisa-generated-img{ max-width:min(100%, 420px); border-radius:18px; cursor:zoom-in; display:block; }
 .elisa-img-download{ height:36px; padding:0 14px; border-radius:999px; background:var(--btn); color:var(--btn-ink); font-size:13.5px; font-weight:600; }
 
+#model-list .opt:disabled{ opacity:.55; }
+
 /* Pièces jointes */
 .msg-attach{ margin-bottom:6px; }
 .msg-attach img{ max-width:200px; max-height:220px; border-radius:16px; display:block; }
@@ -1294,11 +1296,7 @@ button.mem-row{ width:100%; text-align:left; }
   <!-- FENÊTRES DU BAS -->
   <div id="sheet-ov"></div>
   <div class="sheet" id="sheet-model" role="dialog" aria-label="Sélectionner un modèle"><div class="sheet-grip"></div><div class="sheet-head"><button class="sheet-close" type="button" aria-label="Fermer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button><h3>Effort</h3></div><div class="sheet-body"><div class="panes"><div class="pane pane-models">
-<div class="grp" id="model-list">
-  <button class="opt" type="button" data-model="zephyr"><span class="opt-tx"><b class="mname">ZÉPHYR 1</b><small>Modèle de discussion de tous les jours</small></span><svg class="opt-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>
-  <button class="opt" type="button" data-model="elisa"><span class="opt-tx"><b class="mname">ELISA 1</b><small>Création d'images de tout type</small></span><svg class="opt-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>
-  <button class="opt" type="button" data-model="oxygene"><span class="opt-tx"><b class="mname">OXYGÈNE 1</b><small>Modèle de débogage et de création de code léger</small></span><svg class="opt-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>
-</div>
+<div class="grp" id="model-list" role="radiogroup" aria-label="Modèle"></div>
 <div class="grp"><button class="opt" type="button" id="eff-row"><span class="opt-tx"><b>Effort</b></span><span class="tag" id="eff-row-tag">Recommandé</span><span class="opt-val" id="eff-row-val">Moyen</span><svg class="opt-chev" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.41 11.26L17.41 12.74L7.49 18.2L6.59 16.49L16 11.57L16 12.43L6.59 7.51L7.49 5.8Z"/></svg></button></div>
 </div><div class="pane pane-effort">
 <div class="grp" id="eff-list" role="radiogroup" aria-label="Effort">
@@ -5029,27 +5027,48 @@ window.NXCloudScene = (function(){
   const animOn = () => root.dataset.anim !== 'none' && !(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
 
   // ============================================================
-  // MODÈLES : ZÉPHYR 1 (discussion), ELISA 1 (images), OXYGÈNE 1 (code)
+  // MODÈLES : la liste vient du serveur (GET /modeles). Installer « OXYGÈNE 2 » depuis le site Analytique l'ajoute ici toute seule.
+  //   Une IA = un rôle (zephyr, oxygene, elisa) + un numéro ; son adresse est « oxygene-2 ».
+  //   FRED, HAYWEN et QUYN attendent dans le dossier « a-venir » : un rôle absent d'ici n'est pas montré.
+  //   Sans réponse du serveur, ou avec un serveur plus ancien, les trois IA de départ restent là avec leurs anciennes routes.
   // EFFORT : faible / moyen / élevé
-  //   ZÉPHYR faible -> /chat-flash   moyen -> /chat   élevé -> /chat + réflexion approfondie
   // ============================================================
-  const MODELS = {
-    zephyr:  { name: 'ZÉPHYR 1',  short: 'ZÉPHYR' },
-    elisa:   { name: 'ELISA 1',   short: 'ELISA' },
-    oxygene: { name: 'OXYGÈNE 1', short: 'OXYGÈNE' }
-  };
+  const ROLE_DESC = { zephyr: 'Modèle de discussion de tous les jours', oxygene: 'Modèle de débogage et de création de code léger', elisa: "Création d'images de tout type" };
+  const ROLE_ORDER = ['zephyr', 'elisa', 'oxygene'];
+  const roleOf = slug => String(slug || '').replace(/-\d+$/, '');
+  const MODELES_KEY = 'nexo_modeles';
+  let MODELS = {}, mainOf = {}, serverIa = false;     // serverIa : le serveur connaît les routes /ia/…
+  function setModels(j){
+    const next = {};
+    (j && Array.isArray(j.modeles) ? j.modeles : []).forEach(m => {
+      const slug = String(m.adresse || ''), role = roleOf(slug);
+      if (!/^[a-z]+(-\d+)?$/.test(slug) || !ROLE_DESC[role]) return;
+      next[slug] = { name: String(m.nom || slug).slice(0, 30), short: String(m.nom || slug).replace(/ \d+$/, '').slice(0, 24), role, num: +m.num || 1,
+        desc: String(m.description || '').slice(0, 120), main: !!m.principal, ready: m.pret !== false, pct: Math.round(+m.installation || 0), sec: +m.duree_s || 0 };
+    });
+    serverIa = Object.keys(next).length > 0;
+    MODELS = serverIa ? next : {
+      zephyr:  { name: 'ZÉPHYR 1',  short: 'ZÉPHYR',  role: 'zephyr',  num: 1, main: true, ready: true },
+      elisa:   { name: 'ELISA 1',   short: 'ELISA',   role: 'elisa',   num: 1, main: true, ready: true },
+      oxygene: { name: 'OXYGÈNE 1', short: 'OXYGÈNE', role: 'oxygene', num: 1, main: true, ready: true }
+    };
+    mainOf = {};
+    Object.keys(MODELS).forEach(k => { const r = MODELS[k].role; if (!mainOf[r] || MODELS[k].main) mainOf[r] = k; });
+  }
+  try { setModels(JSON.parse(lsGet(MODELES_KEY) || 'null')); } catch(e){ setModels(null); }
   const EFFORTS = { faible: { name: 'Faible' }, moyen: { name: 'Moyen' }, eleve: { name: 'Élevé' } };
+  // nexo_model garde le RÔLE quand l'IA choisie est la principale : si tu changes la principale, tout le monde suit.
   const MODEL_KEY = 'nexo_model', EFFORT_KEY = 'nexo_effort';
-  let model = lsGet(MODEL_KEY);
+  const savedModel = () => { const m = lsGet(MODEL_KEY) || ''; return /-\d+$/.test(m) ? (MODELS[m] ? m : mainOf[roleOf(m)]) : mainOf[m]; };
+  let model = savedModel();
   if (!MODELS[model]) {   // reprise des anciens réglages (CODEX -> OXYGÈNE, ELISA 0.8 -> ELISA 1, le reste -> ZÉPHYR)
-    model = lsGet('nexo_codex_pro') === 'true' ? 'oxygene' : (lsGet('nexo_elisa_mode') === 'true' ? 'elisa' : 'zephyr');
+    model = mainOf[lsGet('nexo_codex_pro') === 'true' ? 'oxygene' : (lsGet('nexo_elisa_mode') === 'true' ? 'elisa' : 'zephyr')] || Object.keys(MODELS)[0];
   }
   let effort = lsGet(EFFORT_KEY);
   if (!EFFORTS[effort]) effort = lsGet('nexo_flash_mode') === 'true' ? 'faible' : 'moyen';
-  const isElisa = () => model === 'elisa';
-  const isOxy = () => model === 'oxygene';
-  const isFast = () => model === 'zephyr' && effort === 'faible';
-  const usesStream = () => model === 'zephyr' && effort !== 'faible';
+  const isElisa = () => roleOf(model) === 'elisa';
+  const isOxy = () => roleOf(model) === 'oxygene';
+  const usesStream = () => roleOf(model) === 'zephyr' && effort !== 'faible';
 
   // ============================================================
   // PHRASES D'ACCUEIL
@@ -5345,7 +5364,7 @@ window.NXCloudScene = (function(){
     const er = new Error('http ' + r.status), j = await r.json().catch(() => null);
     er.status = r.status;
     if (j && j.banned) er.banned = true;
-    else if (j && typeof j.message === 'string' && (r.status === 429 || r.status === 503)) er.say = j.message.slice(0, 220);
+    else if (j && typeof j.message === 'string' && [400, 404, 409, 429, 503].includes(r.status)) er.say = j.message.slice(0, 220);
     return er;
   }
   // Traduit une erreur technique en cause lisible
@@ -6171,10 +6190,40 @@ window.NXCloudScene = (function(){
   // ---------- Sélecteur de modèle + effort ----------
   const modelBtn = $id('model-btn');
   modelBtn.addEventListener('click', () => { if (isSending) return; openSheet('model'); });
-  document.querySelectorAll('#model-list .opt').forEach(o => o.addEventListener('click', () => {
-    if (isSending) return;
-    setModel(o.dataset.model);
-  }));
+  const modelList = $id('model-list'), modelTpl = document.createElement('template');
+  modelTpl.innerHTML = '<button class="opt" type="button" role="radio"><span class="opt-tx"><b class="mname"></b><small></small></span><svg class="opt-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>';
+  function drawModelList(){
+    const keys = Object.keys(MODELS).sort((a, b) => ROLE_ORDER.indexOf(MODELS[a].role) - ROLE_ORDER.indexOf(MODELS[b].role) || (MODELS[b].main ? 1 : 0) - (MODELS[a].main ? 1 : 0) || MODELS[a].num - MODELS[b].num);
+    modelList.replaceChildren(...keys.map(k => {
+      const m = MODELS[k], o = modelTpl.content.firstChild.cloneNode(true);
+      const several = keys.filter(x => MODELS[x].role === m.role).length > 1;
+      o.dataset.model = k; o.disabled = !m.ready;
+      o.querySelector('b').textContent = m.name;
+      o.querySelector('small').textContent = !m.ready ? 'Installation en cours : ' + m.pct + ' %' : (several && m.desc) || ROLE_DESC[m.role];
+      o.addEventListener('click', () => { if (!isSending) setModel(k); });
+      return o;
+    }));
+  }
+  // La liste des IA du serveur : au démarrage, à l'ouverture du menu et au retour sur le site
+  let modelesAt = 0;
+  async function loadModels(maxAge){
+    if (Date.now() - modelesAt < maxAge) return;
+    modelesAt = Date.now();
+    let j = null;
+    try {
+      const r = await fetch(API_BASE + '/modeles');
+      if (r.ok) j = await r.json();
+      else if (r.status !== 404) return;                                // serveur occupé : on garde la liste connue
+    } catch(e){ return; }
+    if (isSending) { modelesAt = 0; return; }
+    lsSet(MODELES_KEY, JSON.stringify(j));
+    setModels(j);
+    const next = savedModel() || mainOf.zephyr || Object.keys(MODELS)[0], other = roleOf(next) !== roleOf(model);
+    model = next;
+    applyModelUI();
+    const chat = getCurrentChat();
+    if (other && !(chat && chat.messages.length)) renderMessages();
+  }
   // Panneau « Effort » dans la même fenêtre (glisse vers la gauche, comme un sous-menu)
   const modelSheet = $id('sheet-model'), modelTitle = modelSheet.querySelector('.sheet-head h3');
   function showEffortPane(on){
@@ -6185,19 +6234,20 @@ window.NXCloudScene = (function(){
   }
   $id('eff-row').addEventListener('click', () => { if (isSending) return; showEffortPane(true); });
   modelSheet.querySelector('.sheet-close').addEventListener('click', e => { if (modelSheet.classList.contains('eff-open')) { e.stopImmediatePropagation(); showEffortPane(false); } }, true);
-  sheetHooks.model = { open: () => showEffortPane(false) };
+  sheetHooks.model = { open: () => { showEffortPane(false); loadModels(8000); } };
   document.querySelectorAll('#eff-list .opt').forEach(b => b.addEventListener('click', () => { if (isSending) return; setEffort(b.dataset.eff); }));
   function setModel(m){
     if (!MODELS[m] || isSending) return;
     const changed = m !== model;
-    model = m; lsSet(MODEL_KEY, m);
+    model = m; lsSet(MODEL_KEY, MODELS[m].main ? MODELS[m].role : m);
     applyModelUI();
     if (changed) renderMessages();
   }
-  const canAttach = kind => !!(kind === 'image' ? PEUT.images : PEUT.fichiers)[model];
+  const canAttach = kind => !!(kind === 'image' ? PEUT.images : PEUT.fichiers)[roleOf(model)];
   function setEffort(e){ if (!EFFORTS[e]) return; effort = e; lsSet(EFFORT_KEY, e); applyModelUI(); }
   function applyModelUI(){
     $id('model-btn-name').textContent = MODELS[model].name;
+    drawModelList();
     document.querySelectorAll('#model-list .opt').forEach(o => { const on = o.dataset.model === model; o.classList.toggle('selected', on); o.setAttribute('aria-checked', String(on)); });
     document.querySelectorAll('#eff-list .opt').forEach(b => { const on = b.dataset.eff === effort; b.classList.toggle('selected', on); b.setAttribute('aria-checked', String(on)); });
     $id('eff-row-val').textContent = EFFORTS[effort].name;
@@ -6785,7 +6835,7 @@ window.NXCloudScene = (function(){
     if (!canAttach('image') && !canAttach('file')) { showError(MODELS[model].name + " ne peut pas encore lire les pièces jointes."); return; }
     if (attachment) { showError("Une seule pièce jointe à la fois. Retire l'actuelle avec la croix."); return; }
     const name = file.name || 'fichier', type = file.type || '';
-    if (type.startsWith('image/') && !canAttach('image')) { showError(isOxy() ? "OXYGÈNE 1 lit les fichiers de code et de texte, pas les images." : MODELS[model].name + " ne peut pas encore lire les images."); return; }
+    if (type.startsWith('image/') && !canAttach('image')) { showError(isOxy() ? MODELS[model].name + " lit les fichiers de code et de texte, pas les images." : MODELS[model].name + " ne peut pas encore lire les images."); return; }
     if (!type.startsWith('image/') && !canAttach('file')) { showError(MODELS[model].name + " ne peut pas encore lire les fichiers."); return; }
     if (type.startsWith('video/') || type.startsWith('audio/') || BLOCKED_EXT.test(name)) { showError("Les vidéos et les fichiers audio ne sont pas acceptés."); return; }
     attachBusy = true;
@@ -7180,7 +7230,7 @@ window.NXCloudScene = (function(){
   function studioGo(){
     const text = studioText.value.trim(); if (!text) return;
     if (isSending) { showTopNotice('Attends la fin de la réponse en cours.', null, 2600); return; }
-    closeInfoPage(); setModel('elisa'); setEffort(studioEff);
+    closeInfoPage(); if (!isElisa()) setModel(mainOf.elisa); setEffort(studioEff);
     const chat = getCurrentChat();
     if (!chat || chat.messages.length) createNewChat();
     const draft = input.value;   // ce que tu étais en train d'écrire revient après l'envoi
@@ -7348,7 +7398,7 @@ window.NXCloudScene = (function(){
     if (!text && !att) return;
     if (!currentChatId) createNewChat();
     const chat = getCurrentChat();
-    const sendModel = model, sendEffort = effort;
+    const sendModel = model, sendEffort = effort, sendRole = roleOf(model), sendName = MODELS[model].name;
 
     stat('req');
     if (chat.messages.length === 0) {
@@ -7400,10 +7450,10 @@ window.NXCloudScene = (function(){
     if (window.NXMascot) NXMascot.poke('send');
 
     try {
-      if (sendModel === 'oxygene') { await runCodex(chat, text, att, sendEffort); return; }
+      if (sendRole === 'oxygene') { await runCodex(chat, text, att, sendEffort, sendModel, sendName); return; }
       showThinking();
-      const elisa = sendModel === 'elisa';
-      const stream = sendModel === 'zephyr' && sendEffort !== 'faible';
+      const elisa = sendRole === 'elisa';
+      const stream = !elisa && sendEffort !== 'faible';
       const requestBody = elisa ? { message: text, effort: sendEffort } : {
         message: text,
         attachment: att ? (att.kind === 'image' ? { type: 'image', name: att.name, data: att.data } : { type: 'file', name: att.name, text: att.text, truncated: att.truncated }) : undefined,
@@ -7419,7 +7469,7 @@ window.NXCloudScene = (function(){
         deep: sendEffort === 'eleve'
       };
       if (stream) requestBody.stream = true;
-      const url = elisa ? API_URL_ELISA : (sendEffort === 'faible' ? API_URL_FLASH : API_URL);
+      const url = serverIa ? API_BASE + '/ia/' + sendModel : elisa ? API_URL_ELISA : (sendEffort === 'faible' ? API_URL_FLASH : API_URL);
       const tStart = Date.now();
       const response = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(requestBody), signal: currentAbort.signal });
       if (!response.ok) throw await httpError(response);
@@ -7452,7 +7502,7 @@ window.NXCloudScene = (function(){
       if (imageUrl && !isPrivate(chat)) saveImage(imageUrl, text);
       if (!elisa && data.reaction) { attachReactionBadge(userBubbleEl, data.reaction); if (chat.messages[userMsgIndex]) chat.messages[userMsgIndex].reaction = data.reaction; }
       if (data.ok === true) incrementSentMessageCount(text);
-      const iaMessage = { role: 'ia', content: finalReply, ms, by: MODELS[sendModel].name + ' · ' + EFFORTS[sendEffort].name };
+      const iaMessage = { role: 'ia', content: finalReply, ms, by: sendName + ' · ' + EFFORTS[sendEffort].name };
       if (imageUrl) iaMessage.image_url = imageUrl;
       if (savedFiles.length) iaMessage.files = savedFiles;
       if (think) iaMessage.think = think;
@@ -7521,7 +7571,8 @@ window.NXCloudScene = (function(){
     }
     return out;
   }
-  async function runCodex(chat, text, att, eff){
+  async function runCodex(chat, text, att, eff, slug, name){
+    const url = serverIa ? API_BASE + '/ia/' + slug : API_CODEX, stopUrl = serverIa ? url + '/stop' : API_CODEX + '-stop';
     let msg = text;
     if (att && att.kind === 'file') msg = (text || 'Voici mon fichier.') + '\n\n[Fichier joint : ' + att.name + ']\n' + att.text + (att.truncated ? '\n[... fichier tronqué]' : '');
     rz = buildReasoning({live: true});
@@ -7535,7 +7586,7 @@ window.NXCloudScene = (function(){
     try {
       while (!fin) {
         try {
-          const r = await fetch(API_CODEX, {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({message: msg, session_id: sid, resume, effort: eff, deep: eff === 'eleve', history: resume ? undefined : history, max_memory: history.length ? 6 : 0}), signal: currentAbort.signal});
+          const r = await fetch(url, {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({message: msg, session_id: sid, resume, effort: eff, deep: eff === 'eleve', history: resume ? undefined : history, max_memory: history.length ? 6 : 0}), signal: currentAbort.signal});
           if (!r.ok) { const er = await httpError(r); er.fatal = !!er.say || r.status < 500 || r.status === 501; throw er; }
           const ct = r.headers.get('content-type') || '';
           if (!ct.includes('ndjson')) {
@@ -7562,7 +7613,7 @@ window.NXCloudScene = (function(){
           if (!fin) { const er = new Error('coupée'); er.cut = true; throw er; }
         } catch (e) {
           if (stopRequested || (e && e.name === 'AbortError')) {
-            try { fetch(API_BASE + '/chat-pro-codex-stop', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({session_id: sid}), keepalive: true}).catch(() => {}); } catch (_) {}
+            try { fetch(stopUrl, {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({session_id: sid}), keepalive: true}).catch(() => {}); } catch (_) {}
             throw e;
           }
           if (e && e.fatal) throw e;
@@ -7584,7 +7635,7 @@ window.NXCloudScene = (function(){
     const saved = await saveFiles(files, chat);
     const content = String(fin.response || '').trim() || 'Terminé.';
     const b = currentChatId === chat.id ? appendBubble('ia', content) : null;   // on a pu changer de discussion entre-temps
-    const m = {role: 'ia', content, ms, files: saved, by: MODELS.oxygene.name + ' · ' + EFFORTS[eff].name};
+    const m = {role: 'ia', content, ms, files: saved, by: name + ' · ' + EFFORTS[eff].name};
     renderExtras(b, m);
     if (think) m.think = think;   // ajouté après : la réflexion est déjà à l'écran (elle s'affichait 2 fois)
     chat.messages.push(m); chat.updatedAt = Date.now(); saveConversations();
@@ -7962,7 +8013,7 @@ window.NXCloudScene = (function(){
     const empty = !chat || chat.messages.length === 0;
     const homeAnchor = messagesEl.querySelector('#empty-state .home-logo');
     NXMascot.configure({ active: root.dataset.anim !== 'none', home: empty, anchor: homeAnchor, greet: messagesEl.querySelector('#empty-state h1'),
-      calm: root.dataset.anim === 'small', model: model, user: (lsGet('nexo_username') || '').trim(), typing: !!(input && input.value.trim()) });
+      calm: root.dataset.anim === 'small', model: roleOf(model), user: (lsGet('nexo_username') || '').trim(), typing: !!(input && input.value.trim()) });
   }
   window.__nexoMascotSync = mascotSync;
 
@@ -7977,7 +8028,8 @@ window.NXCloudScene = (function(){
   try { if (sessionStorage.getItem('nexo_deleted')) { sessionStorage.removeItem('nexo_deleted'); setTimeout(() => showTopNotice('Il a été supprimé pour spam répétitif.', 'error', 9000, 'Compte supprimé'), 3000); } } catch(e){}
   startWellbeing();
   nxPoll(); setInterval(() => { if (!document.hidden) nxPoll(); }, 30000);
-  document.addEventListener('visibilitychange', () => { if (!document.hidden) nxPoll(); });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) { nxPoll(); loadModels(60000); } });
+  loadModels(0);
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('service-worker.js').catch(function(){});
 })();
 </script>
