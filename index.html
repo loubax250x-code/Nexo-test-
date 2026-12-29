@@ -589,6 +589,10 @@ html.nx-locked .dlg{ opacity:0 !important; visibility:hidden !important; pointer
 #eff-row.off{ opacity:.45; pointer-events:none; }
 #eff-list .opt{ padding:17px 18px; }
 #eff-list .opt .opt-tx b{ font-size:16.5px; display:flex; align-items:center; }
+/* Petite bulle rouge : le niveau Élevé est fermé (voir PEUT.eleve) */
+.eff-closed{ margin:12px 2px 4px; padding:9px 14px; border-radius:16px; background:var(--danger); color:#fff; font-size:12.5px; font-weight:500; line-height:1.4; }
+.eff-closed[hidden]{ display:none; }
+.seg button:disabled{ opacity:.45; }
 .pane-note{ margin:0 6px 16px; color:var(--ink-2); font-size:14px; line-height:1.5; }
 .switch-row.flat{ border:0; border-radius:0; background:transparent; padding:15px 18px; }
 /* Profil en haut à droite du menu */
@@ -1304,6 +1308,7 @@ button.mem-row{ width:100%; text-align:left; }
   <button class="opt" type="button" role="radio" data-eff="moyen"><span class="opt-tx"><b>Moyen <span class="tag">Recommandé</span></b></span><svg class="opt-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>
   <button class="opt" type="button" role="radio" data-eff="eleve"><span class="opt-tx"><b>Élevé</b></span><svg class="opt-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>
 </div>
+<p class="eff-closed" id="eff-closed" hidden>Nos serveurs sont toujours en attente. Un service tiers moins puissant est actuellement utilisé. Excusez-nous pour ce problème.</p>
 </div></div></div></div>
   <div class="sheet" id="sheet-plus" role="dialog" aria-label="Ajouter au chat"><div class="sheet-grip"></div><div class="sheet-body"><div class="add-grid">
   <button id="camera-btn" class="add-tile" type="button"><span class="add-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8.5A2.5 2.5 0 0 1 6.5 6h1.2a1 1 0 0 0 .8-.4l.9-1.2A1 1 0 0 1 10.2 4h3.6a1 1 0 0 1 .8.4l.9 1.2a1 1 0 0 0 .8.4h1.2A2.5 2.5 0 0 1 20 8.5v8a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 16.5z"/><circle cx="12" cy="12.5" r="3.6"/></svg></span>Appareil</button>
@@ -1324,6 +1329,7 @@ button.mem-row{ width:100%; text-align:left; }
       <textarea id="studio-text" maxlength="240" placeholder="Décris ton image" aria-label="Description de l'image"></textarea>
       <p class="st-lab" id="studio-lab">Niveau</p>
       <div class="seg" id="studio-seg" role="radiogroup" aria-labelledby="studio-lab" data-on="1"><span class="seg-pill"></span><button type="button" role="radio" data-eff="faible">Faible</button><button type="button" role="radio" data-eff="moyen">Moyen</button><button type="button" role="radio" data-eff="eleve">Élevé</button></div>
+      <p class="eff-closed" id="studio-closed" hidden>Nos serveurs sont toujours en attente. Un service tiers moins puissant est actuellement utilisé. Excusez-nous pour ce problème.</p>
       <button class="primary-btn full" id="studio-go" type="button" disabled>Créer l'image</button>
     </div>
   </div></section>
@@ -1636,7 +1642,7 @@ Le 29 novembre, plusieurs modèles sont testés en entraînement. Mais ces entra
 
 Le 30 novembre, une nouvelle tombe : NEXO repassera en local.
 
-Et le 1er décembre, c'est confirmé : NEXO ORIGINEL sortira le 20 janvier 2027.
+Et le 1er décembre, c'est confirmé : NEXO ORIGINEL sortira le 03 janvier 2027.
 
 13. Une histoire qui n'est pas terminée
 
@@ -5015,6 +5021,7 @@ window.NXCloudScene = (function(){
     interDiscussion: false,                                            // mémoire inter-discussion
     infosPerso:      false,                                            // informations personnelles
     fichiers:        { zephyr: false, elisa: false, oxygene: true },   // bouton « Fichiers »
+    eleve:           { zephyr: true, elisa: false, oxygene: true },    // effort « Élevé » (pour ELISA, mettre aussi eleve: true, partie image, dans le config.yaml du serveur)
     images:          { zephyr: false, elisa: false, oxygene: false }   // « Appareil » et « Photos »
   };
   // ============================================
@@ -5064,8 +5071,10 @@ window.NXCloudScene = (function(){
   if (!MODELS[model]) {   // reprise des anciens réglages (CODEX -> OXYGÈNE, ELISA 0.8 -> ELISA 1, le reste -> ZÉPHYR)
     model = mainOf[lsGet('nexo_codex_pro') === 'true' ? 'oxygene' : (lsGet('nexo_elisa_mode') === 'true' ? 'elisa' : 'zephyr')] || Object.keys(MODELS)[0];
   }
-  let effort = lsGet(EFFORT_KEY);
-  if (!EFFORTS[effort]) effort = lsGet('nexo_flash_mode') === 'true' ? 'faible' : 'moyen';
+  let effortPref = lsGet(EFFORT_KEY);                 // le choix de la personne ; « effort » est celui qui sert vraiment
+  if (!EFFORTS[effortPref]) effortPref = lsGet('nexo_flash_mode') === 'true' ? 'faible' : 'moyen';
+  const effortFor = (role, e) => e === 'eleve' && PEUT.eleve[role] === false ? 'moyen' : e;
+  let effort = effortFor(roleOf(model), effortPref);
   const isElisa = () => roleOf(model) === 'elisa';
   const isOxy = () => roleOf(model) === 'oxygene';
   const usesStream = () => roleOf(model) === 'zephyr' && effort !== 'faible';
@@ -6244,8 +6253,12 @@ window.NXCloudScene = (function(){
     if (changed) renderMessages();
   }
   const canAttach = kind => !!(kind === 'image' ? PEUT.images : PEUT.fichiers)[roleOf(model)];
-  function setEffort(e){ if (!EFFORTS[e]) return; effort = e; lsSet(EFFORT_KEY, e); applyModelUI(); }
+  function setEffort(e){ if (!EFFORTS[e]) return; effortPref = e; lsSet(EFFORT_KEY, e); applyModelUI(); }
   function applyModelUI(){
+    effort = effortFor(roleOf(model), effortPref);    // Élevé fermé pour cette IA : Moyen, et ton choix revient avec les autres IA
+    const closed = PEUT.eleve[roleOf(model)] === false;
+    document.querySelector('#eff-list [data-eff="eleve"]').disabled = closed;
+    $id('eff-closed').hidden = !closed;
     $id('model-btn-name').textContent = MODELS[model].name;
     drawModelList();
     document.querySelectorAll('#model-list .opt').forEach(o => { const on = o.dataset.model === model; o.classList.toggle('selected', on); o.setAttribute('aria-checked', String(on)); });
@@ -7128,7 +7141,7 @@ window.NXCloudScene = (function(){
   //   art : une image de NX_NEWS_ART   text : 'paragraphe', { h:'sous-titre' } ou { b:'mot en gras', t:'suite' }
   // ============================================================
   const NEWS = [
-    { id: 'nexo-3-originel', art: 'originel', title: 'NEXO 3 ORIGINEL IS HERE\u00a0!', date: '20 janv.', text: [
+    { id: 'nexo-3-originel', art: 'originel', title: 'NEXO 3 ORIGINEL IS HERE\u00a0!', date: '03 janv.', text: [
       'NEXO revient en local, avec trois nouveaux modèles pour discuter, créer des images et coder.',
       { h: 'Le retour au local' },
       'Les modèles ne passent plus par des API externes\u00a0: ils tournent directement sur notre propre serveur. NEXO reste 100\u00a0% gratuit et sans abonnement.',
@@ -7204,7 +7217,7 @@ window.NXCloudScene = (function(){
   const studioText = $id('studio-text'), studioGrid = $id('studio-grid');
   let studioEff = 'moyen';
   function studioLevel(e){
-    studioEff = e;
+    studioEff = e = effortFor('elisa', e);
     $id('studio-seg').dataset.on = String(Object.keys(EFFORTS).indexOf(e));
     document.querySelectorAll('#studio-seg button').forEach(b => { const on = b.dataset.eff === e; b.classList.toggle('on', on); b.setAttribute('aria-checked', String(on)); });
   }
@@ -7224,13 +7237,15 @@ window.NXCloudScene = (function(){
       card.addEventListener('click', () => studioPick(card, idea));
       studioGrid.append(card);
     });
-    studioLevel(effort); studioReady();
+    const closed = PEUT.eleve.elisa === false;
+    document.querySelector('#studio-seg [data-eff="eleve"]').disabled = closed; $id('studio-closed').hidden = !closed;
+    studioLevel(effortPref); studioReady();
     openInfoPage('studio-page', false);
   }
   function studioGo(){
     const text = studioText.value.trim(); if (!text) return;
     if (isSending) { showTopNotice('Attends la fin de la réponse en cours.', null, 2600); return; }
-    closeInfoPage(); if (!isElisa()) setModel(mainOf.elisa); setEffort(studioEff);
+    closeInfoPage(); if (!isElisa()) setModel(mainOf.elisa); if (studioEff !== effort) setEffort(studioEff);
     const chat = getCurrentChat();
     if (!chat || chat.messages.length) createNewChat();
     const draft = input.value;   // ce que tu étais en train d'écrire revient après l'envoi
