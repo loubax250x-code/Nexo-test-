@@ -1036,8 +1036,15 @@ html.no-account #auth{ display:flex; }
 .lm-bar.q-rouge i{ background:var(--quota-rouge); }
 .lm-bar.grande{ height:12px; margin-top:13px; }
 .lm-type.off{ opacity:.5; }
-.lm-note{ margin:-6px auto 18px; padding:0 8px; font-size:14px; line-height:1.45; color:var(--ink-2); }
-.hc-faq details p + p{ margin-top:-8px; }
+#lm-info-page{ z-index:57; }   /* au-dessus de la page Limites */
+.lm-info{ max-width:480px !important; padding:6px 4px 20px; font-size:17px; line-height:1.6; color:var(--ink-2); }
+.lm-info h1{ margin:0 0 18px; font-size:27px; font-weight:600; line-height:1.2; letter-spacing:-.3px; color:var(--ink); text-wrap:balance; }
+.lm-info h3{ margin:24px 0 8px; font-size:18px; font-weight:600; color:var(--ink); }
+.lm-info p{ margin:0 0 15px; }
+.lm-info ul{ margin:0 0 15px; padding-left:20px; }
+.lm-info li{ margin:0 0 7px; padding-left:3px; }
+.lm-info .grp{ margin:0 -4px 18px; line-height:1.4; }
+#usage-page .opt .opt-tx b{ font-size:17px; line-height:1.35; }
 
 /* ---------- Mains qui tiennent un cœur (pixel art) ---------- */
 .nx-hands{ display:block; width:100%; height:auto; overflow:visible; }
@@ -1322,11 +1329,53 @@ html.no-account #auth{ display:flex; }
       <div class="grp"><div class="mem-row"><span class="mem-tx"><b id="eco-t">Économiser mes limites</b><small>Effort Faible et mémoire plus courte.</small></span><button class="switch" id="eco-switch" type="button" role="switch" aria-checked="false" aria-labelledby="eco-t"></button></div></div>
       <div class="grp-label">Par type</div>
       <div class="grp" id="lm-types"></div>
-      <div class="grp-label">De combien sont mes limites ?</div>
-      <div class="grp" id="lm-max"></div>
-      <p class="lm-note">Les tokens de tes messages et ceux des réponses sont additionnés. Un token, c'est un petit bout de mot.</p>
       <div class="grp-label">Autres informations</div>
-      <div class="grp hc-faq"><details><summary>Pourquoi des limites maintenant, et la freeté&nbsp;?</summary><p>La freeté, c'est faire profiter tout le monde d'un service gratuit.</p><p>NEXO était arrivé à un plafond de verre avec les modèles gratuits par API. Il est donc passé à des API payantes. Pour ne pas être ruinés, nous avons mis des quotas.</p><p>La freeté reste : NEXO est toujours gratuit, et tes limites repartent à zéro chaque jour.</p></details></div>
+      <div class="grp">
+        <button class="opt" type="button" data-lm-info="combien"><span class="opt-tx"><b>De combien sont mes limites&nbsp;?</b></span></button>
+        <button class="opt" type="button" data-lm-info="token"><span class="opt-tx"><b>C'est quoi un token&nbsp;?</b></span></button>
+        <button class="opt" type="button" data-lm-info="fin"><span class="opt-tx"><b>Que se passe-t-il quand j'arrive à la fin&nbsp;?</b></span></button>
+        <button class="opt" type="button" data-lm-info="pourquoi"><span class="opt-tx"><b>Pourquoi des limites maintenant, et la freeté&nbsp;?</b></span></button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Une question sur les limites : sa page, avec tout le texte -->
+  <section class="page info-page" id="lm-info-page" aria-hidden="true">
+    <div class="page-head"><button class="round-btn page-back" type="button" aria-label="Retour"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19.75 10.88L19.75 13.12L15.45 13.12L6.17 12.57L6.33 12.22L12.89 18.56L12.02 19.52L4.25 12.55L4.25 11.45L12.02 4.48L12.89 5.44L6.33 11.78L6.17 11.43L15.45 10.88Z"/></svg></button></div>
+    <div class="page-body">
+      <article class="lm-info" data-lm-texte="combien" hidden>
+        <h1>De combien sont mes limites&nbsp;?</h1>
+        <p>Chaque IA a sa propre limite, pour une journée&nbsp;:</p>
+        <div class="grp" id="lm-max"></div>
+        <p>Avec ZÉPHYR et OXYGÈNE, on compte les tokens de tes messages et ceux des réponses, puis on les additionne. Avec ELISA, on compte simplement les images créées.</p>
+        <p>«&nbsp;Ma limite de la journée&nbsp;» est la moyenne des trois IA. Si tu as tout utilisé avec ZÉPHYR et rien avec les deux autres, elle affiche 33&nbsp;%.</p>
+        <p>Tout repart à zéro chaque nuit à minuit, heure de Paris. Ce que tu n'as pas utilisé ne se garde pas pour le lendemain.</p>
+      </article>
+      <article class="lm-info" data-lm-texte="token" hidden>
+        <h1>C'est quoi un token&nbsp;?</h1>
+        <p>Un token, c'est un petit bout de mot. Une IA ne lit pas lettre par lettre&nbsp;: elle découpe le texte en tokens, et elle écrit sa réponse de la même façon, un token après l'autre.</p>
+        <p>En français, un token fait un peu moins de 4 lettres. Une page de texte, c'est environ 800 tokens.</p>
+        <h3>Ce qui est compté</h3>
+        <ul><li>ton message, et le texte des fichiers que tu joins</li><li>la réponse, et la réflexion d'OXYGÈNE</li><li>les messages d'avant, car l'IA les relit pour suivre la discussion</li></ul>
+        <p>Plus une discussion est longue, plus chaque message utilise de tokens.</p>
+        <p>Si une panne empêche la réponse d'arriver, rien n'est compté. Si tu arrêtes une réponse toi-même, ce qui est déjà fait compte.</p>
+      </article>
+      <article class="lm-info" data-lm-texte="fin" hidden>
+        <h1>Que se passe-t-il quand j'arrive à la fin&nbsp;?</h1>
+        <p>Le rond à droite de la barre de texte montre où tu en es avec l'IA choisie. Il est bleu, devient orange à 75&nbsp;%, puis rouge à 90&nbsp;%. NEXO te prévient quand tu approches de la fin.</p>
+        <p>À 100&nbsp;%, tu ne peux plus écrire à cette IA jusqu'à minuit. L'heure et la date du retour sont affichées à la place de la barre de texte.</p>
+        <p>Les autres IA marchent toujours&nbsp;: touche «&nbsp;Changer de modèle&nbsp;». Tes discussions restent là, et tu peux les relire quand tu veux.</p>
+        <h3>Pour tenir plus longtemps</h3>
+        <ul><li>active «&nbsp;Économiser mes limites&nbsp;»&nbsp;: ZÉPHYR et OXYGÈNE répondent avec l'effort Faible et relisent moins de messages</li><li>commence une nouvelle discussion quand tu changes de sujet</li><li>pose tes questions en une seule fois</li></ul>
+      </article>
+      <article class="lm-info" data-lm-texte="pourquoi" hidden>
+        <h1>Pourquoi des limites maintenant, et la freeté&nbsp;?</h1>
+        <p>La freeté, c'est un mot inventé pour NEXO. Il veut dire&nbsp;: faire profiter tout le monde d'un service gratuit.</p>
+        <p>Au début, NEXO utilisait des modèles gratuits par API. Mais il est arrivé à un plafond de verre&nbsp;: avec ces modèles, il ne pouvait plus progresser.</p>
+        <p>NEXO est donc passé à des API payantes, avec de meilleurs modèles. Depuis, chaque message et chaque image coûtent un peu d'argent. Sans limites, nous serions vite ruinés, et NEXO s'arrêterait pour tout le monde.</p>
+        <p>Les limites servent à éviter ça. Elles partagent aussi NEXO entre tous&nbsp;: une seule personne ne peut pas tout utiliser.</p>
+        <p>La freeté, elle, ne change pas. NEXO reste gratuit, et tes limites reviennent chaque jour.</p>
+      </article>
     </div>
   </section>
 
@@ -6785,6 +6834,10 @@ window.NXCloudScene = (function(){
   }
   $id('usage-row').addEventListener('click', openUsage);
   $id('usage-close-btn').addEventListener('click', closeUsage);
+  document.querySelectorAll('[data-lm-info]').forEach(b => b.addEventListener('click', () => {
+    document.querySelectorAll('[data-lm-texte]').forEach(a => { a.hidden = a.dataset.lmTexte !== b.dataset.lmInfo; });
+    $id('lm-info-page').setAttribute('aria-label', b.textContent.trim()); openInfoPage('lm-info-page', false);
+  }));
   $id('quota-voir').addEventListener('click', openUsage);
   $id('quota-modele').addEventListener('click', () => openSheet('model'));
   $id('eco-switch').addEventListener('click', () => { ecoOn = !ecoOn; lsSet(ECO_KEY, ecoOn ? 'on' : 'off'); applyModelUI(); });
