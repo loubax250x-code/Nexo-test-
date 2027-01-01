@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'self'; form-action 'self'">
-<meta name="theme-color" content="#453d36">
+<meta name="theme-color" content="#392921">
 <title>NEXO IA</title>
 <!-- Icône du site vue de l'extérieur : Google, onglet, écran d'accueil, partages (logo blanc sur fond noir).
      Dans le site, le logo reste celui dessiné en code (NX_LOGO). -->
@@ -36,48 +36,48 @@
 @font-face{ font-family:"Garamond NEXO"; src:url("polices/garamond.woff2") format("woff2"); font-weight:400 800; font-style:normal; font-display:swap; size-adjust:118%; }
 @font-face{ font-family:"Garamond NEXO"; src:url("polices/garamond-italique.woff2") format("woff2"); font-weight:400 800; font-style:italic; font-display:swap; size-adjust:118%; }
 /* =====================================================================
-   NEXO — interface gris-marron « Truffe »
+   NEXO — interface gris-marron « Café »
    Toutes les couleurs sont ici, même celles de la mascotte : change-les pour ajuster l'ambiance.
    ===================================================================== */
 :root{
   color-scheme:dark;
-  --bg:#453d36;          /* fond */
-  --bg-2:#5c524b;        /* bulles, boutons ronds */
-  --bg-3:#6b615a;        /* encore plus marqué (appui) */
-  --card:#504841;        /* tuiles, menu, fenêtres */
-  --field:#524943;       /* barre de texte */
-  --line:#5c534d;        /* traits fins */
-  --focus:#7f736b;       /* contour du champ où on écrit */
-  --ink:#efe8e3;         /* texte principal */
-  --ink-2:#eee4dd;       /* texte secondaire */
-  --muted:#d3c8c1;       /* texte discret */
-  --accent:#e4b383;      /* mots en couleur de la phrase d'accueil */
+  --bg:#392921;          /* fond */
+  --bg-2:#4f3e35;        /* bulles, boutons ronds */
+  --bg-3:#5f4c42;        /* encore plus marqué (appui) */
+  --card:#44342b;        /* tuiles, menu, fenêtres */
+  --field:#45362d;       /* barre de texte */
+  --line:#4f3f36;        /* traits fins */
+  --focus:#725e52;       /* contour du champ où on écrit */
+  --ink:#f3e7e0;         /* texte principal */
+  --ink-2:#d7c5bb;       /* texte secondaire */
+  --muted:#c0ada2;       /* texte discret */
+  --accent:#e9b17b;      /* mots en couleur de la phrase d'accueil */
   --warn:#e2a670;        /* limites des modèles (orangé) */
-  --btn:#e6dcd5;         /* gros boutons */
-  --btn-ink:#241c17;     /* texte et icônes dans les gros boutons */
-  --danger:#ffb09e;      /* supprimer */
+  --btn:#ecdad0;         /* gros boutons */
+  --btn-ink:#291a12;     /* texte et icônes dans les gros boutons */
+  --danger:#f78e7e;      /* supprimer */
   --danger-btn:#a83825;  /* boutons rouges (texte blanc) */
-  --danger-bg:#684843;   /* fond derrière le rouge */
+  --danger-bg:#553632;   /* fond derrière le rouge */
   --new:#f0523e;         /* point rouge de la cloche */
   --ok:#83bb8b;
-  --code:#3d352f;        /* blocs de code */
-  --mark:#876649;        /* mot trouvé, texte sélectionné */
-  --bubble:#675d55;      /* bulle de la mascotte */
-  --off:#756b64;         /* interrupteur éteint */
-  --knob:#e3ddd8;        /* rond de l'interrupteur */
+  --code:#31221a;        /* blocs de code */
+  --mark:#735336;        /* mot trouvé, texte sélectionné */
+  --bubble:#5a483e;      /* bulle de la mascotte */
+  --off:#67564d;         /* interrupteur éteint */
+  --knob:#e7dbd5;        /* rond de l'interrupteur */
   --dim:rgba(0,0,0,.5);  /* voile derrière une fenêtre */
-  --glass:rgba(69,61,54,0.93); /* fond de la photo en grand */
-  --glass-2:rgba(80,72,65,0.9); /* notifications */
-  --neo:#e6dcd5;         /* la mascotte Neo */
-  --neo-oeil:#1c140f;    /* ses yeux */
-  --contour:#1c140f;     /* contour des mains (Bien-être) */
-  --deco-1:#8f847c;      /* décors de Neo, du plus clair… */
-  --deco-2:#71675f;
-  --deco-3:#5d534c;
-  --deco-4:#4f463f;
-  --deco-5:#ada29a;      /* …au contour */
-  --intro:#1c140f;       /* fond de l'intro */
-  --intro-ink:#efe8e3;   /* logo de l'intro */
+  --glass:rgba(57,41,33,0.93); /* fond de la photo en grand */
+  --glass-2:rgba(68,52,43,0.9); /* notifications */
+  --neo:#c9915f;         /* la mascotte Neo */
+  --neo-oeil:#f8ece5;    /* ses yeux */
+  --contour:#20120b;     /* traits et pupilles des dessins */
+  --deco-1:#968177;      /* décors de Neo, du plus clair… */
+  --deco-2:#78645a;
+  --deco-3:#635147;
+  --deco-4:#554339;
+  --deco-5:#b5a094;      /* …au contour */
+  --intro:#20120b;       /* fond de l'intro */
+  --intro-ink:#f3e7e0;   /* logo de l'intro */
   --shadow:0 1px 2px rgba(0,0,0,0.28), 0 8px 24px rgba(0,0,0,0.27);
   --shadow-lg:0 2px 6px rgba(0,0,0,0.27), 0 24px 60px rgba(0,0,0,0.4);
   --radius:22px;
@@ -1301,31 +1301,35 @@ html.no-account #auth{ display:flex; }
       <p>La sécurité des infrastructures et la protection des informations constituent des priorités dans le développement et la maintenance du service.</p>
       <h3>2. Confidentialité et informations personnelles</h3>
       <p>NEXO permet aux utilisateurs d'échanger librement avec son intelligence artificielle. Toutefois, certaines précautions restent nécessaires.</p>
-      <p>Il est fortement déconseillé de transmettre des images de soi-même ou d'autres personnes, ainsi que des informations personnelles précises ou sensibles.</p>
+      <p>Il est fortement déconseillé de transmettre des images de soi-même ou d'autres personnes, ainsi que des informations personnelles précises.</p>
       <p>Cela concerne notamment les adresses personnelles, les numéros de téléphone, les codes d'accès, les mots de passe et toute autre information permettant d'identifier une personne ou d'accéder à ses comptes.</p>
       <p>Les utilisateurs sont responsables des informations qu'ils choisissent de transmettre au service.</p>
-      <h3>3. Fonctionnement des messages et de l'intelligence artificielle</h3>
+      <h3>3. Protection de la vie privée</h3>
+      <p>La mémoire de NEXO respecte le choix de chaque utilisateur. Deux autorisations se trouvent dans Paramètres, puis Mon Nexo : retenir les informations sensibles (décès, religion, préférences sensibles, maladie ou handicap) et aller chercher des informations dans les discussions passées. Elles sont toutes les deux désactivées par défaut et peuvent être retirées à tout moment.</p>
+      <p>Sans autorisation, les messages qui semblent parler d'un sujet sensible ne sont pas ajoutés à la mémoire. Ce repérage est automatique et peut se tromper : il vaut mieux ne pas écrire une information qui ne doit jamais être conservée. Les chats éphémères et les chats verrouillés ne sont jamais ajoutés à la mémoire.</p>
+      <p>Retirer une autorisation n'efface pas ce qui a déjà été retenu. Pour l'effacer, il faut utiliser « Nettoyer mon compte », dans Confidentialité et sécurité, puis Mes données.</p>
+      <h3>4. Fonctionnement des messages et de l'intelligence artificielle</h3>
       <p>NEXO est une intelligence artificielle conçue pour permettre des échanges libres avec ses utilisateurs.</p>
       <p>Aucun filtre automatique des messages envoyés par les utilisateurs n'est actuellement présent sur NEXO.</p>
       <p>Les utilisateurs peuvent donc formuler librement leurs demandes et leurs messages. Cela ne signifie toutefois pas que les réponses générées sont systématiquement fiables ou adaptées à toutes les situations.</p>
-      <h3>4. Capacités et limites de l'intelligence artificielle</h3>
+      <h3>5. Capacités et limites de l'intelligence artificielle</h3>
       <p>NEXO repose sur des modèles d'intelligence artificielle de petite taille, dont les capacités restent limitées par rapport aux modèles développés par les grandes entreprises spécialisées dans l'intelligence artificielle.</p>
       <p>En raison de leur architecture et de leurs capacités, les modèles de NEXO peuvent produire des réponses incorrectes, incomplètes ou inexactes. Les résultats obtenus ne correspondent pas nécessairement aux attentes des utilisateurs.</p>
       <p>NEXO ne garantit ni l'exactitude, ni la fiabilité, ni la pertinence des informations générées.</p>
-      <h3>5. Limites et responsabilité d'utilisation</h3>
+      <h3>6. Limites et responsabilité d'utilisation</h3>
       <p>Les réponses fournies par NEXO ne doivent pas être considérées comme des conseils professionnels ou comme des informations systématiquement fiables.</p>
       <p>Aucune décision importante dans la vie réelle ne doit être prise sur la seule base d'une réponse de NEXO.</p>
       <p>Cela concerne notamment les domaines médicaux, la prise de médicaments, les activités présentant des risques physiques, les documents professionnels ou d'entreprise et toute autre situation pouvant avoir des conséquences réelles.</p>
       <p>Il appartient à chaque utilisateur de vérifier les informations obtenues auprès de sources fiables et adaptées avant toute utilisation.</p>
-      <h3>6. Signalement des anomalies</h3>
+      <h3>7. Signalement des anomalies</h3>
       <p>Malgré les efforts de développement et de maintenance, certains dysfonctionnements ou bugs peuvent survenir lors de l'utilisation de NEXO.</p>
       <p>Les utilisateurs sont invités à signaler les problèmes rencontrés à l'aide du bouton « Signaler un problème », accessible depuis les paramètres de l'application.</p>
       <p>Ces signalements permettent d'identifier les anomalies et de contribuer à l'amélioration du service.</p>
-      <h3>7. Développement et maintenance</h3>
+      <h3>8. Développement et maintenance</h3>
       <p>NEXO est actuellement développé et maintenu par une équipe de deux personnes.</p>
       <p>En conséquence, le rythme de développement peut varier. Les mises à jour peuvent être modestes, espacées dans le temps ou, dans certains cas, ne pas produire les résultats attendus.</p>
       <p>L'équipe fait son possible pour maintenir, corriger et améliorer le service, dans la limite de ses moyens et de ses capacités.</p>
-      <h3>8. Transparence sur le développement</h3>
+      <h3>9. Transparence sur le développement</h3>
       <p>NEXO est un projet indépendant dont le développement repose notamment sur des outils d'assistance à la programmation par intelligence artificielle.</p>
       <p>Une partie importante de l'application a été réalisée à l'aide d'Opus 5.5, avec un niveau d'effort élevé (environ 75 %).</p>
       <hr>
@@ -2174,7 +2178,7 @@ window.NXMascot = (function(){
 
   // ---------- Couleurs ----------
   var C = {
-    ink:NX_TEINTE('neo'), cream:NX_TEINTE('neo-oeil'), lid:NX_TEINTE('deco-3'), lidEdge:NX_TEINTE('deco-5'), mug:NX_TEINTE('deco-1'), mugEdge:NX_TEINTE('deco-5'), coffee:'#6b4426',
+    ink:NX_TEINTE('neo'), trait:NX_TEINTE('contour'), cream:NX_TEINTE('neo-oeil'), lid:NX_TEINTE('deco-3'), lidEdge:NX_TEINTE('deco-5'), mug:NX_TEINTE('deco-1'), mugEdge:NX_TEINTE('deco-5'), coffee:'#6b4426',
     cigar:'#7a4e2d', band:'#c9a14a', tip1:'#e0662f', tip2:'#f2b33a', smoke:'#bdb3a2', sweat:'#7fb0d0', drool:'#9cc6da',
     z:'#8a7f70', bit:'#a87a52', star:'#d9a53a', dust:NX_TEINTE('deco-4'), bang:'#b8442f', tongue:'#d9776f',
     beret:'#b8442f', beretDark:'#86301f', wood:'#9a6a3f', woodDark:'#6e4a2a', metal:'#77716a', metalLight:'#a7a199',
@@ -2424,12 +2428,12 @@ window.NXMascot = (function(){
         sq.forEach(function(e){ E(e[0], e[1], C.cream); }); return; }
       if (m === 'x') { inkAll(); [[0,0],[3,0],[1,1],[2,1],[1,2],[2,2],[0,3],[3,3]].forEach(function(e){ E(e[0], e[1], C.cream); }); return; }
       cells.forEach(function(e){ E(e[0], e[1], C.cream); });
-      if (m === 'half') { [[1,0],[2,0],[0,1],[1,1],[2,1],[3,1]].forEach(function(e){ E(e[0], e[1], C.ink); }); E(1 + (pose.lookX > 0 ? 1 : 0), 2, C.ink); return; }
-      if (m === 'wide') { E(1 + (pose.lookX > 0 ? 1 : 0), 1 + (pose.lookY > 0 ? 1 : 0), C.ink); return; }
-      if (m === 'joy') { [[1,1],[2,1],[1,2],[2,2]].forEach(function(e){ E(e[0], e[1], C.ink); }); E(1, 1, C.cream); return; }       // gros yeux brillants
+      if (m === 'half') { [[1,0],[2,0],[0,1],[1,1],[2,1],[3,1]].forEach(function(e){ E(e[0], e[1], C.ink); }); E(1 + (pose.lookX > 0 ? 1 : 0), 2, C.trait); return; }
+      if (m === 'wide') { E(1 + (pose.lookX > 0 ? 1 : 0), 1 + (pose.lookY > 0 ? 1 : 0), C.trait); return; }
+      if (m === 'joy') { [[1,1],[2,1],[1,2],[2,2]].forEach(function(e){ E(e[0], e[1], C.trait); }); E(1, 1, C.cream); return; }       // gros yeux brillants
       var lx = clamp(Math.round(pose.lookX), -1, 1), ly = clamp(Math.round(pose.lookY), -1, 1);
       if (ly !== 0) lx = 0;
-      [[0,0],[1,0],[0,1],[1,1]].forEach(function(e){ E(1 + lx + e[0], 1 + ly + e[1], C.ink); });
+      [[0,0],[1,0],[0,1],[1,1]].forEach(function(e){ E(1 + lx + e[0], 1 + ly + e[1], C.trait); });
     });
   }
   function drawElisaLook(px, rect){
@@ -2477,7 +2481,7 @@ window.NXMascot = (function(){
       var hd = HAND_L[pose.armL] || HAND_L.down, dx0 = Math.round(hd[0]), dy0 = Math.round(hd[1]);
       ctx.fillStyle = '#f2c14e'; rect(dx0 - 4, dy0 - 3, 5, 3); rect(dx0 - 3, dy0 - 6, 3, 3);
       ctx.fillStyle = '#e0662f'; rect(dx0 - 5, dy0 - 5, 2, 1);
-      ctx.fillStyle = C.ink; px(dx0 - 3, dy0 - 5);
+      ctx.fillStyle = C.trait; px(dx0 - 3, dy0 - 5);
     }
     if (M.toolL === 'palette') {
       var hl = HAND_L[pose.armL] || HAND_L.down, lx = Math.round(hl[0]), ly = Math.round(hl[1]);
@@ -2491,7 +2495,7 @@ window.NXMascot = (function(){
       var top = p === 'laptop' ? 15 : 19, sh = propShake ? Math.round((Math.random() - .5) * 2 * propShake) : 0;
       ctx.fillStyle = C.lidEdge; abs(4 + sh, top, 19, 25 - top);
       ctx.fillStyle = C.lid; abs(5 + sh, top + 1, 17, 23 - top);
-      if (p === 'laptop') { ctx.fillStyle = propShake > 1 ? C.bang : C.ink; abs(12 + sh, top + 3, 3, 3); ctx.fillStyle = C.lid; abs(13 + sh, top + 4, 1, 1); }
+      if (p === 'laptop') { ctx.fillStyle = propShake > 1 ? C.bang : C.trait; abs(12 + sh, top + 3, 3, 3); ctx.fillStyle = C.lid; abs(13 + sh, top + 4, 1, 1); }
       ctx.fillStyle = C.lidEdge; abs(2, 24, 23, 1);
     } else if (p === 'mug') {
       var hold = pose.armR === 'face' ? [20, 4] : [24, 7], mx = hold[0], my = hold[1];
@@ -3721,7 +3725,7 @@ window.NXMascot = (function(){
   }
   function drawSword(x, y, ang, len){
     var cx = Math.cos(ang), sy = Math.sin(ang), px = -sy, py = cx;
-    thick(x + cx * 1.5, y + sy * 1.5, x + cx * len, y + sy * len, 2.2, C.ink);             // contour de la lame
+    thick(x + cx * 1.5, y + sy * 1.5, x + cx * len, y + sy * len, 2.2, C.trait);             // contour de la lame
     thick(x + cx * 2, y + sy * 2, x + cx * (len - .8), y + sy * (len - .8), 1, FC.blade);   // lame
     thick(x - cx * 3, y - sy * 3, x, y, 1.2, FC.hilt);                                      // poignée
     thick(x + cx * 1.2 - px * 3, y + sy * 1.2 - py * 3, x + cx * 1.2 + px * 3, y + sy * 1.2 + py * 3, 1.2, FC.guard);   // garde
@@ -3730,9 +3734,9 @@ window.NXMascot = (function(){
   function drawBrush(x, y, ang, len, paint){
     var cx = Math.cos(ang), sy = Math.sin(ang), at = function(t){ return { x:x + cx * len * t, y:y + sy * len * t }; };
     var h0 = { x:x - cx * 3, y:y - sy * 3 }, f0 = at(.56), f1 = at(.7), b1 = at(.94), tip = at(1);
-    thick(h0.x, h0.y, f0.x, f0.y, 2.4, C.ink); thick(h0.x + cx * .4, h0.y + sy * .4, f0.x, f0.y, 1.2, FC.hilt);
-    thick(f0.x, f0.y, f1.x, f1.y, 3, C.ink); thick(f0.x + cx * .3, f0.y + sy * .3, f1.x - cx * .3, f1.y - sy * .3, 1.8, FC.ferrule);
-    thick(f1.x, f1.y, b1.x, b1.y, 3.6, C.ink); thick(b1.x, b1.y, tip.x, tip.y, 2, C.ink);
+    thick(h0.x, h0.y, f0.x, f0.y, 2.4, C.trait); thick(h0.x + cx * .4, h0.y + sy * .4, f0.x, f0.y, 1.2, FC.hilt);
+    thick(f0.x, f0.y, f1.x, f1.y, 3, C.trait); thick(f0.x + cx * .3, f0.y + sy * .3, f1.x - cx * .3, f1.y - sy * .3, 1.8, FC.ferrule);
+    thick(f1.x, f1.y, b1.x, b1.y, 3.6, C.trait); thick(b1.x, b1.y, tip.x, tip.y, 2, C.trait);
     thick(f1.x + cx * .5, f1.y + sy * .5, b1.x - cx * .2, b1.y - sy * .2, 2.4, paint || PAINT[0]);
     thick(b1.x - cx * .2, b1.y - sy * .2, tip.x - cx * .5, tip.y - sy * .5, .9, paint || PAINT[0]);
   }
@@ -3760,7 +3764,7 @@ window.NXMascot = (function(){
     for (var i = 0; i < n * 2; i++) { var a = i / (n * 2) * Math.PI * 2, m = i % 2 ? .72 : 1.08; ctx.lineTo(Math.cos(a) * rx * m, Math.sin(a) * ry * m); }
     ctx.closePath();
     ctx.fillStyle = FC.burst; ctx.fill();
-    ctx.lineWidth = .9; ctx.strokeStyle = C.ink; ctx.stroke();
+    ctx.lineWidth = .9; ctx.strokeStyle = C.trait; ctx.stroke();
     ctx.lineJoin = 'round'; ctx.lineWidth = 1.6; ctx.strokeText(b.txt, 0, .5);
     ctx.fillStyle = '#fffdf8'; ctx.fillText(b.txt, 0, .5);
     ctx.restore(); snap = true;
@@ -3768,7 +3772,7 @@ window.NXMascot = (function(){
 
   // GPT : deux yeux pixel (contour noir, blanc, pupille qui regarde devant)
   function gptEyes(put, e, by){
-    var I = C.ink, Wt = FC.gptWhite, y = 9 + by;
+    var I = C.trait, Wt = FC.gptWhite, y = 9 + by;
     put(5.6, y - 1.6, Wt, 12.8, 8.2);                      // halo blanc : les yeux ressortent sur le motif du logo
     [7, 13].forEach(function(x, i){
       if (e === 'wide') { put(x - .3, y - .6, I, 4.6, 6.2); put(x + .7, y + .4, Wt, 2.6, 4.2); put(x + 2, y + 1.9, I, .9, .9); return; }
@@ -3786,7 +3790,7 @@ window.NXMascot = (function(){
   }
   // Nano Banana : yeux et expressions en pixels
   function bananaEyes(put, e, by){
-    var I = C.ink, a = 4, b = 7, y = 9 + by;   // colonnes des yeux, ligne du haut
+    var I = C.trait, a = 4, b = 7, y = 9 + by;   // colonnes des yeux, ligne du haut
     if (e === 'squint') { put(a, y + .5, I, 1, 1.2); put(b, y + .5, I, 1, 1.2); put(a - .6, y - .9, I, .7, .6); put(a, y - .5, I, .8, .6); put(b + .9, y - .9, I, .7, .6); put(b, y - .5, I, .8, .6); }
     else if (e === 'happy') { [a - .5, b - .5].forEach(function(x){ put(x, y + .6, I, .6, .6); put(x + .6, y, I, .8, .6); put(x + 1.4, y + .6, I, .6, .6); }); put(a + 1, y + 2.6, I, 2, .6); put(a + .5, y + 2.1, I, .6, .6); put(b - .1, y + 2.1, I, .6, .6); }
     else if (e === 'wide') { put(a, y - .5, I, 1, 2.6); put(b, y - .5, I, 1, 2.6); put(a, y - .5, '#ffffff', .5, .5); put(b, y - .5, '#ffffff', .5, .5); put(a + 1.2, y + 2.8, I, 1.6, 1.2); }
@@ -3820,7 +3824,7 @@ window.NXMascot = (function(){
     });
     for (var r = 0; r < gh; r++) for (var c = 0; c < gw; c++) if (g[r][c] === '#') put(c, r + by, body);
     // yeux
-    var e = a.eyes, I = C.ink;
+    var e = a.eyes, I = C.trait;
     if (clawd) {
       if (e === 'squint') { put(4, 3 + by, I, 2, 1); put(10, 3 + by, I, 2, 1); put(4, 2 + by, I); put(11, 2 + by, I); }
       else if (e === 'happy') { [[3,3],[4,2],[5,3],[10,3],[11,2],[12,3]].forEach(function(q){ put(q[0], q[1] + by, I); }); }
@@ -3931,14 +3935,14 @@ window.NXMascot = (function(){
       var b0 = cl.R * .35, b1 = cl.R * .62 + ext * (cl.R * .35 + l.len);
       var x0 = ox + cx * b0, y0 = oy + sy * b0 * .7, x1 = ox + cx * b1, y1 = oy + sy * b1 * .7;
       var col = l.owner === 'neo' ? C.ink : l.owner === 'clawd' ? FC.clawd : l.owner === 'gpt' ? FC.gptWhite : l.owner === 'banana' ? FC.banana : FC.bugBody;
-      if (l.owner !== 'neo') thick(x0, y0, x1, y1, 4.4, C.ink);
+      if (l.owner !== 'neo') thick(x0, y0, x1, y1, 4.4, C.trait);
       thick(x0, y0, x1, y1, 3, col);
       var wa = Math.atan2(y1 - y0, x1 - x0);
       if (l.kind === 'brush') drawBrush(x1, y1, wa, 17, l.owner === 'neo' ? PAINT[2] : FC.banana);
       else if (l.kind === 'sword' || l.kind === 'dagger') drawSword(x1, y1, wa, l.kind === 'sword' ? 17 : 10);
-      else { var r = l.kind === 'foot' ? 3.2 : 2.6; drawBlob(x1, y1, r + 1, C.ink); drawBlob(x1, y1, r, col); }
+      else { var r = l.kind === 'foot' ? 3.2 : 2.6; drawBlob(x1, y1, r + 1, C.trait); drawBlob(x1, y1, r, col); }
     });
-    cl.puffs.forEach(function(p, i){ drawBlob(ox + p.dx + Math.sin(T * 23 + i * 1.7) * 1.4 * jit, oy + p.dy + Math.cos(T * 19 + i) * 1.1 * jit, p.r * (1 + .07 * Math.sin(T * 17 + i)) + 1.3, C.ink); });
+    cl.puffs.forEach(function(p, i){ drawBlob(ox + p.dx + Math.sin(T * 23 + i * 1.7) * 1.4 * jit, oy + p.dy + Math.cos(T * 19 + i) * 1.1 * jit, p.r * (1 + .07 * Math.sin(T * 17 + i)) + 1.3, C.trait); });
     cl.puffs.forEach(function(p, i){ drawBlob(ox + p.dx + Math.sin(T * 23 + i * 1.7) * 1.4 * jit, oy + p.dy + Math.cos(T * 19 + i) * 1.1 * jit, p.r * (1 + .07 * Math.sin(T * 17 + i)), i % 3 ? FC.cloud : FC.cloudDark); });
     // petits traits de vitesse et tourbillons dans le nuage
     if (cl.active) {
@@ -4571,7 +4575,7 @@ window.NXAuthScene = (function(){
   var ctx = canvas.getContext('2d');
   var W = 120, H = 64, FLOOR = 62, S = 1;            // taille de la scène en « pixels » pixel-art
   var C = {
-    ink:NX_TEINTE('neo'), cream:NX_TEINTE('neo-oeil'), line:NX_TEINTE('line'),
+    ink:NX_TEINTE('neo'), trait:NX_TEINTE('contour'), cream:NX_TEINTE('neo-oeil'), line:NX_TEINTE('line'),
     cab:NX_TEINTE('deco-3'), cabEdge:NX_TEINTE('deco-5'), cabDark:NX_TEINTE('deco-4'), slot:NX_TEINTE('deco-1'), inside:'#4a4238',
     wood:'#a8774a', woodTop:'#bf8f5e', woodDark:'#7a5434',
     folder:'#e6c48c', folderEdge:'#b8955f', tab:'#d8b072',
@@ -4615,10 +4619,10 @@ window.NXAuthScene = (function(){
   // ---------- Dessin ----------
   function drawCabinet(){
     var x0 = cab.x0, x1 = cab.x1, w = x1 - x0, top = cab.top;
-    R(x0, top, w, FLOOR - top, C.ink);
+    R(x0, top, w, FLOOR - top, C.trait);
     R(x0 + 1, top + 1, w - 2, FLOOR - top - 1, C.cab);
     R(x0 + 1, top + 1, w - 2, 1, C.slot);                       // reflet
-    R(x0 + 2, FLOOR - 1, 3, 1, C.ink); R(x1 - 5, FLOOR - 1, 3, 1, C.ink);
+    R(x0 + 2, FLOOR - 1, 3, 1, C.trait); R(x1 - 5, FLOOR - 1, 3, 1, C.trait);
     for (var i = 0; i < 3; i++) {
       var o = drawers[i], dy = 28 + i * 11, fx = x0 + 3, fw = w - 6;
       if (o > 0.02) {                                          // intérieur du tiroir + dossiers rangés
@@ -4627,11 +4631,11 @@ window.NXAuthScene = (function(){
         tabs.forEach(function(t){ if (t.d === i) R(fx + t.c, dy - ih - t.h - t.up, t.w, t.h + t.up + 1, t.col); });
         dy += Math.round(o * 2); fx -= Math.round(o); fw += Math.round(o * 2);
       }
-      R(fx, dy, fw, 9, C.ink);
+      R(fx, dy, fw, 9, C.trait);
       R(fx + 1, dy + 1, fw - 2, 7, o > 0.02 ? C.cab : C.cabDark);
       R(fx + 1, dy + 1, fw - 2, 1, C.slot);
       R(fx + fw / 2 - 2, dy + 2, 4, 2, C.slot); R(fx + fw / 2 - 2, dy + 2, 4, 1, C.cabEdge);   // porte-étiquette
-      R(fx + fw / 2 - 3, dy + 5, 6, 1, C.ink);                                                  // poignée
+      R(fx + fw / 2 - 3, dy + 5, 6, 1, C.trait);                                                  // poignée
     }
   }
   function drawNeo(){
@@ -4669,13 +4673,13 @@ window.NXAuthScene = (function(){
       function inkAll(){ cells.forEach(function(e){ E(e[0], e[1], C.ink); }); }
       if (m === 'closed') { inkAll(); for (var d = 0; d < 4; d++) E(d, 2, C.cream); return; }
       if (m === 'happy') { inkAll(); [[1,1],[2,1],[0,2],[3,2]].forEach(function(e){ E(e[0], e[1], C.cream); }); return; }
-      if (m === 'squint') { inkAll(); [[0,2],[1,2],[2,2],[3,2]].forEach(function(e){ E(e[0], e[1], C.cream); }); E(1 + (neo.lookX > 0 ? 1 : 0), 2, C.ink); return; }
+      if (m === 'squint') { inkAll(); [[0,2],[1,2],[2,2],[3,2]].forEach(function(e){ E(e[0], e[1], C.cream); }); E(1 + (neo.lookX > 0 ? 1 : 0), 2, C.trait); return; }
       cells.forEach(function(e){ E(e[0], e[1], C.cream); });
-      if (m === 'half') { [[1,0],[2,0],[0,1],[1,1],[2,1],[3,1]].forEach(function(e){ E(e[0], e[1], C.ink); }); E(1 + (neo.lookX > 0 ? 1 : 0), 2, C.ink); return; }
+      if (m === 'half') { [[1,0],[2,0],[0,1],[1,1],[2,1],[3,1]].forEach(function(e){ E(e[0], e[1], C.ink); }); E(1 + (neo.lookX > 0 ? 1 : 0), 2, C.trait); return; }
       var lx = Math.max(-1, Math.min(1, Math.round(neo.lookX))), ly = Math.max(-1, Math.min(1, Math.round(neo.lookY)));
       if (neo.flip) lx = -lx;
       if (ly !== 0) lx = 0;
-      [[0,0],[1,0],[0,1],[1,1]].forEach(function(e){ E(1 + lx + e[0], 1 + ly + e[1], C.ink); });
+      [[0,0],[1,0],[0,1],[1,1]].forEach(function(e){ E(1 + lx + e[0], 1 + ly + e[1], C.trait); });
     });
   }
   function drawDesk(){
@@ -4922,7 +4926,7 @@ window.NXCloudScene = (function(){
   if (!canvas || !window.NX_PIXEL) return null;
   var ctx = canvas.getContext('2d');
   var SW = 76, W = SW, H = 48, OX = 0, S = 1;     // SW = la scène, W = toute la largeur de l'écran (les petits nuages la traversent)
-  var C = { ink:NX_TEINTE('neo'), cream:NX_TEINTE('neo-oeil'), cloud:NX_TEINTE('deco-1'), soft:NX_TEINTE('deco-2'), shade:NX_TEINTE('deco-3'), edge:NX_TEINTE('deco-5'), far:NX_TEINTE('deco-2'), farEdge:NX_TEINTE('deco-4') };
+  var C = { ink:NX_TEINTE('neo'), trait:NX_TEINTE('contour'), cream:NX_TEINTE('neo-oeil'), cloud:NX_TEINTE('deco-1'), soft:NX_TEINTE('deco-2'), shade:NX_TEINTE('deco-3'), edge:NX_TEINTE('deco-5'), far:NX_TEINTE('deco-2'), farEdge:NX_TEINTE('deco-4') };
   var NX = 25, NY = 10;                // Neo est assis au milieu, les jambes par-dessus le bord du nuage
 
   // ---------- Neo sans ses jambes (même dessin que la mascotte) ----------
@@ -4974,7 +4978,7 @@ window.NXCloudScene = (function(){
       function E(dx, dy, w, h, col){ R(x + c + dx, y + 6 + dy, w, h, col); }
       if (blink > 0) { E(0, 2, 4, 1, C.cream); return; }
       E(1, 0, 2, 1, C.cream); E(0, 1, 4, 2, C.cream); E(1, 3, 2, 1, C.cream);
-      E(1 + lookX, lookY > 0 ? 2 : 1, 2, 2, C.ink);
+      E(1 + lookX, lookY > 0 ? 2 : 1, 2, 2, C.trait);
     });
     var up = sigh > 0 ? 0 : 1;                                     // le sourcil droit reste plus haut : l'air perplexe
     R(x + 7, y + 4, 2, 1, C.cream); R(x + 9, y + 3, 2, 1, C.cream);
@@ -6395,7 +6399,7 @@ window.NXCloudScene = (function(){
   // -- Mémoire --
   // Un seul interrupteur pour la mémoire de discussion : il n'agit que sur les modèles permis par PEUT.
   // Un outil que PEUT met à false est grisé et coupé, sans effacer le choix enregistré.
-  const MEMORY_OXY_KEY = "nexo_memory_oxygene", MEMORY_CROSS_KEY = "nexo_memory_cross";
+  const MEMORY_OXY_KEY = "nexo_memory_oxygene", MEMORY_CROSS_KEY = "nexo_discussions_passees";   // nouveau nom : coupé pour tout le monde, l'ancien réglage ne compte pas comme un accord
   const memWanted = { chat: (lsGet(MEMORY_OXY_KEY) || lsGet(MEMORY_STORAGE_KEY)) !== 'off', cross: lsGet(MEMORY_CROSS_KEY) === 'on' };
   const memoryOn = m => !!PEUT.memoire[m] && memWanted.chat;
   const crossOn = () => PEUT.interDiscussion && memWanted.cross;
