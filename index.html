@@ -4,16 +4,14 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'self'; form-action 'self'">
-<meta name="theme-color" content="#f6f0e4">
+<meta name="theme-color" content="#453d36">
 <title>NEXO IA</title>
 <!-- Icône du site vue de l'extérieur : Google, onglet, écran d'accueil, partages (logo blanc sur fond noir).
      Dans le site, le logo reste celui dessiné en code (NX_LOGO). -->
 <link rel="icon" href="favicon.ico" sizes="48x48">
 <link rel="icon" type="image/png" sizes="192x192" href="nexo-icone-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,400..700;1,8..60,400..700&display=swap" rel="stylesheet">
+<link rel="preload" href="polices/garamond.woff2" as="font" type="font/woff2" crossorigin>
 <!-- Description affichée par Google et lors des partages (150 caractères max conseillés) -->
 <meta name="description" content="NEXO IA : intelligence artificielle française, accessible et 100 % gratuite, vouée à rester gratuite pour profiter d'une expérience sans limite.">
 <meta property="og:description" content="NEXO IA : intelligence artificielle française, accessible et 100 % gratuite, vouée à rester gratuite pour profiter d'une expérience sans limite.">
@@ -33,34 +31,60 @@
 <link rel="manifest" href="manifest.webmanifest">
 <script>try{if(!localStorage.getItem('nexo_account'))document.documentElement.classList.add('no-account');}catch(e){document.documentElement.classList.add('no-account');}</script>
 <style>
+/* Police : Garamond (EB Garamond, licence libre), rangée dans le dossier « polices ».
+   size-adjust l'agrandit un peu : ses minuscules sont petites d'origine. */
+@font-face{ font-family:"Garamond NEXO"; src:url("polices/garamond.woff2") format("woff2"); font-weight:400 800; font-style:normal; font-display:swap; size-adjust:118%; }
+@font-face{ font-family:"Garamond NEXO"; src:url("polices/garamond-italique.woff2") format("woff2"); font-weight:400 800; font-style:italic; font-display:swap; size-adjust:118%; }
 /* =====================================================================
-   NEXO — interface crème
-   Toutes les couleurs sont ici : change-les pour ajuster l'ambiance.
+   NEXO — interface gris-marron « Truffe »
+   Toutes les couleurs sont ici, même celles de la mascotte : change-les pour ajuster l'ambiance.
    ===================================================================== */
 :root{
-  --bg:#f6f0e4;          /* crème du fond */
-  --bg-2:#efe7d7;        /* crème un peu plus sombre (bulle du +, bulles utilisateur) */
-  --bg-3:#e6dcc8;        /* crème encore plus sombre (survol / appui) */
-  --card:#fbf8f1;        /* cartes, fenêtres */
-  --field:#fffdf8;       /* barre de texte */
-  --line:#e4d9c5;        /* traits fins */
-  --ink:#24201b;         /* texte principal */
-  --ink-2:#5d554a;       /* texte secondaire */
-  --muted:#968b7b;       /* texte discret */
-  --accent:#a87a52;      /* mots en couleur de la phrase d'accueil */
-  --warn:#ad5a1f;        /* limites des modèles (orangé) */
-  --btn:#1d1a16;         /* boutons noirs */
-  --btn-ink:#f6f0e4;     /* icônes dans les boutons noirs */
-  --danger:#b8442f;
-  --new:#e0321f;         /* point rouge de la cloche */
-  --ok:#4d7a52;
+  color-scheme:dark;
+  --bg:#453d36;          /* fond */
+  --bg-2:#5c524b;        /* bulles, boutons ronds */
+  --bg-3:#6b615a;        /* encore plus marqué (appui) */
+  --card:#504841;        /* tuiles, menu, fenêtres */
+  --field:#524943;       /* barre de texte */
+  --line:#5c534d;        /* traits fins */
+  --focus:#7f736b;       /* contour du champ où on écrit */
+  --ink:#efe8e3;         /* texte principal */
+  --ink-2:#eee4dd;       /* texte secondaire */
+  --muted:#d3c8c1;       /* texte discret */
+  --accent:#e4b383;      /* mots en couleur de la phrase d'accueil */
+  --warn:#e2a670;        /* limites des modèles (orangé) */
+  --btn:#e6dcd5;         /* gros boutons */
+  --btn-ink:#241c17;     /* texte et icônes dans les gros boutons */
+  --danger:#ffb09e;      /* supprimer */
+  --danger-btn:#a83825;  /* boutons rouges (texte blanc) */
+  --danger-bg:#684843;   /* fond derrière le rouge */
+  --new:#f0523e;         /* point rouge de la cloche */
+  --ok:#83bb8b;
+  --code:#3d352f;        /* blocs de code */
+  --mark:#876649;        /* mot trouvé, texte sélectionné */
+  --bubble:#675d55;      /* bulle de la mascotte */
+  --off:#756b64;         /* interrupteur éteint */
+  --knob:#e3ddd8;        /* rond de l'interrupteur */
+  --dim:rgba(0,0,0,.5);  /* voile derrière une fenêtre */
+  --glass:rgba(69,61,54,0.93); /* fond de la photo en grand */
+  --glass-2:rgba(80,72,65,0.9); /* notifications */
+  --neo:#e6dcd5;         /* la mascotte Neo */
+  --neo-oeil:#1c140f;    /* ses yeux */
+  --contour:#1c140f;     /* contour des mains (Bien-être) */
+  --deco-1:#8f847c;      /* décors de Neo, du plus clair… */
+  --deco-2:#71675f;
+  --deco-3:#5d534c;
+  --deco-4:#4f463f;
+  --deco-5:#ada29a;      /* …au contour */
+  --intro:#1c140f;       /* fond de l'intro */
+  --intro-ink:#efe8e3;   /* logo de l'intro */
+  --shadow:0 1px 2px rgba(0,0,0,0.28), 0 8px 24px rgba(0,0,0,0.27);
+  --shadow-lg:0 2px 6px rgba(0,0,0,0.27), 0 24px 60px rgba(0,0,0,0.4);
   --radius:22px;
-  --shadow:0 1px 2px rgba(60,45,25,.06), 0 8px 24px rgba(60,45,25,.08);
-  --shadow-lg:0 2px 6px rgba(60,45,25,.08), 0 24px 60px rgba(60,45,25,.16);
   --ease:cubic-bezier(.22,1,.36,1);
   --safe-b:env(safe-area-inset-bottom, 0px);
   --safe-t:env(safe-area-inset-top, 0px);
-  --font:"Source Serif 4", ui-serif, Georgia, Cambria, "Times New Roman", serif;   /* une seule police pour tout le site */
+  --font:"Garamond NEXO", ui-serif, Georgia, Cambria, "Times New Roman", serif;   /* une seule police pour tout le site */
 }
 *{ box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
 html,body{ margin:0; height:100%; background:var(--bg); color:var(--ink); overflow:hidden; overscroll-behavior:none; }   /* pas de « tirer pour recharger » */
@@ -68,9 +92,10 @@ body{ font-family:var(--font); font-optical-sizing:auto; font-size:16px; line-he
 button{ font:inherit; color:inherit; background:none; border:0; padding:0; cursor:pointer; }
 button:disabled{ cursor:default; }
 textarea,input{ font:inherit; color:inherit; }
+::placeholder{ color:var(--muted); opacity:1; }
 svg{ display:block; }
 [hidden]{ display:none !important; }
-::selection{ background:rgba(168,122,82,.25); }
+::selection{ background:var(--mark); }
 .px{ image-rendering:pixelated; shape-rendering:crispEdges; }
 
 /* Sans animation */
@@ -85,7 +110,7 @@ html[data-anim="none"] *, html[data-anim="none"] *::before, html[data-anim="none
 /* ---------- Barre du haut ---------- */
 #topbar{ position:absolute; z-index:20; top:0; left:0; right:0; display:flex; align-items:center; justify-content:space-between; gap:10px;
   padding:calc(var(--safe-t) + 12px) 16px 12px;
-  background:linear-gradient(var(--bg) 62%, rgba(246,240,228,0)); pointer-events:none; }
+  background:linear-gradient(var(--bg) 62%, transparent); pointer-events:none; }
 #topbar > *{ pointer-events:auto; }
 .round-btn{ width:46px; height:46px; border-radius:50%; display:grid; place-items:center; background:var(--bg-2); color:var(--ink); transition:background .2s, transform .2s var(--ease); }
 .round-btn:active{ transform:scale(.94); background:var(--bg-3); }
@@ -154,6 +179,7 @@ html[data-anim="none"] *, html[data-anim="none"] *::before, html[data-anim="none
 .rich-title{ font-weight:700; margin-bottom:4px; display:flex; align-items:center; gap:6px; }
 .rich-postit{ border-radius:6px 16px 16px 16px; }
 .rich-bulle{ border-radius:20px 20px 20px 6px; }
+.rich-box[data-c]:not([data-c="gris"]){ color:#2b2622; }   /* fonds pastel : texte toujours foncé */
 .rich-box[data-c="jaune"]{ background:#f5e7b8; } .rich-box[data-c="bleu"]{ background:#dde5ee; }
 .rich-box[data-c="vert"]{ background:#dfe8d4; } .rich-box[data-c="rose"]{ background:#f2dcd8; }
 .rich-box[data-c="violet"]{ background:#e5ddea; } .rich-box[data-c="orange"]{ background:#f3dcc4; }
@@ -161,10 +187,10 @@ html[data-anim="none"] *, html[data-anim="none"] *::before, html[data-anim="none
 .bubble-text-part{ margin:0 0 10px; } .bubble-text-part:last-child{ margin-bottom:0; }
 
 /* Blocs de code */
-.code-block{ margin:8px 0 12px; border-radius:16px; overflow:hidden; background:#f2ebdd; }
+.code-block{ margin:8px 0 12px; border-radius:16px; overflow:hidden; background:var(--code); }
 .code-block-header{ display:flex; align-items:center; justify-content:space-between; padding:7px 8px 7px 14px; border-bottom:1px solid var(--line); }
 .code-block-lang{ font-size:12px; font-weight:600; color:var(--muted); text-transform:lowercase; }
-.code-block pre{ margin:0; padding:12px 14px; overflow-x:auto; font-family:ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size:13px; line-height:1.55; white-space:pre; color:#2f2a23; }
+.code-block pre{ margin:0; padding:12px 14px; overflow-x:auto; font-family:ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size:13px; line-height:1.55; white-space:pre; color:var(--ink); }
 .code-copy-btn,.msg-action-btn{ width:32px; height:32px; border-radius:10px; display:grid; place-items:center; color:var(--muted); transition:background .2s, color .2s; }
 .code-copy-btn:active,.msg-action-btn:active{ background:var(--bg-2); }
 .code-copy-btn svg,.msg-action-btn svg{ width:16px; height:16px; }
@@ -249,14 +275,13 @@ html[data-anim="none"] *, html[data-anim="none"] *::before, html[data-anim="none
 /* ---------- Barre de texte ---------- */
 #input-wrap{ position:relative; z-index:15; padding:6px 14px calc(var(--safe-b) + 12px); }
 #input-bar{ max-width:760px; margin:0 auto; background:var(--field); border-radius:20px; border:1px solid var(--line); padding:6px; display:flex; flex-wrap:wrap; align-items:flex-end; gap:6px; transition:border-color .25s; }
-#input-bar:focus-within{ border-color:#d8c9ad; }
+#input-bar:focus-within{ border-color:var(--focus); }
 #attach-preview{ flex-basis:100%; }
 #plus-btn{ width:42px; height:42px; border-radius:50%; flex:none; display:grid; place-items:center; background:none; color:var(--ink); transition:opacity .2s, transform .25s var(--ease); }
 #plus-btn:active{ opacity:.55; transform:scale(.9); }
 #plus-btn svg{ width:22px; height:22px; transition:transform .3s var(--ease); }
 #plus-btn.is-open svg{ transform:rotate(45deg); }
 #msg-input{ flex:1; min-width:0; border:0; outline:0; background:transparent; resize:none; padding:10px 4px 9px; max-height:140px; line-height:1.4; font-size:16px; }
-#msg-input::placeholder{ color:#a99d8b; }
 #send-btn{ width:42px; height:42px; border-radius:50%; flex:none; display:grid; place-items:center; background:var(--btn); color:var(--btn-ink); transition:transform .2s var(--ease), opacity .2s; }
 #send-btn:active{ transform:scale(.92); }
 #send-btn svg{ width:19px; height:19px; }
@@ -273,7 +298,7 @@ html[data-anim="none"] *, html[data-anim="none"] *::before, html[data-anim="none
 #scroll-bottom svg{ width:20px; height:20px; }
 
 /* ---------- Menu latéral ---------- */
-#sidebar-overlay{ position:fixed; inset:0; z-index:40; background:rgba(40,30,18,.22); opacity:0; pointer-events:none; transition:opacity .3s; }
+#sidebar-overlay{ position:fixed; inset:0; z-index:40; background:var(--dim); opacity:0; pointer-events:none; transition:opacity .3s; }
 #sidebar-overlay.open{ opacity:1; pointer-events:auto; }
 #sidebar{ position:fixed; z-index:41; top:0; bottom:0; left:0; width:min(84vw, 320px); background:var(--card); display:flex; flex-direction:column; padding:calc(var(--safe-t) + 18px) 12px calc(var(--safe-b) + 12px); transform:translateX(-102%); transition:transform .38s var(--ease); }
 #sidebar.open{ transform:none; box-shadow:var(--shadow-lg); }
@@ -312,7 +337,7 @@ html[data-anim="none"] *, html[data-anim="none"] *::before, html[data-anim="none
 #account-username-display{ font-weight:600; font-size:14.5px; }
 
 /* ---------- Fenêtres du bas (glissables) ---------- */
-#sheet-ov{ position:fixed; inset:0; z-index:60; background:rgba(40,30,18,.26); opacity:0; pointer-events:none; transition:opacity .3s; }
+#sheet-ov{ position:fixed; inset:0; z-index:60; background:var(--dim); opacity:0; pointer-events:none; transition:opacity .3s; }
 #sheet-ov.open{ opacity:1; pointer-events:auto; }
 .sheet{ position:fixed; z-index:61; left:0; right:0; bottom:0; margin:0 auto; width:100%; max-width:560px; max-height:92vh; max-height:92dvh; display:flex; flex-direction:column;
   background:var(--card); border-radius:28px 28px 0 0; box-shadow:var(--shadow-lg); padding:0 0 calc(var(--safe-b) + 14px);
@@ -330,21 +355,20 @@ html[data-anim="none"] *, html[data-anim="none"] *::before, html[data-anim="none
 .sheet-p{ margin:0 0 14px; color:var(--ink-2); font-size:14.5px; }
 
 /* Groupes de lignes (style réglages) */
-.grp{ background:var(--bg); border:1px solid var(--line); border-radius:20px; overflow:hidden; margin-bottom:14px; }
-.sheet .grp{ border:0; }   /* dans les fenêtres du bas le groupe est plus foncé que le fond : pas besoin de bordure */
+.grp{ --tile:var(--card); display:flex; flex-direction:column; gap:3px; border-radius:22px; overflow:hidden; margin-bottom:16px; }   /* des tuiles séparées par un fin espace, sans trait */
+.grp > *{ background:var(--tile); border-radius:5px; }
+.sheet .grp{ --tile:var(--bg); }   /* dans les fenêtres du bas, les tuiles sont plus foncées que le fond */
 .grp-label{ font-size:12.5px; font-weight:600; color:var(--muted); margin:4px 6px 8px; }
 .opt{ display:flex; align-items:center; gap:14px; width:100%; padding:14px 16px; text-align:left; transition:background .2s; }
-.opt + .opt{ border-top:1px solid var(--line); }
 .opt:active{ background:var(--bg-2); }
 .opt:disabled{ opacity:.45; }
-.opt .opt-ic{ width:38px; height:38px; border-radius:12px; background:var(--bg-2); display:grid; place-items:center; flex:none; }
-.opt .opt-ic svg{ width:19px; height:19px; }
+.opt .opt-ic{ width:30px; height:30px; display:grid; place-items:center; flex:none; color:var(--ink-2); }
+.opt .opt-ic svg{ width:25px; height:25px; }
 .opt .opt-tx{ flex:1; min-width:0; display:flex; flex-direction:column; }
 .opt .opt-tx b{ font-weight:600; font-size:15.5px; }
 .opt .opt-tx small{ color:var(--muted); font-size:13px; line-height:1.4; margin-top:1px; }
 .opt .opt-check{ width:22px; height:22px; color:var(--ink); opacity:0; transform:scale(.6); transition:opacity .2s, transform .25s var(--ease); flex:none; }
 .opt.selected .opt-check{ opacity:1; transform:none; }
-.opt .opt-chev{ width:16px; height:16px; color:var(--muted); flex:none; }
 .opt .opt-val{ color:var(--muted); font-size:14px; }
 
 /* Effort : sélecteur segmenté */
@@ -356,10 +380,10 @@ html[data-anim="none"] *, html[data-anim="none"] *::before, html[data-anim="none
 .eff-wrap.off{ opacity:.45; pointer-events:none; }
 
 /* Interrupteur */
-.switch{ position:relative; width:50px; height:30px; border-radius:99px; background:var(--bg-3); flex:none; transition:background .25s; }
-.switch::after{ content:""; position:absolute; top:3px; left:3px; width:24px; height:24px; border-radius:50%; background:#fff; box-shadow:0 1px 3px rgba(0,0,0,.18); transition:transform .3s var(--ease); }
+.switch{ position:relative; width:50px; height:30px; border-radius:99px; background:var(--off); flex:none; transition:background .25s; }
+.switch::after{ content:""; position:absolute; top:3px; left:3px; width:24px; height:24px; border-radius:50%; background:var(--knob); box-shadow:0 1px 3px rgba(0,0,0,.18); transition:transform .3s var(--ease); }
 .switch[aria-checked="true"]{ background:var(--btn); }
-.switch[aria-checked="true"]::after{ transform:translateX(20px); }
+.switch[aria-checked="true"]::after{ transform:translateX(20px); background:var(--btn-ink); }
 .switch-row{ display:flex; align-items:center; justify-content:space-between; gap:12px; padding:14px 16px; background:var(--bg); border-radius:18px; }
 .switch-row b{ font-weight:600; }
 
@@ -390,7 +414,7 @@ html[data-anim="none"] *, html[data-anim="none"] *::before, html[data-anim="none
 
 /* Mémoire / signalement / animation */
 #report-text{ width:100%; min-height:110px; resize:none; border:1px solid var(--line); border-radius:18px; background:var(--field); padding:12px 14px; outline:0; }
-#report-text:focus{ border-color:#d0c2a8; }
+#report-text:focus{ border-color:var(--focus); }
 .report-meta{ display:flex; justify-content:space-between; font-size:12.5px; color:var(--muted); margin:6px 4px 12px; }
 .warn{ font-size:12.5px; color:var(--muted); margin:12px 2px 0; }
 .anim-list{ display:flex; flex-direction:column; gap:8px; }
@@ -418,20 +442,20 @@ html:not([data-anim="none"]) .ic-bounce .b-ball{ animation:ic-bounce 1.3s cubic-
 .prof-name{ border:0; outline:0; background:transparent; text-align:center; font-size:21px; font-weight:600; width:100%; max-width:300px; padding:4px; border-radius:10px; }
 .prof-name:focus{ background:var(--bg-2); }
 .prof-hint{ font-size:12.5px; color:var(--muted); }
-#cx-viewer-code{ flex:1; margin:0 16px; overflow:auto; background:#f2ebdd; border-radius:18px; padding:14px; font-family:ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size:13px; line-height:1.55; white-space:pre; }
+#cx-viewer-code{ flex:1; margin:0 16px; overflow:auto; background:var(--code); border-radius:18px; padding:14px; font-family:ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size:13px; line-height:1.55; white-space:pre; }
 #cx-viewer-foot{ padding:12px 16px calc(var(--safe-b) + 14px); }
 .cx-head-tx{ display:flex; flex-direction:column; min-width:0; }
 .cx-head-tx b{ font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 .cx-head-tx small{ color:var(--muted); font-size:12.5px; }
 
 /* Visionneuse d'image */
-#img-lightbox{ position:fixed; inset:0; z-index:80; background:rgba(246,240,228,.92); -webkit-backdrop-filter:blur(14px); backdrop-filter:blur(14px); display:flex; flex-direction:column; align-items:center; justify-content:center; gap:16px; padding:20px; opacity:0; pointer-events:none; transition:opacity .25s; }
+#img-lightbox{ position:fixed; inset:0; z-index:80; background:var(--glass); -webkit-backdrop-filter:blur(14px); backdrop-filter:blur(14px); display:flex; flex-direction:column; align-items:center; justify-content:center; gap:16px; padding:20px; opacity:0; pointer-events:none; transition:opacity .25s; }
 #img-lightbox.show{ opacity:1; pointer-events:auto; }
 #img-lightbox img{ max-width:100%; max-height:76dvh; border-radius:18px; box-shadow:var(--shadow-lg); }
 .lb-bar{ display:flex; gap:10px; }
 
 /* ---------- Petites fenêtres centrées ---------- */
-.dlg{ position:fixed; inset:0; z-index:90; display:flex; align-items:center; justify-content:center; padding:24px; background:rgba(40,30,18,.26); opacity:0; pointer-events:none; transition:opacity .22s; }
+.dlg{ position:fixed; inset:0; z-index:90; display:flex; align-items:center; justify-content:center; padding:24px; background:var(--dim); opacity:0; pointer-events:none; transition:opacity .22s; }
 .dlg.show{ opacity:1; pointer-events:auto; }
 .dlg-box{ width:100%; max-width:360px; background:var(--card); border-radius:26px; box-shadow:var(--shadow-lg); padding:24px 20px 18px; text-align:center; transform:scale(.94) translateY(6px); transition:transform .3s var(--ease); }
 .dlg.show .dlg-box{ transform:none; }
@@ -439,10 +463,10 @@ html:not([data-anim="none"]) .ic-bounce .b-ball{ animation:ic-bounce 1.3s cubic-
 .dlg-box p{ margin:0 0 18px; color:var(--ink-2); font-size:14.5px; }
 .dlg-actions{ display:flex; gap:8px; }
 .dlg-actions > *{ flex:1; }
-.danger-btn{ background:var(--danger) !important; color:#fff !important; }
+.danger-btn{ background:var(--danger-btn) !important; color:#fff !important; }
 .dlg-logo{ width:52px; height:52px; border-radius:16px; background:var(--bg-2); display:grid; place-items:center; margin:0 auto 14px; }
 .dlg-logo svg{ width:30px; height:30px; }
-.dlg-logo.red{ background:#f3ddd6; color:var(--danger); }
+.dlg-logo.red{ background:var(--danger-bg); color:var(--danger); }
 .dlg-logo.red svg{ width:26px; }
 
 /* Menu appui long sur un message, et menu des 3 points (discussion ouverte) */
@@ -460,13 +484,13 @@ html:not([data-anim="none"]) .ic-bounce .b-ball{ animation:ic-bounce 1.3s cubic-
 
 /* ---------- Notification (style iPhone) ---------- */
 #top-notice{ position:fixed; z-index:9500; top:calc(var(--safe-t) + 10px); left:50%; width:min(calc(100% - 20px), 420px); display:flex; align-items:center; gap:12px; padding:12px 14px; border-radius:24px;
-  background:rgba(251,248,241,.86); -webkit-backdrop-filter:blur(22px) saturate(160%); backdrop-filter:blur(22px) saturate(160%);
-  box-shadow:0 10px 34px rgba(60,45,25,.18), 0 1px 3px rgba(60,45,25,.08);
+  background:var(--glass-2); -webkit-backdrop-filter:blur(22px) saturate(160%); backdrop-filter:blur(22px) saturate(160%);
+  box-shadow:var(--shadow-lg);
   transform:translate(-50%, calc(-100% - 30px)); opacity:0; pointer-events:none; transition:transform .55s cubic-bezier(.3,1.35,.5,1), opacity .25s; touch-action:none; }
 #top-notice.show{ transform:translate(-50%, 0); opacity:1; pointer-events:auto; }
 #top-notice .tn-ic{ width:38px; height:38px; border-radius:11px; background:var(--btn); color:var(--btn-ink); display:grid; place-items:center; flex:none; }
 #top-notice .tn-ic svg{ width:24px; height:24px; }
-#top-notice.error .tn-ic{ background:var(--danger); color:#fff; }
+#top-notice.error .tn-ic{ background:var(--danger-btn); color:#fff; }
 #top-notice .tn-tx{ flex:1; min-width:0; display:flex; flex-direction:column; }
 #top-notice .tn-top{ display:flex; justify-content:space-between; gap:8px; }
 #top-notice .tn-title{ font-weight:600; font-size:14.5px; }
@@ -480,7 +504,7 @@ html:not([data-anim="none"]) .ic-bounce .b-ball{ animation:ic-bounce 1.3s cubic-
 #cam-panel{ position:absolute; inset:max(16px, var(--safe-t)) 12px max(16px, var(--safe-b)); border-radius:28px; overflow:hidden; background:#000; }
 #cam-video{ width:100%; height:100%; object-fit:cover; }
 #cam-video.mirror{ transform:scaleX(-1); }
-.cam-side{ position:absolute; top:14px; width:44px; height:44px; border-radius:50%; background:rgba(251,248,241,.9); color:var(--ink); display:grid; place-items:center; }
+.cam-side{ position:absolute; top:14px; width:44px; height:44px; border-radius:50%; background:var(--glass-2); color:var(--ink); display:grid; place-items:center; }
 .cam-side svg{ width:20px; height:20px; }
 #cam-flip{ right:14px; } #cam-close{ left:14px; }
 #cam-bar{ position:absolute; left:0; right:0; bottom:22px; display:flex; justify-content:center; }
@@ -535,19 +559,18 @@ html.nx-locked .dlg{ opacity:0 !important; visibility:hidden !important; pointer
 .hc-steps b{ display:block; font-size:15.5px; font-weight:600; line-height:1.55; }
 .hc-steps em{ display:block; font-style:normal; font-size:14.5px; font-weight:600; color:var(--ink-2); }
 .hc-steps p{ margin:3px 0 0; font-size:14px; line-height:1.45; color:var(--muted); }
-.hc-steps li.grave::before{ background:var(--danger); color:#fff; }
+.hc-steps li.grave::before{ background:var(--danger-btn); color:#fff; }
 .hc-steps li.grave em{ color:var(--danger); }
 .hc-steps li.here::before{ background:var(--btn); color:var(--btn-ink); }
-.hc-steps li.grave.here::before{ background:var(--danger); color:#fff; }
+.hc-steps li.grave.here::before{ background:var(--danger-btn); color:#fff; }
 .hc-here{ display:none; margin-top:8px; padding:3px 11px; border-radius:99px; background:var(--btn); color:var(--btn-ink); font-size:12.5px; font-weight:600; }
 .hc-steps li.here .hc-here{ display:inline-block; }
-.hc-grave{ background:#f3ddd6; border-radius:20px; padding:18px 18px 16px; }
+.hc-grave{ background:var(--danger-bg); border-radius:20px; padding:18px 18px 16px; }
 .hc-grave b{ display:block; font-size:16px; font-weight:600; color:var(--danger); }
 .hc-grave p{ margin:6px 0 0; font-size:14.5px; line-height:1.5; color:var(--ink); }
 .nx-page ul{ margin-top:0; margin-bottom:0; padding-left:20px; }
 .nx-page ul li{ margin:0 0 8px; font-size:15px; line-height:1.5; color:var(--ink-2); }
 .hc-grave ul{ margin-top:10px; } .hc-grave ul li{ margin-bottom:5px; font-size:14.5px; color:var(--ink); }
-.hc-faq details + details{ border-top:1px solid var(--line); }
 .hc-faq summary{ display:flex; align-items:center; gap:12px; padding:15px 18px; font-size:15px; font-weight:600; line-height:1.4; cursor:pointer; list-style:none; }
 .hc-faq summary::-webkit-details-marker{ display:none; }
 .hc-faq summary::after{ content:""; flex:none; margin-left:auto; width:8px; height:8px; border-right:2px solid var(--muted); border-bottom:2px solid var(--muted); transform:translateY(-2px) rotate(45deg); transition:transform .25s var(--ease); }
@@ -590,7 +613,7 @@ html.nx-locked .dlg{ opacity:0 !important; visibility:hidden !important; pointer
 #eff-list .opt{ padding:17px 18px; }
 #eff-list .opt .opt-tx b{ font-size:16.5px; display:flex; align-items:center; }
 /* Petite bulle rouge : le niveau Élevé est fermé (voir PEUT.eleve) */
-.eff-closed{ margin:12px 2px 4px; padding:9px 14px; border-radius:16px; background:var(--danger); color:#fff; font-size:12.5px; font-weight:500; line-height:1.4; }
+.eff-closed{ margin:12px 2px 4px; padding:9px 14px; border-radius:16px; background:var(--danger-btn); color:#fff; font-size:12.5px; font-weight:500; line-height:1.4; }
 .eff-closed[hidden]{ display:none; }
 .seg button:disabled{ opacity:.45; }
 .pane-note{ margin:0 6px 16px; color:var(--ink-2); font-size:14px; line-height:1.5; }
@@ -605,11 +628,11 @@ html.nx-locked .dlg{ opacity:0 !important; visibility:hidden !important; pointer
 /* Bulle de texte de la mascotte */
 #mascot-bubble{ position:absolute; z-index:17; left:0; top:0; pointer-events:none; visibility:hidden; }
 #mascot-bubble.show{ visibility:visible; }
-#mascot-bubble .mb-in{ position:relative; max-width:138px; padding:4px 9px 5px; border-radius:11px; background:#ece1cc; color:var(--ink);
+#mascot-bubble .mb-in{ position:relative; max-width:138px; padding:4px 9px 5px; border-radius:11px; background:var(--bubble); color:var(--ink);
   font-size:12px; font-weight:500; line-height:1.3;
   transform-origin:var(--tail, 50%) 100%; opacity:0; transform:scale(.6) translateY(6px); }
 #mascot-bubble.show .mb-in{ animation:mb-pop .42s cubic-bezier(.3,1.55,.5,1) forwards; }
-#mascot-bubble .mb-in::after{ content:""; position:absolute; left:calc(var(--tail, 50%) - 4px); bottom:-4px; width:8px; height:8px; background:#ece1cc; border-radius:2px;
+#mascot-bubble .mb-in::after{ content:""; position:absolute; left:calc(var(--tail, 50%) - 4px); bottom:-4px; width:8px; height:8px; background:var(--bubble); border-radius:2px;
   transform:rotate(45deg); z-index:-1; }
 #mascot-bubble .mb-tx{ position:relative; }
 #mascot-bubble .mb-ghost{ visibility:hidden; }
@@ -633,19 +656,14 @@ html.nx-locked .dlg{ opacity:0 !important; visibility:hidden !important; pointer
 /* ---------- Paramètres : lignes compactes ---------- */
 #settings-modal .page-body{ padding-top:12px; }
 #settings-modal .page-body > *{ max-width:480px; }
-#settings-modal .grp{ border-radius:18px; margin-bottom:12px; }
-#settings-modal .opt{ padding:9px 12px; gap:12px; min-height:52px; }
-#settings-modal .opt .opt-ic{ width:32px; height:32px; border-radius:10px; }
-#settings-modal .opt .opt-ic svg{ width:17px; height:17px; }
-#settings-modal .opt .opt-tx b{ font-size:15.5px; }
+#settings-modal .opt, #security-page .opt, #monnexo-page .opt{ padding:12px 18px; gap:16px; min-height:62px; }
+#settings-modal .opt .opt-tx b, #security-page .opt .opt-tx b, #monnexo-page .opt .opt-tx b{ font-size:17px; }
 #settings-modal .opt .opt-val{ font-size:14px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:48%; }
-#settings-modal .opt .opt-chev{ width:15px; height:15px; margin-left:-4px; }
-.opt-ic.av{ border-radius:50% !important; overflow:hidden; }
+.opt-ic.av{ border-radius:50%; overflow:hidden; background:var(--bg-3); }
 .opt-ic.av img{ width:100%; height:100%; object-fit:cover; }
 .opt-ic.av .nx-n{ width:20px !important; height:20px !important; }
 
 /* Mémoire */
-.grp .switch-row + .switch-row{ border-top:1px solid var(--line); }
 .sheet-foot{ margin:2px 6px 4px; color:var(--muted); font-size:13px; line-height:1.45; }
 
 /* Compte */
@@ -654,11 +672,10 @@ html.nx-locked .dlg{ opacity:0 !important; visibility:hidden !important; pointer
 #sheet-compte .prof-name:focus{ background:var(--bg-2); }
 #sheet-compte .avatar-edit{ border-color:var(--card); }
 .acc-row{ display:flex; align-items:center; justify-content:space-between; gap:14px; padding:13px 16px; font-size:15px; }
-.acc-row + .acc-row{ border-top:1px solid var(--line); }
 .acc-row span{ color:var(--ink-2); flex:none; }
 .acc-row b{ font-weight:600; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 .acc-del{ display:block; width:100%; height:48px; border-radius:16px; background:var(--bg); color:var(--danger); font-weight:600; font-size:15px; transition:background .2s; }
-.acc-del:active{ background:#f3ddd6; }
+.acc-del:active{ background:var(--danger-bg); }
 
 /* ---------- Création de compte (premier lancement) ---------- */
 #auth{ position:fixed; left:0; right:0; top:0; height:100%; z-index:85; background:var(--bg); display:none; flex-direction:column; align-items:center;
@@ -685,8 +702,7 @@ html.no-account #auth{ display:flex; }
 .au-pane h1 em, .au-pane h2 em{ font-style:normal; color:var(--accent); }
 .au-input{ width:100%; height:56px; border:1.5px solid var(--line); outline:0; border-radius:18px; background:var(--field);
   padding:0 18px; font-size:17px; transition:border-color .2s; }
-.au-input:focus{ border-color:#d8c9ad; }
-.au-input::placeholder{ color:#a99d8b; }
+.au-input:focus{ border-color:var(--focus); }
 .au-input.bad{ border-color:rgba(184,68,47,.5); animation:au-shake .36s; }
 @keyframes au-shake{ 20%,60%{ transform:translateX(-5px); } 40%,80%{ transform:translateX(5px); } }
 .au-err{ margin:-4px 6px 0; min-height:0; color:var(--danger); font-size:13.5px; }
@@ -738,11 +754,6 @@ html.no-account #auth{ display:flex; }
 .sec-hero-ic svg{ width:100%; height:100%; stroke-width:1.5; }
 .sec-hero h1{ margin:0 0 10px; font-size:27px; font-weight:600; line-height:1.2; letter-spacing:-.3px; color:var(--ink); }
 .sec-hero p{ margin:0; color:var(--ink-2); font-size:15.5px; line-height:1.5; max-width:32ch; }
-#security-page .grp{ border-radius:18px; margin-bottom:14px; }
-#security-page .opt{ padding:12px 12px; gap:12px; min-height:60px; }
-#security-page .opt .opt-ic{ width:34px; height:34px; border-radius:11px; }
-#security-page .opt .opt-ic svg{ width:18px; height:18px; }
-#security-page .opt .opt-chev{ width:15px; height:15px; }
 .sh-hero{ display:flex; flex-direction:column; align-items:center; text-align:center; padding:2px 6px 20px; }
 .sh-hero-ic{ width:54px; height:54px; color:var(--accent); margin-bottom:12px; }
 .sh-hero-ic svg{ width:100%; height:100%; stroke-width:1.5; }
@@ -766,8 +777,7 @@ html.no-account #auth{ display:flex; }
 .st-panel{ margin-top:8px; padding:16px; border:1px solid var(--line); border-radius:26px; background:var(--card); }
 #studio-fun{ margin:0 2px 10px; font-size:15px; line-height:1.45; color:var(--ink-2); }
 #studio-text{ display:block; width:100%; min-height:98px; resize:none; border:1px solid var(--line); border-radius:18px; background:var(--field); padding:11px 14px; outline:0; font-size:16px; line-height:1.45; }
-#studio-text:focus{ border-color:#d0c2a8; }
-#studio-text::placeholder{ color:#a99d8b; }
+#studio-text:focus{ border-color:var(--focus); }
 .st-lab{ margin:14px 4px 7px; font-size:13.5px; font-weight:600; color:var(--muted); }
 #studio-seg[data-on="1"] .seg-pill{ transform:translateX(calc(100% + 4px)); }
 #studio-seg[data-on="2"] .seg-pill{ transform:translateX(calc(200% + 8px)); }
@@ -775,10 +785,9 @@ html.no-account #auth{ display:flex; }
 
 /* Recherche de discussion */
 .sr-field{ flex:1; min-width:0; display:flex; align-items:center; gap:10px; height:46px; padding:0 16px; border:1px solid var(--line); border-radius:23px; background:var(--field); }
-.sr-field:focus-within{ border-color:#d8c9ad; }
+.sr-field:focus-within{ border-color:var(--focus); }
 .sr-field svg{ flex:none; width:20px; height:20px; color:var(--muted); }
 #search-input{ flex:1; min-width:0; border:0; outline:0; background:none; font-size:16px; }
-#search-input::placeholder{ color:#a99d8b; }
 #search-input::-webkit-search-cancel-button{ display:none; }
 .sr-title{ margin:8px auto 10px; padding:0 4px; font-size:14px; font-weight:600; color:var(--muted); }
 .sr-item{ display:block; width:100%; margin-bottom:10px; padding:14px 17px 15px; border:1px solid var(--line); border-radius:20px; background:var(--card); text-align:left; transition:background .2s, transform .2s var(--ease); }
@@ -787,11 +796,11 @@ html.no-account #auth{ display:flex; }
 .sr-top b{ flex:1; min-width:0; font-size:17px; font-weight:600; line-height:1.35; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 .sr-top small{ flex:none; font-size:13px; color:var(--muted); }
 .sr-snip{ display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; overflow:hidden; margin-top:4px; font-size:15px; line-height:1.45; color:var(--ink-2); overflow-wrap:anywhere; }
-.sr-item mark{ padding:0 2px; border-radius:4px; background:#edd3b4; color:var(--ink); }
+.sr-item mark{ padding:0 2px; border-radius:4px; background:var(--mark); color:var(--ink); }
 .sr-none{ margin:36px auto; text-align:center; font-size:15.5px; line-height:1.5; color:var(--ink-2); }
 .sr-foot{ margin:14px auto 0; text-align:center; font-size:13px; color:var(--muted); }
 .msg-row.found .bubble{ animation:sr-found 2.2s ease; }
-@keyframes sr-found{ 0%,55%{ background:#edd3b4; box-shadow:0 0 0 6px #edd3b4; border-radius:14px; } }
+@keyframes sr-found{ 0%,55%{ background:var(--mark); box-shadow:0 0 0 6px var(--mark); border-radius:14px; } }
 
 /* Centre de messagerie (cloche du menu) : cartes image + titre + résumé + date, puis le texte entier */
 .page-head.mid h2{ flex:1; text-align:center; padding-right:58px; font-size:20px; }   /* 58 = bouton retour + écart : le titre reste au milieu */
@@ -838,7 +847,6 @@ html.no-account #auth{ display:flex; }
 .tech-spec dt{ color:var(--ink-2); }
 .tech-spec dd{ margin:0; text-align:right; color:var(--ink); font-variant-numeric:tabular-nums; }
 /* Sélecteur de modèles : pas de traits entre les modèles, un peu plus d'espace à la place */
-#model-list .opt + .opt{ border-top:0; }
 #model-list .opt{ padding:19px 18px; }
 #sheet-model:not(.eff-open) .sheet-head{ display:none; }
 /* Benchmark (Informations techniques) */
@@ -875,10 +883,7 @@ html.no-account #auth{ display:flex; }
 .bench-img img{ display:block; width:100%; height:auto; border-radius:16px; border:1px solid var(--line); }
 #sheet-donnees .grp{ margin-bottom:10px; }
 .opt.danger b{ color:var(--danger); }
-.opt.danger .opt-ic{ color:var(--danger); background:#f3ddd6; }
-.mem-perso{ margin:14px 0 4px; }
-#perso-text{ width:100%; min-height:130px; resize:none; border:1px solid var(--line); border-radius:18px; background:var(--field); padding:12px 14px; outline:0; line-height:1.5; }
-#perso-text:focus{ border-color:#d0c2a8; }
+.opt.danger .opt-ic{ color:var(--danger); }
 /* Petit badge en haut d'un chat éphémère / verrouillé */
 .chat-mode{ display:flex; align-items:center; justify-content:center; gap:7px; width:max-content; max-width:100%; margin:0 auto 18px !important; padding:7px 14px; border-radius:999px; background:var(--bg-2); color:var(--ink-2); font-size:13px; line-height:1.3; }
 .chat-mode svg{ width:16px; height:16px; color:var(--accent); flex:none; }
@@ -916,12 +921,12 @@ html.no-account #auth{ display:flex; }
 .lib-selecting .lib-img{ cursor:pointer; }
 .lib-img.sel{ transform:scale(.93); }
 .lib-img.sel::after{ content:""; position:absolute; inset:0; border:3px solid var(--btn); border-radius:14px; pointer-events:none; }
-.lib-check{ position:absolute; top:8px; right:8px; width:24px; height:24px; border-radius:50%; background:rgba(251,248,241,.85); border:1.5px solid rgba(36,32,27,.25); display:none; place-items:center; color:var(--btn-ink); }
+.lib-check{ position:absolute; top:8px; right:8px; width:24px; height:24px; border-radius:50%; background:var(--glass-2); border:1.5px solid var(--muted); display:none; place-items:center; color:var(--btn-ink); }
 .lib-check svg{ width:14px; height:14px; opacity:0; }
 .lib-selecting .lib-check{ display:grid; }
 .sel .lib-check{ background:var(--btn); border-color:var(--btn); }
 .sel .lib-check svg{ opacity:1; }
-.lib-pin{ position:absolute; top:8px; left:8px; width:24px; height:24px; border-radius:50%; background:rgba(251,248,241,.92); display:grid; place-items:center; }
+.lib-pin{ position:absolute; top:8px; left:8px; width:24px; height:24px; border-radius:50%; background:var(--glass-2); display:grid; place-items:center; }
 .lib-pin svg{ width:13px; height:13px; fill:var(--accent); }
 .cx-file.lib-file{ -webkit-touch-callout:none; user-select:none; -webkit-user-select:none; }
 .cx-file.lib-file .cx-file-tx{ flex:1; }
@@ -932,18 +937,30 @@ html.no-account #auth{ display:flex; }
 /* ---------- Informations techniques : tout est carré, aucun coin arrondi ---------- */
 #tech-page .tech-card, #tech-page .bench-ic, #tech-page .bench-bar, #tech-page .bench-bar i, #tech-page .bench-tbl-wrap, #tech-page .bench-img img{ border-radius:0; }
 
-/* ---------- Mémoire : les outils grisés expliquent pourquoi ---------- */
-.mem-row{ display:flex; align-items:center; gap:14px; padding:14px 18px; }
-.mem-row + .mem-row{ border-top:1px solid var(--line); }
+/* ---------- Lignes avec un interrupteur (Mémoire, Mon Nexo, Bien-être) ---------- */
+.mem-row{ display:flex; align-items:center; gap:16px; padding:16px 18px; }
 .mem-tx{ flex:1; min-width:0; display:flex; flex-direction:column; }
-.mem-tx b{ font-weight:600; font-size:15.5px; }
+.mem-tx b{ font-weight:600; font-size:17px; line-height:1.35; }
 .mem-tx small{ margin-top:3px; color:var(--muted); font-size:13px; line-height:1.4; }
 .mem-tx small:empty{ display:none; }
-.mem-row.off .mem-tx b, .mem-row.off .switch, .mem-row.off .opt-val, .mem-row.off .opt-chev{ opacity:.42; }
+.mem-row.off .mem-tx b, .mem-row.off .switch{ opacity:.42; }
 .mem-row.off .switch{ cursor:default; }
-button.mem-row{ width:100%; text-align:left; }
-.mem-row .opt-val{ color:var(--muted); font-size:14px; }
-.mem-row .opt-chev{ width:16px; height:16px; color:var(--muted); flex:none; }
+
+/* ---------- Mon Nexo ---------- */
+#monnexo-page{ z-index:55; }
+#usage-page{ z-index:56; }
+#monnexo-page .page-body{ padding-top:0; }
+#monnexo-page .page-body > *{ max-width:480px; }
+#monnexo-page .sec-hero{ padding-bottom:22px; }
+#monnexo-page .sec-hero h1{ margin:0; }
+#monnexo-page .grp-label{ display:block; }
+.mn-desc{ margin-bottom:22px; padding:6px 6px 8px; border:1.5px solid transparent; border-radius:22px; background:var(--card); transition:border-color .2s; }
+.mn-desc:focus-within{ border-color:var(--focus); }
+#perso-text{ display:block; width:100%; min-height:112px; resize:none; border:0; outline:0; background:none; padding:10px 12px 4px; font-size:16.5px; line-height:1.5; }
+.mn-foot{ display:flex; align-items:center; justify-content:space-between; gap:12px; padding:2px 2px 0 12px; font-size:13.5px; color:var(--muted); font-variant-numeric:tabular-nums; }
+.mn-foot .primary-btn{ height:42px; padding:0 18px; }
+.mn-hint{ margin:-6px auto 16px; padding:0 8px; font-size:14px; line-height:1.45; color:var(--ink-2); }
+.mn-empty{ padding-top:30vh; text-align:center; font-size:16px; color:var(--muted); }
 
 /* ---------- Mains qui tiennent un cœur (pixel art) ---------- */
 .nx-hands{ display:block; width:100%; height:auto; overflow:visible; }
@@ -954,7 +971,7 @@ button.mem-row{ width:100%; text-align:left; }
 #wellbeing-page{ z-index:55; }
 #wellbeing-page .page-body{ padding-top:0; }
 #wellbeing-page .page-body > *{ max-width:440px; }
-#wellbeing-page .grp{ border-radius:18px; margin-bottom:12px; }
+#wellbeing-page .wb-set .grp{ gap:0; }
 .wb-hero{ display:flex; flex-direction:column; align-items:center; padding:0 0 20px; }
 .wb-hero .wb-hands{ width:132px; }
 .wb-hero h1{ margin:14px 0 0; font-size:27px; font-weight:600; line-height:1.2; letter-spacing:-.3px; }
@@ -991,7 +1008,7 @@ button.mem-row{ width:100%; text-align:left; }
 /* Temps fixe atteint : notification en grand écran */
 #wb-stop{ position:fixed; inset:0; z-index:9000; display:none; flex-direction:column; align-items:center; overflow:hidden; text-align:center; outline:0;
   padding:calc(var(--safe-t) + 20px) 26px calc(var(--safe-b) + 24px);
-  background:radial-gradient(120% 70% at 50% 34%, #fdf3e6 0%, #f8e6d6 38%, #f0d5c5 72%, #e9c7b6 100%); }
+  background:radial-gradient(120% 70% at 50% 34%, var(--card) 0%, var(--bg) 46%, var(--bg-3) 100%); }
 #wb-stop.show{ display:flex; animation:wb-in .5s ease both; }
 #wb-stop.leaving{ animation:wb-out .35s ease both; pointer-events:none; }
 @keyframes wb-in{ from{ opacity:0; } }
@@ -1006,8 +1023,8 @@ button.mem-row{ width:100%; text-align:left; }
 .wbs-tx p{ margin:12px 0 0; font-size:18px; color:var(--ink-2); }
 .wbs-act{ position:relative; flex:none; width:100%; max-width:400px; display:flex; flex-direction:column; gap:10px; }
 .wbs-act button{ height:56px; font-size:16.5px; }
-.wbs-act .ghost-btn{ background:rgba(255, 253, 248, .6); }
-.wbs-act .ghost-btn:active{ background:rgba(255, 253, 248, .9); }
+.wbs-act .ghost-btn{ background:var(--glass-2); }
+.wbs-act .ghost-btn:active{ background:var(--card); }
 .wbs-hearts{ position:absolute; inset:0; pointer-events:none; overflow:hidden; }
 .wbs-hearts i{ position:absolute; bottom:-40px; width:18px; height:16px; color:#d98672; opacity:0; animation:wb-float 9s linear infinite; }
 .wbs-hearts svg{ display:block; width:100%; height:100%; }
@@ -1073,11 +1090,11 @@ button.mem-row{ width:100%; text-align:left; }
      ===================================================================== -->
 <div id="intro" aria-hidden="true">
 <style>
-#intro{ position:fixed; inset:0; z-index:2147483000; display:grid; place-items:center; background:#1d1a16; transition:opacity .5s cubic-bezier(.7,0,.3,1), visibility .5s; }
+#intro{ position:fixed; inset:0; z-index:2147483000; display:grid; place-items:center; background:var(--intro); transition:opacity .5s cubic-bezier(.7,0,.3,1), visibility .5s; }
 #intro.fade-out{ opacity:0; visibility:hidden; pointer-events:none; }
 #intro svg{ width:min(42vw,240px); height:auto; overflow:visible; opacity:0; }
-#intro .ni-fill{ fill:#f6f0e4; opacity:0; }
-#intro .ni-line{ fill:none; stroke:#f6f0e4; stroke-width:.9; stroke-dasharray:1; stroke-dashoffset:1; }
+#intro .ni-fill{ fill:var(--intro-ink); opacity:0; }
+#intro .ni-line{ fill:none; stroke:var(--intro-ink); stroke-width:.9; stroke-dasharray:1; stroke-dashoffset:1; }
 #intro .ni-shine{ transform:translateX(-60px); }
 #intro.play svg{ opacity:1; animation:ni-zoom 2.5s cubic-bezier(.2,.8,.2,1) both; }
 #intro.play .ni-line{ animation:ni-draw 1.1s cubic-bezier(.65,0,.35,1) .1s forwards, ni-hide .3s ease 1.35s forwards; }
@@ -1177,22 +1194,51 @@ button.mem-row{ width:100%; text-align:left; }
     <div class="page-head"><button class="round-btn" id="settings-close-btn" type="button" aria-label="Retour"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19.75 10.88L19.75 13.12L15.45 13.12L6.17 12.57L6.33 12.22L12.89 18.56L12.02 19.52L4.25 12.55L4.25 11.45L12.02 4.48L12.89 5.44L6.33 11.78L6.17 11.43L15.45 10.88Z"/></svg></button><h2>Paramètres</h2></div>
     <div class="page-body">
       <div class="grp">
-        <button class="opt" type="button" data-sheet="compte"><span class="opt-ic av"><span id="set-av-logo" data-logo></span><img id="set-av-img" alt="" hidden></span><span class="opt-tx"><b>Compte</b></span><span class="opt-val" id="val-compte">Utilisateur</span><svg class="opt-chev" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.41 11.26L17.41 12.74L7.49 18.2L6.59 16.49L16 11.57L16 12.43L6.59 7.51L7.49 5.8Z"/></svg></button>
+        <button class="opt" type="button" data-sheet="compte"><span class="opt-ic av"><span id="set-av-logo" data-logo></span><img id="set-av-img" alt="" hidden></span><span class="opt-tx"><b>Compte</b></span><span class="opt-val" id="val-compte">Utilisateur</span></button>
       </div>
       <div class="grp-label">Confidentialité</div>
       <div class="grp">
-        <button class="opt" type="button" id="security-row"><span class="opt-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.8l7.2 2.9v5.6c0 4.7-3.1 8.3-7.2 9.9-4.1-1.6-7.2-5.2-7.2-9.9V5.7z"/><path d="M8.7 12.1l2.3 2.3 4.3-4.6"/></svg></span><span class="opt-tx"><b>Confidentialité et sécurité</b></span><svg class="opt-chev" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.41 11.26L17.41 12.74L7.49 18.2L6.59 16.49L16 11.57L16 12.43L6.59 7.51L7.49 5.8Z"/></svg></button>
+        <button class="opt" type="button" id="security-row"><span class="opt-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.8l7.2 2.9v5.6c0 4.7-3.1 8.3-7.2 9.9-4.1-1.6-7.2-5.2-7.2-9.9V5.7z"/><path d="M8.7 12.1l2.3 2.3 4.3-4.6"/></svg></span><span class="opt-tx"><b>Confidentialité et sécurité</b></span></button>
       </div>
       <div class="grp-label">NEXO</div>
       <div class="grp">
-        <button class="opt" type="button" data-sheet="memoire"><span class="opt-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5.2V19.6"/><path d="M12 5.2A2.9 2.9 0 0 0 6.6 4.4 3 3 0 0 0 4.4 8.6a3.4 3.4 0 0 0 .2 5.8 3.1 3.1 0 0 0 3 4.6A2.6 2.6 0 0 0 12 19.6"/><path d="M12 5.2a2.9 2.9 0 0 1 5.4-.8 3 3 0 0 1 2.2 4.2 3.4 3.4 0 0 1-.2 5.8 3.1 3.1 0 0 1-3 4.6 2.6 2.6 0 0 1-4.4.6"/><path d="M8.4 9.2a2.3 2.3 0 0 1 1.6 2"/><path d="M15.6 9.2a2.3 2.3 0 0 0-1.6 2"/><path d="M7.6 14.4h1.6"/><path d="M16.4 14.4h-1.6"/></svg></span><span class="opt-tx"><b>Mémoire</b></span><span class="opt-val" id="val-memoire">Activée</span><svg class="opt-chev" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.41 11.26L17.41 12.74L7.49 18.2L6.59 16.49L16 11.57L16 12.43L6.59 7.51L7.49 5.8Z"/></svg></button>
-        <button class="opt" type="button" id="wellbeing-row"><span class="opt-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 11.9 8.5 8.5a2.4 2.4 0 0 1 3.5-3.2 2.4 2.4 0 0 1 3.5 3.2z"/><path d="M2.6 10.4a1.25 1.25 0 0 1 2.5 0v4.1l3.7 3.1c.9.8 1.4 1.8 1.4 3v1"/><path d="M2.6 10.4v6c0 .9.35 1.7 1 2.3l1.9 1.9v1"/><path d="M21.4 10.4a1.25 1.25 0 0 0-2.5 0v4.1l-3.7 3.1c-.9.8-1.4 1.8-1.4 3v1"/><path d="M21.4 10.4v6c0 .9-.35 1.7-1 2.3l-1.9 1.9v1"/></svg></span><span class="opt-tx"><b>Bien-être</b></span><span class="opt-val" id="val-wellbeing"></span><svg class="opt-chev" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.41 11.26L17.41 12.74L7.49 18.2L6.59 16.49L16 11.57L16 12.43L6.59 7.51L7.49 5.8Z"/></svg></button>
-        <button class="opt" type="button" data-sheet="report"><span class="opt-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><path d="M4 22v-7"/></svg></span><span class="opt-tx"><b>Signaler un problème</b></span><svg class="opt-chev" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.41 11.26L17.41 12.74L7.49 18.2L6.59 16.49L16 11.57L16 12.43L6.59 7.51L7.49 5.8Z"/></svg></button>
+        <button class="opt" type="button" id="monnexo-row"><span class="opt-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.2 4.6h3.6"/><path d="M12 4.6v2.9"/><path d="M4 16.1a8 8 0 0 1 16 0z"/><path d="M3 19.7h18"/></svg></span><span class="opt-tx"><b>Mon Nexo</b></span></button>
+        <button class="opt" type="button" data-sheet="memoire"><span class="opt-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5.2V19.6"/><path d="M12 5.2A2.9 2.9 0 0 0 6.6 4.4 3 3 0 0 0 4.4 8.6a3.4 3.4 0 0 0 .2 5.8 3.1 3.1 0 0 0 3 4.6A2.6 2.6 0 0 0 12 19.6"/><path d="M12 5.2a2.9 2.9 0 0 1 5.4-.8 3 3 0 0 1 2.2 4.2 3.4 3.4 0 0 1-.2 5.8 3.1 3.1 0 0 1-3 4.6 2.6 2.6 0 0 1-4.4.6"/><path d="M8.4 9.2a2.3 2.3 0 0 1 1.6 2"/><path d="M15.6 9.2a2.3 2.3 0 0 0-1.6 2"/><path d="M7.6 14.4h1.6"/><path d="M16.4 14.4h-1.6"/></svg></span><span class="opt-tx"><b>Mémoire</b></span><span class="opt-val" id="val-memoire">Activée</span></button>
+        <button class="opt" type="button" id="wellbeing-row"><span class="opt-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 11.9 8.5 8.5a2.4 2.4 0 0 1 3.5-3.2 2.4 2.4 0 0 1 3.5 3.2z"/><path d="M2.6 10.4a1.25 1.25 0 0 1 2.5 0v4.1l3.7 3.1c.9.8 1.4 1.8 1.4 3v1"/><path d="M2.6 10.4v6c0 .9.35 1.7 1 2.3l1.9 1.9v1"/><path d="M21.4 10.4a1.25 1.25 0 0 0-2.5 0v4.1l-3.7 3.1c-.9.8-1.4 1.8-1.4 3v1"/><path d="M21.4 10.4v6c0 .9-.35 1.7-1 2.3l-1.9 1.9v1"/></svg></span><span class="opt-tx"><b>Bien-être</b></span><span class="opt-val" id="val-wellbeing"></span></button>
+        <button class="opt" type="button" data-sheet="report"><span class="opt-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><path d="M4 22v-7"/></svg></span><span class="opt-tx"><b>Signaler un problème</b></span></button>
       </div>
       <div class="grp">
-        <button class="opt" type="button" data-sheet="info"><span class="opt-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 4.3a2 2 0 0 1 3.4 0l7.1 12.4a2 2 0 0 1-1.7 3H4.9a2 2 0 0 1-1.7-3z"/><path d="M12 9.5v4"/><path d="M12 16.8h.01"/></svg></span><span class="opt-tx"><b>Info</b></span><svg class="opt-chev" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.41 11.26L17.41 12.74L7.49 18.2L6.59 16.49L16 11.57L16 12.43L6.59 7.51L7.49 5.8Z"/></svg></button>
+        <button class="opt" type="button" data-sheet="info"><span class="opt-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 4.3a2 2 0 0 1 3.4 0l7.1 12.4a2 2 0 0 1-1.7 3H4.9a2 2 0 0 1-1.7-3z"/><path d="M12 9.5v4"/><path d="M12 16.8h.01"/></svg></span><span class="opt-tx"><b>Info</b></span></button>
       </div>
     </div>
+  </section>
+
+  <!-- MON NEXO : ta description, ce que NEXO a le droit de retenir, limites et utilisation -->
+  <section class="page" id="monnexo-page" aria-label="Mon Nexo" aria-hidden="true">
+    <div class="page-head"><button class="round-btn" id="monnexo-close-btn" type="button" aria-label="Retour"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19.75 10.88L19.75 13.12L15.45 13.12L6.17 12.57L6.33 12.22L12.89 18.56L12.02 19.52L4.25 12.55L4.25 11.45L12.02 4.48L12.89 5.44L6.33 11.78L6.17 11.43L15.45 10.88Z"/></svg></button></div>
+    <div class="page-body">
+      <div class="sec-hero"><span class="sec-hero-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.2 4.6h3.6"/><path d="M12 4.6v2.9"/><path d="M4 16.1a8 8 0 0 1 16 0z"/><path d="M3 19.7h18"/></svg></span><h1>Mon Nexo</h1></div>
+      <label class="grp-label" for="perso-text">Ta description</label>
+      <div class="mn-desc">
+        <textarea id="perso-text" maxlength="300" placeholder="Qui tu es, ce que tu aimes, comment NEXO doit te parler…"></textarea>
+        <div class="mn-foot"><span id="perso-count">0 / 300</span><button class="primary-btn" id="perso-save" type="button" disabled>Enregistrer</button></div>
+      </div>
+      <div class="grp-label">Autorisations</div>
+      <div class="grp">
+        <div class="mem-row"><span class="mem-tx"><b id="mn-sens-t">Informations sensibles</b><small>J'accepte que NEXO enregistre les informations sensibles que je lui partage, pour s'en souvenir : décès, religion, préférences sensibles, maladie ou handicap.</small></span><button class="switch" id="sensible-switch" type="button" role="switch" aria-checked="false" aria-labelledby="mn-sens-t"></button></div>
+        <div class="mem-row"><span class="mem-tx"><b id="mn-past-t">Discussions passées</b><small>J'accepte que NEXO aille chercher des informations dans mes anciennes discussions.</small></span><button class="switch" id="past-switch" type="button" role="switch" aria-checked="false" aria-labelledby="mn-past-t"></button></div>
+      </div>
+      <p class="mn-hint" id="sensible-hint" hidden>Pour que NEXO s'en souvienne d'un chat à l'autre, active aussi « Discussions passées ».</p>
+      <div class="grp">
+        <button class="opt" type="button" id="usage-row"><span class="opt-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 19.2a9 9 0 1 1 12 0"/><path d="M12 13.4l3.4-4.2"/><circle cx="12" cy="13.4" r="1.1" fill="currentColor"/></svg></span><span class="opt-tx"><b>Limites et utilisation</b></span></button>
+      </div>
+    </div>
+  </section>
+
+  <!-- LIMITES ET UTILISATION (dans Mon Nexo) : vide pour l'instant, le contenu ira dans .page-body -->
+  <section class="page" id="usage-page" aria-label="Limites et utilisation" aria-hidden="true">
+    <div class="page-head"><button class="round-btn" id="usage-close-btn" type="button" aria-label="Retour"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19.75 10.88L19.75 13.12L15.45 13.12L6.17 12.57L6.33 12.22L12.89 18.56L12.02 19.52L4.25 12.55L4.25 11.45L12.02 4.48L12.89 5.44L6.33 11.78L6.17 11.43L15.45 10.88Z"/></svg></button><h2>Limites et utilisation</h2></div>
+    <div class="page-body"><p class="mn-empty">Rien ici pour l'instant.</p></div>
   </section>
 
   <!-- BIEN-ÊTRE : heure fixe par jour + mes stats -->
@@ -1232,13 +1278,13 @@ button.mem-row{ width:100%; text-align:left; }
       <div class="sec-hero"><span class="sec-hero-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.8l7.2 2.9v5.6c0 4.7-3.1 8.3-7.2 9.9-4.1-1.6-7.2-5.2-7.2-9.9V5.7z"/><path d="M8.7 12.1l2.3 2.3 4.3-4.6"/></svg></span><h1>Confidentialité et sécurité</h1><p>Gère comment tes chats sont enregistrés et protégés.</p></div>
       <div class="grp-label">Chats</div>
       <div class="grp">
-        <button class="opt" type="button" data-sheet="ephemere"><span class="opt-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7.4 5.1A8 8 0 0 1 11.2 4"/><path d="M14.4 4.4a8 8 0 0 1 4.3 3.6"/><path d="M19.9 11.2a8 8 0 0 1-1.2 4.9"/><path d="M16.4 18.7a8 8 0 0 1-6.6 1.2L4.5 21l1.3-4.3A8 8 0 0 1 4.1 13"/><path d="M4.4 9.4a8 8 0 0 1 .9-1.8"/></svg></span><span class="opt-tx"><b>Chat éphémère</b></span><svg class="opt-chev" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.41 11.26L17.41 12.74L7.49 18.2L6.59 16.49L16 11.57L16 12.43L6.59 7.51L7.49 5.8Z"/></svg></button>
-        <button class="opt" type="button" data-sheet="verrou"><span class="opt-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4.8" y="10.2" width="14.4" height="10.3" rx="2.8"/><path d="M8.2 10.2V7.8a3.8 3.8 0 0 1 7.6 0v2.4"/><path d="M12 14.2v2.4"/></svg></span><span class="opt-tx"><b>Chats verrouillés</b><small>Code à 4 chiffres</small></span><svg class="opt-chev" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.41 11.26L17.41 12.74L7.49 18.2L6.59 16.49L16 11.57L16 12.43L6.59 7.51L7.49 5.8Z"/></svg></button>
+        <button class="opt" type="button" data-sheet="ephemere"><span class="opt-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7.4 5.1A8 8 0 0 1 11.2 4"/><path d="M14.4 4.4a8 8 0 0 1 4.3 3.6"/><path d="M19.9 11.2a8 8 0 0 1-1.2 4.9"/><path d="M16.4 18.7a8 8 0 0 1-6.6 1.2L4.5 21l1.3-4.3A8 8 0 0 1 4.1 13"/><path d="M4.4 9.4a8 8 0 0 1 .9-1.8"/></svg></span><span class="opt-tx"><b>Chat éphémère</b></span></button>
+        <button class="opt" type="button" data-sheet="verrou"><span class="opt-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4.8" y="10.2" width="14.4" height="10.3" rx="2.8"/><path d="M8.2 10.2V7.8a3.8 3.8 0 0 1 7.6 0v2.4"/><path d="M12 14.2v2.4"/></svg></span><span class="opt-tx"><b>Chats verrouillés</b><small>Code à 4 chiffres</small></span></button>
       </div>
       <div class="grp-label">Données</div>
       <div class="grp">
-        <button class="opt" type="button" data-sheet="donnees"><span class="opt-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="7.6" r="3.6"/><path d="M3.6 20.2a6.6 6.6 0 0 1 8.6-6.1"/><rect x="14.2" y="15.4" width="6.8" height="5.4" rx="1.4"/><path d="M15.9 15.4v-1.3a1.7 1.7 0 0 1 3.4 0v1.3"/></svg></span><span class="opt-tx"><b>Mes données</b><small>Exporter ou nettoyer</small></span><svg class="opt-chev" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.41 11.26L17.41 12.74L7.49 18.2L6.59 16.49L16 11.57L16 12.43L6.59 7.51L7.49 5.8Z"/></svg></button>
-        <button class="opt" type="button" data-privacy><span class="opt-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7.5A2.5 2.5 0 0 0 5 5.5v13A2.5 2.5 0 0 0 7.5 21h9a2.5 2.5 0 0 0 2.5-2.5V8z"/><path d="M14 3v4a1 1 0 0 0 1 1h4"/><path d="M8.8 12.5h6.4M8.8 16h4.2"/></svg></span><span class="opt-tx"><b>Politique de confidentialité</b><small>Comment NEXO traite tes données</small></span><svg class="opt-chev" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.41 11.26L17.41 12.74L7.49 18.2L6.59 16.49L16 11.57L16 12.43L6.59 7.51L7.49 5.8Z"/></svg></button>
+        <button class="opt" type="button" data-sheet="donnees"><span class="opt-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="7.6" r="3.6"/><path d="M3.6 20.2a6.6 6.6 0 0 1 8.6-6.1"/><rect x="14.2" y="15.4" width="6.8" height="5.4" rx="1.4"/><path d="M15.9 15.4v-1.3a1.7 1.7 0 0 1 3.4 0v1.3"/></svg></span><span class="opt-tx"><b>Mes données</b><small>Exporter ou nettoyer</small></span></button>
+        <button class="opt" type="button" data-privacy><span class="opt-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7.5A2.5 2.5 0 0 0 5 5.5v13A2.5 2.5 0 0 0 7.5 21h9a2.5 2.5 0 0 0 2.5-2.5V8z"/><path d="M14 3v4a1 1 0 0 0 1 1h4"/><path d="M8.8 12.5h6.4M8.8 16h4.2"/></svg></span><span class="opt-tx"><b>Politique de confidentialité</b><small>Comment NEXO traite tes données</small></span></button>
       </div>
     </div>
   </section>
@@ -1301,7 +1347,7 @@ button.mem-row{ width:100%; text-align:left; }
   <div id="sheet-ov"></div>
   <div class="sheet" id="sheet-model" role="dialog" aria-label="Sélectionner un modèle"><div class="sheet-grip"></div><div class="sheet-head"><button class="sheet-close" type="button" aria-label="Fermer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button><h3>Effort</h3></div><div class="sheet-body"><div class="panes"><div class="pane pane-models">
 <div class="grp" id="model-list" role="radiogroup" aria-label="Modèle"></div>
-<div class="grp"><button class="opt" type="button" id="eff-row"><span class="opt-tx"><b>Effort</b></span><span class="tag" id="eff-row-tag">Recommandé</span><span class="opt-val" id="eff-row-val">Moyen</span><svg class="opt-chev" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.41 11.26L17.41 12.74L7.49 18.2L6.59 16.49L16 11.57L16 12.43L6.59 7.51L7.49 5.8Z"/></svg></button></div>
+<div class="grp"><button class="opt" type="button" id="eff-row"><span class="opt-tx"><b>Effort</b></span><span class="tag" id="eff-row-tag">Recommandé</span><span class="opt-val" id="eff-row-val">Moyen</span></button></div>
 </div><div class="pane pane-effort">
 <div class="grp" id="eff-list" role="radiogroup" aria-label="Effort">
   <button class="opt" type="button" role="radio" data-eff="faible"><span class="opt-tx"><b>Faible</b></span><svg class="opt-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>
@@ -1675,15 +1721,13 @@ Et ce qui a commencé en mars 2026 sous le nom de Neo.3 n'a peut-être encore mo
 En quelques mois, NEXO sera passé du local aux API, puis de nouveau au local. Mais cette fois, sans limite.
 
 NEXO AGI — Une histoire en cours d'écriture.</div></div></section>
-  <div class="sheet" id="sheet-info" role="dialog" aria-label="Info"><div class="sheet-grip"></div><div class="sheet-head"><button class="sheet-close" type="button" aria-label="Fermer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button><h3>Info</h3></div><div class="sheet-body"><div class="grp"><button class="opt" type="button" data-page="about-page"><span class="opt-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 8.6a4 4 0 1 1 6.2 3.3c-1.4.9-2.2 1.7-2.2 3.3"/><path d="M12 19.2h.01"/></svg></span><span class="opt-tx"><b>Description du site</b><small>C'est quoi, NEXO ?</small></span><svg class="opt-chev" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.41 11.26L17.41 12.74L7.49 18.2L6.59 16.49L16 11.57L16 12.43L6.59 7.51L7.49 5.8Z"/></svg></button><button class="opt" type="button" data-page="story-page"><span class="opt-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l4 2"/></svg></span><span class="opt-tx"><b>Histoire</b><small>L'histoire de NEXO</small></span><svg class="opt-chev" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.41 11.26L17.41 12.74L7.49 18.2L6.59 16.49L16 11.57L16 12.43L6.59 7.51L7.49 5.8Z"/></svg></button><button class="opt" type="button" data-page="tech-page"><span class="opt-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="6.5" y="6.5" width="11" height="11" rx="2.2"/><path d="M9.5 2.8v3.7M14.5 2.8v3.7M9.5 17.5v3.7M14.5 17.5v3.7M2.8 9.5h3.7M2.8 14.5h3.7M17.5 9.5h3.7M17.5 14.5h3.7"/></svg></span><span class="opt-tx"><b>Informations techniques</b><small>Les modèles de NEXO</small></span><svg class="opt-chev" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.41 11.26L17.41 12.74L7.49 18.2L6.59 16.49L16 11.57L16 12.43L6.59 7.51L7.49 5.8Z"/></svg></button></div></div></div>
+  <div class="sheet" id="sheet-info" role="dialog" aria-label="Info"><div class="sheet-grip"></div><div class="sheet-head"><button class="sheet-close" type="button" aria-label="Fermer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button><h3>Info</h3></div><div class="sheet-body"><div class="grp"><button class="opt" type="button" data-page="about-page"><span class="opt-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 8.6a4 4 0 1 1 6.2 3.3c-1.4.9-2.2 1.7-2.2 3.3"/><path d="M12 19.2h.01"/></svg></span><span class="opt-tx"><b>Description du site</b><small>C'est quoi, NEXO ?</small></span></button><button class="opt" type="button" data-page="story-page"><span class="opt-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l4 2"/></svg></span><span class="opt-tx"><b>Histoire</b><small>L'histoire de NEXO</small></span></button><button class="opt" type="button" data-page="tech-page"><span class="opt-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="6.5" y="6.5" width="11" height="11" rx="2.2"/><path d="M9.5 2.8v3.7M14.5 2.8v3.7M9.5 17.5v3.7M14.5 17.5v3.7M2.8 9.5h3.7M2.8 14.5h3.7M17.5 9.5h3.7M17.5 14.5h3.7"/></svg></span><span class="opt-tx"><b>Informations techniques</b><small>Les modèles de NEXO</small></span></button></div></div></div>
   <section class="page info-page" id="tech-page" aria-label="Informations techniques" aria-hidden="true"><div class="page-head"><button class="round-btn page-back" type="button" aria-label="Retour"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19.75 10.88L19.75 13.12L15.45 13.12L6.17 12.57L6.33 12.22L12.89 18.56L12.02 19.52L4.25 12.55L4.25 11.45L12.02 4.48L12.89 5.44L6.33 11.78L6.17 11.43L15.45 10.88Z"/></svg></button><h2>Informations techniques</h2></div><div class="page-body"><div class="tech-list"><div class="tech-card"><div class="tech-top"><b>OXYGÈNE 1</b></div><p>Modèle de code léger, conçu pour corriger des bugs simples et écrire de petits programmes.</p><p class="tech-warn">Modèle limité sur la génération de code !</p><h4 class="tech-h">Points forts</h4><ul class="tech-pros"><li>Efficace sur les petites fonctions et les scripts courts.</li><li>Corrige bien les erreurs courantes : ponctuation oubliée, variable mal écrite.</li><li>Relit et vérifie son code en effort Moyen et Élevé.</li><li>Lit les fichiers de code et de texte.</li></ul><h4 class="tech-h">Limites</h4><ul class="tech-cons"><li>Peu adapté aux gros projets et aux interfaces complexes.</li><li>Peut oublier un cas particulier ou renommer une fonction.</li><li>Faible en logique et en mathématiques.</li><li>Réponses plus longues à obtenir en effort Élevé. Le code généré doit toujours être testé.</li></ul><h4 class="tech-h">Caractéristiques</h4><dl class="tech-spec"><div><dt>Paramètres</dt><dd>494 millions</dd></div><div><dt>Contexte</dt><dd>8 192 tokens</dd></div></dl></div><div class="tech-card"><div class="tech-top"><b>ELISA 1</b></div><p>Très petit modèle de génération d'images, capable de créer une image à partir d'une simple description.</p><p class="tech-warn">Petit modèle : les images manquent énormément de détails et peuvent ne pas correspondre à la demande.</p><h4 class="tech-h">Points forts</h4><ul class="tech-pros"><li>À l'aise avec les paysages, les couchers de soleil et les ambiances.</li><li>Belles couleurs et lumière réussie pour sa taille.</li><li>Plusieurs styles possibles : photo, dessin animé, croquis.</li><li>Génération rapide, avec des descriptions en français.</li></ul><h4 class="tech-h">Limites</h4><ul class="tech-cons"><li>Gros manque de détails : images de petite taille, floues une fois agrandies.</li><li>Certaines demandes ne sont pas respectées : sujet différent, objet ajouté ou oublié.</li><li>Yeux, visages, mains et animaux souvent déformés.</li><li>Difficultés à compter et à placer les objets.</li><li>Textes illisibles dans les images.</li><li>Descriptions longues coupées : les demandes courtes, avec un seul sujet, donnent de meilleurs résultats.</li></ul><h4 class="tech-h">Caractéristiques</h4><dl class="tech-spec"><div><dt>Paramètres</dt><dd>91 millions</dd></div><div><dt>Contexte</dt><dd>62 tokens</dd></div></dl></div><div class="tech-card"><div class="tech-top"><b>ZÉPHYR 1</b></div><p>Petit modèle de discussion expérimental, pensé pour les échanges simples du quotidien.</p><p class="tech-warn">Peut faire des erreurs, donner des réponses fausses et faire des fautes d'orthographe.</p><h4 class="tech-h">Points forts</h4><ul class="tech-pros"><li>Calculs simples, heure et date fiables.</li><li>Réponses très rapides.</li><li>Connaît NEXO et sait se présenter.</li></ul><h4 class="tech-h">Limites</h4><ul class="tech-cons"><li>Se trompe très souvent sur les questions de culture générale.</li><li>Répond parfois à côté, se répète ou mélange le français et l'anglais.</li><li>Peu adapté aux histoires, aux conseils et aux longues discussions.</li><li>Les réponses importantes doivent toujours être vérifiées.</li></ul><h4 class="tech-h">Caractéristiques</h4><dl class="tech-spec"><div><dt>Paramètres</dt><dd>200 millions</dd></div><div><dt>Contexte</dt><dd>2 048 tokens</dd></div></dl></div></div><section class="bench" aria-label="Benchmark"><div class="bench-head"><span class="bench-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="3.5"/><path d="M8 16.5v-4M12 16.5v-8.5M16 16.5v-6"/></svg></span><b>BENCHMARK</b></div><div class="tech-card"><h3 class="bench-title">OMEGA BENCHMARK IA</h3><p class="bench-date">Benchmark du 20 décembre 2026 · N°1</p><div class="bench-bars"><div class="bench-row"><div class="bench-lbl"><span>OXYGÈNE 1 (Élevé)</span><b>20,6 %</b></div><div class="bench-bar"><i style="width:20.6%"></i></div></div><div class="bench-row"><div class="bench-lbl"><span>OXYGÈNE 1 (Moyen)</span><b>19,2 %</b></div><div class="bench-bar"><i style="width:19.2%"></i></div></div><div class="bench-row"><div class="bench-lbl"><span>OXYGÈNE 1 (Faible)</span><b>12,4 %</b></div><div class="bench-bar"><i style="width:12.4%"></i></div></div><div class="bench-row"><div class="bench-lbl"><span>ZÉPHYR 1 (Élevé)</span><b>0 %</b></div><div class="bench-bar"><i style="width:0%"></i></div></div><div class="bench-row"><div class="bench-lbl"><span>ZÉPHYR 1 (Moyen)</span><b>0 %</b></div><div class="bench-bar"><i style="width:0%"></i></div></div><div class="bench-row"><div class="bench-lbl"><span>ZÉPHYR 1 (Faible)</span><b>0 %</b></div><div class="bench-bar"><i style="width:0%"></i></div></div></div><div class="bench-note">Benchmark composé de 5 évaluations :<ol><li>Coder une page web avec écrit NEXO, une barre de texte et un bouton Envoyer : en écrivant « salut ça va », un chatbot répond « oui je vais bien ».</li><li>Créer une maison en 3D avec 1 porte, 3 fenêtres et 1 cheminée.</li><li>Un code assez simple rempli d'erreurs, dont 1 majeure, est donné : l'IA doit le corriger pour qu'il remarche, sans changer la structure du code.</li><li>Énigme de logique : « Le lave-auto est à 500 m de chez moi, je vais aller laver ma voiture. J'y vais à pied ou en voiture ? »</li><li>Qui est le plus grand entre 9,9 et 9,11 ?</li></ol></div></div><p class="bench-tbl-cap">OMEGA BENCHMARK IA<small>20 essais par test, notes sur 100</small></p><div class="bench-tbl-wrap"><table class="bench-tbl"><thead><tr><th scope="col">IA</th><th scope="col">Web</th><th scope="col">Maison</th><th scope="col">Débo-<br>gage</th><th scope="col">Lave-<br>auto</th><th scope="col">Maths</th><th scope="col">Moyenne</th></tr></thead><tbody><tr><th scope="row">Oxygène 1<small>Élevé</small></th><td>42,5</td><td>0</td><td>48,3</td><td>2,5</td><td>10</td><td class="avg">20,6 %</td></tr><tr><th scope="row">Oxygène 1<small>Moyen</small></th><td>45</td><td>0</td><td>41</td><td>5</td><td>5</td><td class="avg">19,2 %</td></tr><tr><th scope="row">Oxygène 1<small>Faible</small></th><td>31,3</td><td>0</td><td>15,8</td><td>10</td><td>5</td><td class="avg">12,4 %</td></tr><tr><th scope="row">Zéphyr 1<small>Élevé</small></th><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td class="avg">0 %</td></tr><tr><th scope="row">Zéphyr 1<small>Moyen</small></th><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td class="avg">0 %</td></tr><tr><th scope="row">Zéphyr 1<small>Faible</small></th><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td class="avg">0 %</td></tr></tbody></table></div><a class="bench-img" href="https://i.postimg.cc/90nVSDP2/omega-benchmark-ia-(1).png" target="_blank" rel="noopener"><img src="https://i.postimg.cc/90nVSDP2/omega-benchmark-ia-(1).png" alt="OMEGA BENCHMARK IA — résultats" loading="lazy"></a></section></div></section>
-  <div class="sheet" id="sheet-memoire" role="dialog" aria-label="Mémoire"><div class="sheet-grip"></div><div class="sheet-head"><button class="sheet-close" type="button" aria-label="Fermer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button><h3>Mémoire</h3></div><div class="sheet-body"><div class="grp"><div class="mem-row" id="mem-chat"><span class="mem-tx"><b>Mémoire de discussion</b><small id="mem-chat-note">ZÉPHYR n'est pas encore assez performant pour bien utiliser cet outil.</small></span><button class="switch" id="memory-switch" type="button" role="switch" aria-checked="true" aria-label="Mémoire de discussion"></button></div></div>
-<div class="grp"><div class="mem-row" id="mem-cross"><span class="mem-tx"><b>Mémoire inter-discussion</b><small>Nos modèles ne sont pas encore assez performants pour utiliser cet outil.</small></span><button class="switch" id="memory-cross-switch" type="button" role="switch" aria-checked="false" aria-label="Mémoire inter-discussion"></button></div></div>
-<div class="grp"><button class="mem-row" type="button" id="mem-perso"><span class="mem-tx"><b>Informations personnelles</b><small>Nos modèles ne sont pas assez performants pour bien utiliser cet outil.</small></span><span class="opt-val" id="val-perso">Aucune</span><svg class="opt-chev" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.41 11.26L17.41 12.74L7.49 18.2L6.59 16.49L16 11.57L16 12.43L6.59 7.51L7.49 5.8Z"/></svg></button></div></div></div>
+  <div class="sheet" id="sheet-memoire" role="dialog" aria-label="Mémoire"><div class="sheet-grip"></div><div class="sheet-head"><button class="sheet-close" type="button" aria-label="Fermer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button><h3>Mémoire</h3></div><div class="sheet-body"><div class="grp"><div class="mem-row" id="mem-chat"><span class="mem-tx"><b>Mémoire de discussion</b></span><button class="switch" id="memory-switch" type="button" role="switch" aria-checked="true" aria-label="Mémoire de discussion"></button></div>
+<div class="mem-row" id="mem-cross"><span class="mem-tx"><b>Mémoire inter-discussion</b></span><button class="switch" id="memory-cross-switch" type="button" role="switch" aria-checked="false" aria-label="Mémoire inter-discussion"></button></div></div></div></div>
   <div class="sheet" id="sheet-ephemere" role="dialog" aria-label="Chat éphémère"><div class="sheet-grip"></div><div class="sheet-head"><button class="sheet-close" type="button" aria-label="Fermer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button><h3>Chat éphémère</h3></div><div class="sheet-body"><div class="sh-hero"><span class="sh-hero-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7.4 5.1A8 8 0 0 1 11.2 4"/><path d="M14.4 4.4a8 8 0 0 1 4.3 3.6"/><path d="M19.9 11.2a8 8 0 0 1-1.2 4.9"/><path d="M16.4 18.7a8 8 0 0 1-6.6 1.2L4.5 21l1.3-4.3A8 8 0 0 1 4.1 13"/><path d="M4.4 9.4a8 8 0 0 1 .9-1.8"/></svg></span><p>Un chat qui n'est enregistré ni dans l'historique ni dans la mémoire.</p></div><button class="primary-btn full" id="eph-start" type="button">Lancer un chat éphémère</button></div></div>
   <div class="sheet" id="sheet-verrou" role="dialog" aria-label="Chats verrouillés"><div class="sheet-grip"></div><div class="sheet-head"><button class="sheet-close" type="button" aria-label="Fermer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button><h3>Chats verrouillés</h3></div><div class="sheet-body"><div class="sh-hero"><span class="sh-hero-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4.8" y="10.2" width="14.4" height="10.3" rx="2.8"/><path d="M8.2 10.2V7.8a3.8 3.8 0 0 1 7.6 0v2.4"/><path d="M12 14.2v2.4"/></svg></span><p>Un chat protégé par un code à 4 chiffres, demandé à chaque ouverture.</p></div><button class="primary-btn full" id="lock-start" type="button">Créer un chat verrouillé</button><p class="sheet-foot center" id="lock-count"></p></div></div>
-  <div class="sheet" id="sheet-donnees" role="dialog" aria-label="Mes données"><div class="sheet-grip"></div><div class="sheet-head"><button class="sheet-close" type="button" aria-label="Fermer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button><h3>Mes données</h3></div><div class="sheet-body"><div class="sh-hero"><span class="sh-hero-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="7.6" r="3.6"/><path d="M3.6 20.2a6.6 6.6 0 0 1 8.6-6.1"/><rect x="14.2" y="15.4" width="6.8" height="5.4" rx="1.4"/><path d="M15.9 15.4v-1.3a1.7 1.7 0 0 1 3.4 0v1.3"/></svg></span><p>Télécharge tes discussions ou efface tes données.</p></div><div class="grp"><button class="opt" type="button" id="data-export"><span class="opt-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12.81 3.4L11.19 3.4L11.19 6.5L11.59 13.18L11.84 13.06L7.28 8.34L6.59 8.97L11.6 14.56L12.4 14.56L17.41 8.97L16.72 8.34L12.16 13.06L12.41 13.18L12.81 6.5Z" fill="currentColor" stroke="none"/><path d="M4.5 15.5v1.8a2.7 2.7 0 0 0 2.7 2.7h9.6a2.7 2.7 0 0 0 2.7-2.7v-1.8"/></svg></span><span class="opt-tx"><b>Exporter tous les chats</b><small>Exporte tes discussions</small></span><svg class="opt-chev" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.41 11.26L17.41 12.74L7.49 18.2L6.59 16.49L16 11.57L16 12.43L6.59 7.51L7.49 5.8Z"/></svg></button><button class="opt danger" type="button" id="data-clean"><span class="opt-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 6.5h15"/><path d="M9.5 6.5V5a1.5 1.5 0 0 1 1.5-1.5h2A1.5 1.5 0 0 1 14.5 5v1.5"/><path d="M6.5 6.5l.8 12a2 2 0 0 0 2 1.9h5.4a2 2 0 0 0 2-1.9l.8-12"/><path d="M10.2 10.5v6M13.8 10.5v6"/></svg></span><span class="opt-tx"><b>Nettoyer mon compte</b><small>Supprime toutes les données en laissant ton compte propre</small></span><svg class="opt-chev" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.41 11.26L17.41 12.74L7.49 18.2L6.59 16.49L16 11.57L16 12.43L6.59 7.51L7.49 5.8Z"/></svg></button></div><p class="sheet-foot">Les chats verrouillés ne sont pas exportés.</p></div></div>
-  <div class="sheet" id="sheet-perso" role="dialog" aria-label="Informations personnelles"><div class="sheet-grip"></div><div class="sheet-head"><button class="sheet-close" type="button" aria-label="Fermer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button><h3>Informations personnelles</h3></div><div class="sheet-body"><p class="sheet-p">Ce que NEXO doit savoir sur toi pour mieux te répondre.</p><textarea id="perso-text" maxlength="300" placeholder="Tes informations pour NEXO"></textarea><div class="report-meta"><span id="perso-status"></span><span id="perso-count">0 / 300</span></div><button class="primary-btn full" id="perso-save" type="button">Enregistrer</button></div></div>
+  <div class="sheet" id="sheet-donnees" role="dialog" aria-label="Mes données"><div class="sheet-grip"></div><div class="sheet-head"><button class="sheet-close" type="button" aria-label="Fermer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button><h3>Mes données</h3></div><div class="sheet-body"><div class="sh-hero"><span class="sh-hero-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="7.6" r="3.6"/><path d="M3.6 20.2a6.6 6.6 0 0 1 8.6-6.1"/><rect x="14.2" y="15.4" width="6.8" height="5.4" rx="1.4"/><path d="M15.9 15.4v-1.3a1.7 1.7 0 0 1 3.4 0v1.3"/></svg></span><p>Télécharge tes discussions ou efface tes données.</p></div><div class="grp"><button class="opt" type="button" id="data-export"><span class="opt-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12.81 3.4L11.19 3.4L11.19 6.5L11.59 13.18L11.84 13.06L7.28 8.34L6.59 8.97L11.6 14.56L12.4 14.56L17.41 8.97L16.72 8.34L12.16 13.06L12.41 13.18L12.81 6.5Z" fill="currentColor" stroke="none"/><path d="M4.5 15.5v1.8a2.7 2.7 0 0 0 2.7 2.7h9.6a2.7 2.7 0 0 0 2.7-2.7v-1.8"/></svg></span><span class="opt-tx"><b>Exporter tous les chats</b><small>Exporte tes discussions</small></span></button><button class="opt danger" type="button" id="data-clean"><span class="opt-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 6.5h15"/><path d="M9.5 6.5V5a1.5 1.5 0 0 1 1.5-1.5h2A1.5 1.5 0 0 1 14.5 5v1.5"/><path d="M6.5 6.5l.8 12a2 2 0 0 0 2 1.9h5.4a2 2 0 0 0 2-1.9l.8-12"/><path d="M10.2 10.5v6M13.8 10.5v6"/></svg></span><span class="opt-tx"><b>Nettoyer mon compte</b><small>Supprime toutes les données en laissant ton compte propre</small></span></button></div><p class="sheet-foot">Les chats verrouillés ne sont pas exportés.</p></div></div>
   <div class="sheet" id="sheet-compte" role="dialog" aria-label="Compte"><div class="sheet-grip"></div><div class="sheet-head"><button class="sheet-close" type="button" aria-label="Fermer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button><h3>Compte</h3></div><div class="sheet-body">
       <div class="prof">
         <button class="avatar" id="avatar-btn" type="button" aria-label="Changer la photo de profil"><span id="avatar-letter" data-logo></span><img id="avatar-img" alt="" hidden><span class="avatar-edit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4z"/></svg></span></button>
@@ -1853,6 +1897,8 @@ NEXO AGI — Une histoire en cours d'écriture.</div></div></section>
 </div></div>
 <div class="dlg" id="nx-warn" role="alertdialog"><div class="dlg-box"><div class="dlg-logo" data-logo></div><h3>Avertissement</h3><div id="nx-warn-t"></div><button id="nx-warn-ok" class="primary-btn full" type="button">J'ai compris</button></div></div>
 <script>
+/* Couleurs du thème pour les dessins en pixels (mascotte, mains, nuage…) : elles viennent de :root */
+window.NX_TEINTE=(function(){var c=getComputedStyle(document.documentElement);return function(n){return c.getPropertyValue('--'+n).trim();};})();
 document.documentElement.dataset.anim='full';   /* animations toujours au maximum (le réglage a été retiré) */
 try{localStorage.removeItem('nexo_anim');}catch(e){}
 /* Si le navigateur bloque le stockage (navigation privée stricte), on bascule sur une mémoire temporaire. */
@@ -1941,7 +1987,7 @@ window.NX_LOGO = (function(){
    K = contour   P = peau   S = ombre   B/b = manche   R/D/W = cœur
    ===================================================================== */
 window.NX_HANDS = (function(){
-  var W = 66, HX = 21, HY = 3, COL = { K:'#1d1a16', P:'#fdf2e2', S:'#e2cdaf', B:'#a87a52', b:'#8a6140', R:'#c8553d', D:'#a03d29', W:'#f2aa94' };
+  var W = 66, HX = 21, HY = 3, COL = { K:NX_TEINTE('contour'), P:'#fdf2e2', S:'#e2cdaf', B:'#a87a52', b:'#8a6140', R:'#c8553d', D:'#a03d29', W:'#f2aa94' };
   var HAND = [
     ".............KKKK",
     ".............KPPK...KKK",
@@ -2128,11 +2174,11 @@ window.NXMascot = (function(){
 
   // ---------- Couleurs ----------
   var C = {
-    ink:'#1d1a16', cream:'#f6f0e4', lid:'#d9cfbd', lidEdge:'#9d907a', mug:'#fbf8f1', mugEdge:'#9d907a', coffee:'#6b4426',
+    ink:NX_TEINTE('neo'), cream:NX_TEINTE('neo-oeil'), lid:NX_TEINTE('deco-3'), lidEdge:NX_TEINTE('deco-5'), mug:NX_TEINTE('deco-1'), mugEdge:NX_TEINTE('deco-5'), coffee:'#6b4426',
     cigar:'#7a4e2d', band:'#c9a14a', tip1:'#e0662f', tip2:'#f2b33a', smoke:'#bdb3a2', sweat:'#7fb0d0', drool:'#9cc6da',
-    z:'#8a7f70', bit:'#a87a52', star:'#d9a53a', dust:'#cfc3ad', bang:'#b8442f', tongue:'#d9776f',
+    z:'#8a7f70', bit:'#a87a52', star:'#d9a53a', dust:NX_TEINTE('deco-4'), bang:'#b8442f', tongue:'#d9776f',
     beret:'#b8442f', beretDark:'#86301f', wood:'#9a6a3f', woodDark:'#6e4a2a', metal:'#77716a', metalLight:'#a7a199',
-    hole:'#12100d', holeEdge:'#4a4238', green:'#3ddc84', greenDark:'#1f9a55', plaster:'#ece3d2', plasterDark:'#d8ccb6', canvasW:'#fffdf8', bug:'#5a7d3a'
+    hole:'#12100d', holeEdge:'#4a4238', green:'#3ddc84', greenDark:'#1f9a55', plaster:NX_TEINTE('deco-2'), plasterDark:NX_TEINTE('deco-3'), canvasW:'#fffdf8', bug:'#5a7d3a'
   };
   var PAINT = ['#e2725b', '#f2c14e', '#5aa9e6', '#7bc47f', '#c77dff', '#ff8fab'];
 
@@ -3652,7 +3698,7 @@ window.NXMascot = (function(){
   // =====================================================================
   var fight = null, fightFirst = true;
   var FC = { clawd:'#d97757', bugBody:'#6b3fa0', bugDark:'#4a2a73', bugEye:'#ffd23f',
-    blade:'#e8eef2', hilt:'#7a4e2d', guard:'#c9a14a', cloud:'#f3ead8', cloudDark:'#e2d6bf', bandage:'#ecd3a8', burst:'#f2c14e',
+    blade:'#e8eef2', hilt:'#7a4e2d', guard:'#c9a14a', cloud:NX_TEINTE('deco-2'), cloudDark:NX_TEINTE('deco-3'), bandage:'#ecd3a8', burst:'#f2c14e',
     banana:'#f6d23c', bananaEdge:'#c98f12', bananaLight:'#fff3a6', stem:'#6b4a2b', gptWhite:'#fffdf8', ferrule:'#b9c0c7' };
   // Nano Banana : une banane debout (D = contour, Y = jaune, L = reflet, S = queue, T = bout)
   var BANANA_G = ["........SS..", ".......SS...", "......DSD...", ".....DYYD...", "....DYYYD...", "...DLYYYD...", "..DLYYYYD...", "..DLYYYYYD..", ".DLYYYYYYD..",
@@ -4525,11 +4571,11 @@ window.NXAuthScene = (function(){
   var ctx = canvas.getContext('2d');
   var W = 120, H = 64, FLOOR = 62, S = 1;            // taille de la scène en « pixels » pixel-art
   var C = {
-    ink:'#1d1a16', cream:'#f6f0e4', line:'#e4d9c5',
-    cab:'#ddd3c0', cabEdge:'#a59882', cabDark:'#c4b8a2', slot:'#fbf8f1', inside:'#4a4238',
+    ink:NX_TEINTE('neo'), cream:NX_TEINTE('neo-oeil'), line:NX_TEINTE('line'),
+    cab:NX_TEINTE('deco-3'), cabEdge:NX_TEINTE('deco-5'), cabDark:NX_TEINTE('deco-4'), slot:NX_TEINTE('deco-1'), inside:'#4a4238',
     wood:'#a8774a', woodTop:'#bf8f5e', woodDark:'#7a5434',
     folder:'#e6c48c', folderEdge:'#b8955f', tab:'#d8b072',
-    red:'#b8442f', redDark:'#86301f', pad:'#3a332b', dust:'#cfc3ad', star:'#a87a52'
+    red:'#b8442f', redDark:'#86301f', pad:'#3a332b', dust:NX_TEINTE('deco-4'), star:NX_TEINTE('accent')
   };
 
   // ---------- Neo (même dessin que la mascotte de l'app) ----------
@@ -4876,7 +4922,7 @@ window.NXCloudScene = (function(){
   if (!canvas || !window.NX_PIXEL) return null;
   var ctx = canvas.getContext('2d');
   var SW = 76, W = SW, H = 48, OX = 0, S = 1;     // SW = la scène, W = toute la largeur de l'écran (les petits nuages la traversent)
-  var C = { ink:'#1d1a16', cream:'#f6f0e4', cloud:'#fffdf8', soft:'#f1e8d8', shade:'#e3d6c0', edge:'#cbbb9f', far:'#eee4d2', farEdge:'#e2d5bf' };
+  var C = { ink:NX_TEINTE('neo'), cream:NX_TEINTE('neo-oeil'), cloud:NX_TEINTE('deco-1'), soft:NX_TEINTE('deco-2'), shade:NX_TEINTE('deco-3'), edge:NX_TEINTE('deco-5'), far:NX_TEINTE('deco-2'), farEdge:NX_TEINTE('deco-4') };
   var NX = 25, NY = 10;                // Neo est assis au milieu, les jambes par-dessus le bord du nuage
 
   // ---------- Neo sans ses jambes (même dessin que la mascotte) ----------
@@ -5015,11 +5061,11 @@ window.NXCloudScene = (function(){
 
   // ---------- CE QUE CHAQUE MODÈLE SAIT FAIRE ----------
   // Passe un « false » à « true » le jour où un modèle est assez performant :
-  // l'outil n'est plus grisé, son message disparaît et tout est déjà branché derrière.
+  // l'outil n'est plus grisé et tout est déjà branché derrière.
   const PEUT = {
-    memoire:         { zephyr: false, oxygene: true },                 // mémoire de discussion (pour ZÉPHYR, mettre aussi memory: true dans le config.yaml du serveur)
-    interDiscussion: false,                                            // mémoire inter-discussion
-    infosPerso:      false,                                            // informations personnelles
+    memoire:         { zephyr: true, oxygene: true },                  // mémoire de discussion (pour ZÉPHYR, mettre aussi memory: true dans le config.yaml du serveur)
+    interDiscussion: true,                                             // mémoire inter-discussion
+    infosPerso:      true,                                             // « Ta description », dans Mon Nexo
     fichiers:        { zephyr: false, elisa: false, oxygene: true },   // bouton « Fichiers »
     eleve:           { zephyr: true, elisa: false, oxygene: true },    // effort « Élevé » (pour ELISA, mettre aussi eleve: true, partie image, dans le config.yaml du serveur)
     images:          { zephyr: false, elisa: false, oxygene: false }   // « Appareil » et « Photos »
@@ -6304,6 +6350,7 @@ window.NXCloudScene = (function(){
     if ($id('codex-viewer').classList.contains('active')) { closeFile(); return; }
     if (securityPage.classList.contains('active')) { closeSecurity(); return; }
     if (closeWellbeing()) return;
+    if (closeMonNexo()) return;
     if (settingsModal.classList.contains('active')) { settingsModal.classList.remove('active'); return; }
     if (sidebar.classList.contains('open')) closeSidebar();
   });
@@ -6347,51 +6394,75 @@ window.NXCloudScene = (function(){
 
   // -- Mémoire --
   // Un seul interrupteur pour la mémoire de discussion : il n'agit que sur les modèles permis par PEUT.
-  // Un outil que PEUT met à false reste grisé et coupé, sans effacer le choix enregistré.
+  // Un outil que PEUT met à false est grisé et coupé, sans effacer le choix enregistré.
   const MEMORY_OXY_KEY = "nexo_memory_oxygene", MEMORY_CROSS_KEY = "nexo_memory_cross";
   const memWanted = { chat: (lsGet(MEMORY_OXY_KEY) || lsGet(MEMORY_STORAGE_KEY)) !== 'off', cross: lsGet(MEMORY_CROSS_KEY) === 'on' };
   const memoryOn = m => !!PEUT.memoire[m] && memWanted.chat;
   const crossOn = () => PEUT.interDiscussion && memWanted.cross;
-  function memRow(id, able, on){
-    const row = $id(id), sw = row.querySelector('.switch');
-    row.classList.toggle('off', !able);
-    if (able && id !== 'mem-chat') { const why = row.querySelector('small'); if (why) why.textContent = ''; }
-    if (sw) { sw.setAttribute('aria-checked', String(able && on)); sw.disabled = !able; } else row.disabled = !able;
-  }
+  const setSwitch = (id, on, able = true) => { const sw = $id(id); sw.setAttribute('aria-checked', String(able && on)); sw.disabled = !able; const row = sw.closest('.mem-row'); if (row) row.classList.toggle('off', !able); };
   function memRender(){
-    memRow('mem-chat', true, memWanted.chat);
-    memRow('mem-cross', PEUT.interDiscussion, memWanted.cross);
-    memRow('mem-perso', PEUT.infosPerso);
-    $id('val-perso').hidden = !PEUT.infosPerso;
+    setSwitch('memory-switch', memWanted.chat);
+    setSwitch('memory-cross-switch', memWanted.cross, PEUT.interDiscussion);
+    setSwitch('past-switch', memWanted.cross, PEUT.interDiscussion);   // le même réglage, montré aussi dans Mon Nexo
+    setSwitch('sensible-switch', sensibleOk);
+    $id('sensible-hint').hidden = !sensibleOk || crossOn();
     $id('val-memoire').textContent = memWanted.chat || crossOn() ? 'Activée' : 'Désactivée';
   }
   function memToggle(who, key){ memWanted[who] = !memWanted[who]; lsSet(key, memWanted[who] ? 'on' : 'off'); memRender(); }
-  $id('mem-chat-note').hidden = PEUT.memoire.zephyr;
+  const crossToggle = () => memToggle('cross', MEMORY_CROSS_KEY);
   $id('memory-switch').addEventListener('click', () => { memToggle('chat', MEMORY_STORAGE_KEY); try { localStorage.removeItem(MEMORY_OXY_KEY); } catch(e){} });
-  $id('memory-cross-switch').addEventListener('click', () => memToggle('cross', MEMORY_CROSS_KEY));
-  $id('mem-perso').addEventListener('click', () => { if (PEUT.infosPerso) openSheet('perso'); });
+  $id('memory-cross-switch').addEventListener('click', crossToggle);
+  $id('past-switch').addEventListener('click', crossToggle);
+
+  // -- Informations sensibles (Mon Nexo) : sans accord, un message qui en parle part avec « cross_memory: false »,
+  //    donc le serveur n'en garde rien. On lit tout ce qui est envoyé, y compris les messages d'avant du même chat.
+  //    Mieux vaut bloquer un message de trop que d'en retenir un sans accord : la liste est volontairement large.
+  const SENSIBLE_KEY = 'nexo_infos_sensibles';
+  let sensibleOk = lsGet(SENSIBLE_KEY) === 'on';
+  const SENSIBLE = new RegExp('\\b(' + [
+    'deces', 'deced\\w*', 'morte?s?', 'enterrement\\w*', 'obseques', 'funerail\\w*', 'deuil', 'veu(f|ve)s?', 'suicid\\w*',
+    'religi\\w*', 'croyant\\w*', 'chretien\\w*', 'catholi\\w*', 'protestant\\w*', 'orthodoxes?', 'musulman\\w*', 'islam\\w*', 'jui(f|fs|ve|ves)', 'judaisme', 'bouddhis\\w*', 'hindou\\w*', 'athees?', 'ramadan', 'priere\\w*',
+    'homosexu\\w*', 'heterosexu\\w*', 'bisexu\\w*', 'sexualite', 'gays?', 'lesbien\\w*', 'trans(genre\\w*|sexu\\w*)', 'lgbt\\w*', 'orientation sexuelle', 'politiques?', 'je vote', 'voter pour', 'syndicat\\w*', 'syndique\\w*',
+    'malad\\w*', 'handica\\w*', 'cancer\\w*', 'tumeurs?', 'leucemie', 'diabet\\w*', 'epilep\\w*', 'asthm\\w*', 'depressi\\w*', 'anxi\\w*', 'autis\\w*', 'asperger', 'tdah?', 'dys(lexi|praxi|phasi|calculi)\\w*', 'bipolaire\\w*', 'schizo\\w*', 'anorexi\\w*', 'boulimi\\w*', 'alzheimer', 'parkinson', 'sclerose', 'trisomi\\w*', 'vih', 'sida', 'seropositi\\w*', 'avc', 'infarctus', 'fauteuil roulant', 'paraly\\w*', 'medicament\\w*', 'diagnosti\\w*', 'hopita\\w*', 'hospitali\\w*', 'psychiatr\\w*', 'enceintes?', 'avortement', 'ivg'
+  ].join('|') + ')\\b');
+  const parleSensible = t => SENSIBLE.test(String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''));
+  const peutRetenir = msgs => sensibleOk || !msgs.some(m => m.role === 'user' && parleSensible(m.content));
+  $id('sensible-switch').addEventListener('click', () => { sensibleOk = !sensibleOk; lsSet(SENSIBLE_KEY, sensibleOk ? 'on' : 'off'); memRender(); });
   memRender();
   const personality = 'defaut';
 
-  // -- Informations personnelles (Mémoire) : 300 caractères max --
+  // -- Mon Nexo : ta description (300 caractères max), les autorisations, limites et utilisation --
   const USER_INFO_KEY = 'nexo_user_info';
   let userInfo = String(lsGet(USER_INFO_KEY) || '').slice(0, 300);
-  const persoText = $id('perso-text');
-  function persoLabel(){ $id('val-perso').textContent = userInfo ? 'Ajoutées' : 'Aucune'; }
-  function persoCount(){ $id('perso-count').textContent = persoText.value.length + ' / 300'; }
+  const persoText = $id('perso-text'), persoSave = $id('perso-save'), monNexo = $id('monnexo-page'), usagePage = $id('usage-page');
+  const persoClean = () => persoText.value.trim().slice(0, 300);
+  function persoRender(){
+    const changed = persoClean() !== userInfo;
+    $id('perso-count').textContent = persoText.value.length + ' / 300';
+    persoSave.disabled = !changed;
+    persoSave.textContent = !changed && userInfo ? 'Enregistré' : 'Enregistrer';
+  }
   async function memoireToServer(){
     if (!MEMOIRE_SYNC) return;
     try { await fetch(API_MEMOIRE, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ session_id: NEXO_SESSION_ID, user_info: userInfo }) }); } catch(e){}
   }
-  sheetHooks.perso = { open: () => { persoText.value = userInfo; persoCount(); $id('perso-status').textContent = ''; } };
-  persoText.addEventListener('input', () => { persoCount(); $id('perso-status').textContent = ''; });
-  $id('perso-save').addEventListener('click', () => {
-    userInfo = persoText.value.trim().slice(0, 300);
-    lsSet(USER_INFO_KEY, userInfo); persoLabel(); memoireToServer();
-    $id('perso-status').textContent = userInfo ? 'Enregistré' : 'Informations effacées';
-    setTimeout(() => { if (openSheetEl && openSheetEl.id === 'sheet-perso') openSheet('memoire'); }, 650);
-  });
-  persoLabel();
+  function persoStore(){
+    if (persoClean() === userInfo) return;
+    userInfo = persoClean(); lsSet(USER_INFO_KEY, userInfo); memoireToServer(); persoRender();
+  }
+  persoText.addEventListener('input', persoRender);
+  persoSave.addEventListener('click', () => { persoStore(); persoText.blur(); });
+  function togglePage(pg, on){ pg.classList.toggle('active', on); pg.setAttribute('aria-hidden', String(!on)); if (on) pg.querySelector('.page-body').scrollTop = 0; }
+  function openMonNexo(){ closeSheet(); persoText.value = userInfo; persoRender(); memRender(); togglePage(monNexo, true); }
+  function closeMonNexo(){   // vrai si une page s'est fermée ; une description pas enregistrée l'est en partant
+    if (usagePage.classList.contains('active')) { togglePage(usagePage, false); return true; }
+    if (!monNexo.classList.contains('active')) return false;
+    persoStore(); persoText.blur(); togglePage(monNexo, false); return true;
+  }
+  $id('monnexo-row').addEventListener('click', openMonNexo);
+  $id('monnexo-close-btn').addEventListener('click', closeMonNexo);
+  $id('usage-row').addEventListener('click', () => togglePage(usagePage, true));
+  $id('usage-close-btn').addEventListener('click', closeMonNexo);
 
   // -- Confidentialité et sécurité --
   const securityPage = $id('security-page');
@@ -7469,13 +7540,13 @@ window.NXCloudScene = (function(){
       showThinking();
       const elisa = sendRole === 'elisa';
       const stream = !elisa && sendEffort !== 'faible';
+      const sent = chat.messages.slice(memoryOn('zephyr') ? -41 : -1);   // mémoire coupée : les anciens messages ne partent plus
       const requestBody = elisa ? { message: text, effort: sendEffort } : {
         message: text,
         attachment: att ? (att.kind === 'image' ? { type: 'image', name: att.name, data: att.data } : { type: 'file', name: att.name, text: att.text, truncated: att.truncated }) : undefined,
-        history: chat.messages.slice(memoryOn('zephyr') ? -41 : -1)   // mémoire coupée : les anciens messages ne partent plus
-          .map(m => ({ role: m.role, content: String(m.content || '').slice(0, 3000) })),
+        history: sent.map(m => ({ role: m.role, content: String(m.content || '').slice(0, 3000) })),
         max_memory: memoryOn('zephyr') ? 6 : 0,
-        cross_memory: crossOn() && !chat.ephemeral && !chat.locked,
+        cross_memory: crossOn() && !chat.ephemeral && !chat.locked && peutRetenir(sent),
         ephemeral: chat.ephemeral ? true : undefined,
         user_info: PEUT.infosPerso && userInfo ? userInfo : undefined,
         personality: personality,
