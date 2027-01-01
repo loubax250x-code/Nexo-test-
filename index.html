@@ -253,13 +253,14 @@ html[data-anim="none"] *, html[data-anim="none"] *::before, html[data-anim="none
 #model-list .opt:disabled{ opacity:.55; }
 
 /* Pièces jointes */
-.msg-attach{ margin-bottom:6px; }
+.msg-attach{ margin-bottom:6px; display:flex; flex-wrap:wrap; justify-content:flex-end; align-items:flex-end; gap:6px; }
 .msg-attach img{ max-width:200px; max-height:220px; border-radius:16px; display:block; }
+.msg-attach.multi img{ width:96px; height:96px; object-fit:cover; }
 .att-file{ display:flex; align-items:center; gap:10px; background:var(--bg-2); border-radius:14px; padding:9px 12px; max-width:240px; }
 .att-file .attach-file-icon{ width:20px; height:20px; color:var(--ink-2); flex:none; }
 .attach-name{ font-size:13.5px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 #attach-preview{ display:none; padding:4px 4px 6px; }
-#attach-preview.show{ display:flex; }
+#attach-preview.show{ display:flex; flex-wrap:wrap; align-items:flex-end; gap:12px; }
 .attach-tile{ position:relative; }
 .attach-tile .thumb{ width:62px; height:62px; object-fit:cover; border-radius:14px; display:block; }
 .attach-remove{ position:absolute; top:-6px; right:-6px; width:22px; height:22px; border-radius:50%; background:var(--btn); color:var(--btn-ink); display:grid; place-items:center; }
@@ -441,8 +442,19 @@ html[data-anim="none"] *, html[data-anim="none"] *::before, html[data-anim="none
 .story{ white-space:pre-wrap; font-size:14.5px; line-height:1.65; color:var(--ink-2); padding-bottom:10px; }
 
 /* Mémoire / signalement / animation */
-#report-text{ width:100%; min-height:110px; resize:none; border:1px solid var(--line); border-radius:18px; background:var(--field); padding:12px 14px; outline:0; }
-#report-text:focus{ border-color:var(--focus); }
+/* La petite fenêtre des motifs, puis le champ : son « / » est un bouton, il ne peut pas être effacé */
+.rep-win{ background:var(--bg); border:1px solid var(--line); border-radius:22px; padding:6px; margin-bottom:10px; }
+.rep-win[hidden]{ display:none; }
+.rep-cmd{ display:block; width:100%; text-align:left; padding:10px 14px; border-radius:16px; transition:background .15s; }
+.rep-cmd b{ display:block; font-weight:600; font-size:16px; color:var(--accent); }
+.rep-cmd small{ display:block; margin-top:1px; font-size:14px; line-height:1.35; color:var(--muted); }
+.rep-cmd:active{ background:var(--bg-2); }
+@media (hover:hover) and (pointer:fine){ .rep-cmd.on, .rep-cmd:hover{ background:var(--bg-2); } }   /* repère pour les flèches du clavier */
+.rep-none{ margin:0; padding:12px 14px; font-size:14px; color:var(--muted); }
+.rep-champ{ position:relative; overflow:hidden; border:1px solid var(--line); border-radius:18px; background:var(--field); transition:border-color .25s; }
+.rep-champ:focus-within{ border-color:var(--focus); }
+.rep-mot{ position:absolute; z-index:1; left:6px; top:5px; height:36px; padding:0 8px; border-radius:12px; font-size:16px; line-height:36px; font-weight:600; color:var(--accent); white-space:nowrap; }
+#report-text{ display:block; width:100%; min-height:46px; max-height:240px; resize:none; border:0; border-radius:18px; background:none; padding:11px 14px; outline:0; font-size:16px; line-height:24px; }
 .report-meta{ display:flex; justify-content:space-between; font-size:12.5px; color:var(--muted); margin:6px 4px 12px; }
 .warn{ font-size:12.5px; color:var(--muted); margin:12px 2px 0; }
 .anim-list{ display:flex; flex-direction:column; gap:8px; }
@@ -1045,7 +1057,6 @@ html.no-account #auth{ display:flex; }
 .lm-bar.q-orange i{ background:var(--quota-orange); }
 .lm-bar.q-rouge i{ background:var(--quota-rouge); }
 .lm-bar.grande{ height:12px; margin-top:13px; }
-.lm-type.off{ opacity:.5; }
 #lm-info-page{ z-index:57; }   /* au-dessus de la page Limites */
 .lm-info{ max-width:480px !important; padding:6px 4px 20px; font-size:17px; line-height:1.6; color:var(--ink-2); }
 .lm-info h1{ margin:0 0 18px; font-size:27px; font-weight:600; line-height:1.2; letter-spacing:-.3px; color:var(--ink); text-wrap:balance; }
@@ -1171,7 +1182,7 @@ html.no-account #auth{ display:flex; }
     <p class="about-lead">NEXO IA&nbsp;: assistant d'intelligence artificielle français, gratuit et sans abonnement, pour discuter, coder et créer des images.</p>
     <h1>NEXO IA</h1>
     <p>NEXO est un assistant d'intelligence artificielle français développé par OMEGA TECH, créé le 23 juillet 2026. Notre objectif est de rendre l'intelligence artificielle accessible à tous, sans abonnement et sans paiement. NEXO est gratuit, avec une limite d'utilisation par jour.</p>
-    <p>NEXO réunit trois modèles&nbsp;: ZÉPHYR pour discuter, OXYGÈNE pour le code et ELISA pour les images. Ces modèles ont été créés par d'autres équipes. NEXO les utilise à distance, par des API payantes.</p>
+    <p>NEXO réunit quatre modèles&nbsp;: ZÉPHYR pour discuter, OXYGÈNE pour le code, ELISA pour créer des images et QUYN pour les comprendre. Ces modèles ont été créés par d'autres équipes. NEXO les utilise à distance, par des API payantes.</p>
     <p>Pour répondre, NEXO envoie donc vos messages à ces services externes, qui se trouvent hors d'Europe. L'équipe de NEXO ne lit pas vos conversations, sauf celles que vous signalez vous-même. Tous les détails sont dans la politique de confidentialité.</p>
     <p>Nous sommes conscients que des erreurs ou des problèmes peuvent survenir, que ce soit avec nos modèles, notre interface ou certaines fonctionnalités. Nous vous présentons nos excuses pour les éventuels désagréments et vous remercions de contribuer à l'évolution de NEXO.</p>
   </article></div>
@@ -1300,7 +1311,7 @@ html.no-account #auth{ display:flex; }
         <button class="opt" type="button" id="monnexo-row"><span class="opt-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.2 4.6h3.6"/><path d="M12 4.6v2.9"/><path d="M4 16.1a8 8 0 0 1 16 0z"/><path d="M3 19.7h18"/></svg></span><span class="opt-tx"><b>Mon Nexo</b></span></button>
         <button class="opt" type="button" data-sheet="memoire"><span class="opt-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5.2V19.6"/><path d="M12 5.2A2.9 2.9 0 0 0 6.6 4.4 3 3 0 0 0 4.4 8.6a3.4 3.4 0 0 0 .2 5.8 3.1 3.1 0 0 0 3 4.6A2.6 2.6 0 0 0 12 19.6"/><path d="M12 5.2a2.9 2.9 0 0 1 5.4-.8 3 3 0 0 1 2.2 4.2 3.4 3.4 0 0 1-.2 5.8 3.1 3.1 0 0 1-3 4.6 2.6 2.6 0 0 1-4.4.6"/><path d="M8.4 9.2a2.3 2.3 0 0 1 1.6 2"/><path d="M15.6 9.2a2.3 2.3 0 0 0-1.6 2"/><path d="M7.6 14.4h1.6"/><path d="M16.4 14.4h-1.6"/></svg></span><span class="opt-tx"><b>Mémoire</b></span><span class="opt-val" id="val-memoire">Activée</span></button>
         <button class="opt" type="button" id="wellbeing-row"><span class="opt-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 11.9 8.5 8.5a2.4 2.4 0 0 1 3.5-3.2 2.4 2.4 0 0 1 3.5 3.2z"/><path d="M2.6 10.4a1.25 1.25 0 0 1 2.5 0v4.1l3.7 3.1c.9.8 1.4 1.8 1.4 3v1"/><path d="M2.6 10.4v6c0 .9.35 1.7 1 2.3l1.9 1.9v1"/><path d="M21.4 10.4a1.25 1.25 0 0 0-2.5 0v4.1l-3.7 3.1c-.9.8-1.4 1.8-1.4 3v1"/><path d="M21.4 10.4v6c0 .9-.35 1.7-1 2.3l-1.9 1.9v1"/></svg></span><span class="opt-tx"><b>Bien-être</b></span><span class="opt-val" id="val-wellbeing"></span></button>
-        <button class="opt" type="button" data-sheet="report"><span class="opt-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><path d="M4 22v-7"/></svg></span><span class="opt-tx"><b>Signaler un problème</b></span></button>
+        <button class="opt" type="button" data-sheet="report"><span class="opt-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><path d="M4 22v-7"/></svg></span><span class="opt-tx"><b>Un problème&nbsp;?</b></span></button>
       </div>
       <div class="grp">
         <button class="opt" type="button" data-sheet="info"><span class="opt-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 4.3a2 2 0 0 1 3.4 0l7.1 12.4a2 2 0 0 1-1.7 3H4.9a2 2 0 0 1-1.7-3z"/><path d="M12 9.5v4"/><path d="M12 16.8h.01"/></svg></span><span class="opt-tx"><b>Info</b></span></button>
@@ -1357,8 +1368,8 @@ html.no-account #auth{ display:flex; }
         <h1>De combien sont mes limites&nbsp;?</h1>
         <p>Chaque IA a sa propre limite, pour une journée&nbsp;:</p>
         <div class="grp" id="lm-max"></div>
-        <p>Avec ZÉPHYR et OXYGÈNE, on compte les tokens de tes messages et ceux des réponses, puis on les additionne. Avec ELISA, on compte simplement les images créées.</p>
-        <p>«&nbsp;Ma limite de la journée&nbsp;» est la moyenne des trois IA. Si tu as tout utilisé avec ZÉPHYR et rien avec les deux autres, elle affiche 33&nbsp;%.</p>
+        <p>Avec ZÉPHYR, OXYGÈNE et QUYN, on compte les tokens de tes messages et ceux des réponses, puis on les additionne. Avec ELISA, on compte simplement les images créées.</p>
+        <p>«&nbsp;Ma limite de la journée&nbsp;» est la moyenne des quatre IA. Si tu as tout utilisé avec ZÉPHYR et rien avec les trois autres, elle affiche 25&nbsp;%.</p>
         <p>Tout repart à zéro chaque nuit à minuit, heure de Paris. Ce que tu n'as pas utilisé ne se garde pas pour le lendemain.</p>
       </article>
       <article class="lm-info" data-lm-texte="token" hidden>
@@ -1366,7 +1377,7 @@ html.no-account #auth{ display:flex; }
         <p>Un token, c'est un petit bout de mot. Une IA ne lit pas lettre par lettre&nbsp;: elle découpe le texte en tokens, et elle écrit sa réponse de la même façon, un token après l'autre.</p>
         <p>En français, un token fait un peu moins de 4 lettres. Une page de texte, c'est environ 800 tokens.</p>
         <h3>Ce qui est compté</h3>
-        <ul><li>ton message, et le texte des fichiers que tu joins</li><li>la réponse, et la réflexion d'OXYGÈNE</li><li>les messages d'avant, car l'IA les relit pour suivre la discussion</li></ul>
+        <ul><li>ton message, et le texte des fichiers que tu joins</li><li>tes images&nbsp;: environ 2&nbsp;000 tokens chacune. L'IA les regarde encore pendant tes 2 messages suivants, pour répondre à tes questions</li><li>la réponse, et la réflexion d'OXYGÈNE</li><li>les messages d'avant, car l'IA les relit pour suivre la discussion</li></ul>
         <p>Plus une discussion est longue, plus chaque message utilise de tokens.</p>
         <p>Si une panne empêche la réponse d'arriver, rien n'est compté. Si tu arrêtes une réponse toi-même, ce qui est déjà fait compte.</p>
       </article>
@@ -1376,7 +1387,7 @@ html.no-account #auth{ display:flex; }
         <p>À 100&nbsp;%, tu ne peux plus écrire à cette IA jusqu'à minuit. L'heure et la date du retour sont affichées à la place de la barre de texte.</p>
         <p>Les autres IA marchent toujours&nbsp;: touche «&nbsp;Changer de modèle&nbsp;». Tes discussions restent là, et tu peux les relire quand tu veux.</p>
         <h3>Pour tenir plus longtemps</h3>
-        <ul><li>active «&nbsp;Économiser mes limites&nbsp;»&nbsp;: ZÉPHYR et OXYGÈNE répondent avec l'effort Faible et relisent moins de messages</li><li>commence une nouvelle discussion quand tu changes de sujet</li><li>pose tes questions en une seule fois</li></ul>
+        <ul><li>active «&nbsp;Économiser mes limites&nbsp;»&nbsp;: ZÉPHYR, OXYGÈNE et QUYN répondent avec l'effort Faible et relisent moins de messages</li><li>commence une nouvelle discussion quand tu changes de sujet</li><li>pose tes questions en une seule fois</li></ul>
       </article>
       <article class="lm-info" data-lm-texte="pourquoi" hidden>
         <h1>Pourquoi des limites maintenant, et la freeté&nbsp;?</h1>
@@ -1466,11 +1477,11 @@ html.no-account #auth{ display:flex; }
       <h3>2. Les données utilisées</h3>
       <dl class="pp-tab">
         <div><dt>Votre compte</dt><dd>Pseudo, photo de profil si vous en ajoutez une, mot de passe, date de création et identifiant du compte. Le serveur ne garde qu'une empreinte du mot de passe, jamais le mot de passe lui-même.</dd></div>
-        <div><dt>Vos échanges</dt><dd>Messages, réponses de l'IA, texte des fichiers joints et images créées.</dd></div>
+        <div><dt>Vos échanges</dt><dd>Messages, réponses de l'IA, images et fichiers joints, et images créées. Vos photos sont réduites sur votre appareil avant l'envoi, ce qui retire aussi leur position GPS.</dd></div>
         <div><dt>Votre mémoire</dt><dd>Votre description dans Mon Nexo et, si vous l'avez activé, ce que NEXO retient de vos discussions.</dd></div>
         <div><dt>Les données techniques</dt><dd>Adresse IP, jeton qui identifie l'appareil, date des demandes, modèle choisi et nombre de tokens ou d'images utilisés.</dd></div>
         <div><dt>La sécurité</dt><dd>Échecs à la vérification anti-robot, messages bloqués pour spam et suspensions.</dd></div>
-        <div><dt>Vos signalements</dt><dd>Le texte envoyé avec «&nbsp;Signaler un problème&nbsp;», la discussion entière si vous la signalez, et vos messages à l'administrateur.</dd></div>
+        <div><dt>Vos signalements</dt><dd>Le motif et le texte envoyés avec «&nbsp;Un problème&nbsp;?&nbsp;», la discussion entière si vous la signalez, et vos messages à l'administrateur.</dd></div>
       </dl>
       <p>NEXO ne demande ni votre vrai nom, ni votre adresse, ni votre numéro de téléphone, ni vos coordonnées bancaires.</p>
 
@@ -1487,12 +1498,13 @@ html.no-account #auth{ display:flex; }
       <h3>4. Les services qui reçoivent vos messages</h3>
       <p>Les modèles d'intelligence artificielle de NEXO ne tournent pas sur nos serveurs. Votre message part de votre appareil, passe par le serveur de NEXO, situé en France, puis est transmis par API au service qui fait fonctionner le modèle. La réponse revient par le même chemin.</p>
       <dl class="pp-tab">
-        <div><dt>ZÉPHYR (discussion)&nbsp;: Groq</dt><dd>États-Unis. Groq indique ne pas garder les messages par défaut, sauf pour régler une panne ou un abus, et jusqu'à 30 jours.</dd></div>
+        <div><dt>ZÉPHYR (discussion) et QUYN (vision)&nbsp;: Groq</dt><dd>États-Unis. Groq indique ne pas garder les messages par défaut, sauf pour régler une panne ou un abus, et jusqu'à 30 jours.</dd></div>
         <div><dt>OXYGÈNE (code)&nbsp;: DeepSeek</dt><dd>Chine. DeepSeek indique conserver les données en Chine, aussi longtemps que nécessaire pour ses services.</dd></div>
         <div><dt>ELISA (images)&nbsp;: fal.ai</dt><dd>États-Unis et autres pays. fal.ai indique garder les demandes et les résultats 90 jours par défaut.</dd></div>
         <div><dt>Site et connexion&nbsp;: Cloudflare et GitHub</dt><dd>États-Unis et autres pays. GitHub héberge les pages du site. Cloudflare protège le site, et tous les échanges avec NEXO passent par lui. Ces deux services voient votre adresse IP.</dd></div>
       </dl>
-      <p>Groq et DeepSeek reçoivent ce qui est nécessaire pour répondre&nbsp;: votre message, les messages précédents utiles, le texte des fichiers joints, votre description et la mémoire si elle est activée. fal.ai reçoit la description de l'image à créer.</p>
+      <p>Groq et DeepSeek reçoivent ce qui est nécessaire pour répondre&nbsp;: votre message, les messages précédents utiles, les images et les fichiers joints, votre description et la mémoire si elle est activée. fal.ai reçoit la description de l'image à créer et, si vous en joignez une, votre image de départ.</p>
+      <p>Une image jointe à un message pour ZÉPHYR ou OXYGÈNE peut aussi être regardée par QUYN, donc par Groq. Elle peut être renvoyée avec vos 2 messages suivants, pour que l'IA réponde à vos questions dessus.</p>
       <p>Ils ont leurs propres règles, qui peuvent changer, et nous ne les contrôlons pas. Nous ne pouvons pas garantir que vos messages ne serviront jamais à améliorer leurs modèles.</p>
       <p>Aucun autre service ne reçoit vos données, sauf si la loi nous y oblige.</p>
 
@@ -1501,12 +1513,12 @@ html.no-account #auth{ display:flex; }
       <p>Dans ces pays, vos données ne sont pas toujours protégées comme en Europe, et les autorités locales peuvent y avoir accès selon leurs lois. La Commission européenne n'a pas reconnu la Chine comme un pays offrant une protection équivalente.</p>
       <p>Si vous ne voulez pas que vos messages soient envoyés en Chine, n'utilisez pas OXYGÈNE.</p>
 
-      <h3>6. Ce qu'il ne faut pas écrire</h3>
+      <h3>6. Ce qu'il ne faut pas envoyer</h3>
       <p>Comme vos messages sortent de NEXO, évitez d'envoyer&nbsp;:</p>
       <ul>
         <li>une adresse, un numéro de téléphone, un nom complet ou une pièce d'identité&nbsp;;</li>
         <li>un mot de passe, un code d'accès, une clé d'API ou un numéro de carte bancaire&nbsp;;</li>
-        <li>des informations sur une autre personne sans son accord&nbsp;;</li>
+        <li>des informations sur une autre personne, ou sa photo, sans son accord&nbsp;;</li>
         <li>des documents confidentiels de votre école ou de votre travail.</li>
       </ul>
 
@@ -1564,7 +1576,7 @@ html.no-account #auth{ display:flex; }
         <li>Mon Nexo&nbsp;: modifier votre description et vos autorisations&nbsp;;</li>
         <li>Compte&nbsp;: changer de pseudo et de photo, ou supprimer votre compte.</li>
       </ul>
-      <p>Pour toute autre demande, utilisez le bouton «&nbsp;Signaler un problème&nbsp;», dans les paramètres, en commençant votre message par «&nbsp;Données&nbsp;». Nous la traitons en un mois au maximum.</p>
+      <p>Pour toute autre demande, utilisez le bouton «&nbsp;Un problème&nbsp;?&nbsp;», dans les paramètres, et choisissez le motif «&nbsp;/données&nbsp;». Si vous voulez une réponse, indiquez où vous l'envoyer. Nous traitons votre demande en un mois au maximum.</p>
       <p>Si vous pensez que vos droits ne sont pas respectés, vous pouvez déposer une plainte auprès de la CNIL, sur www.cnil.fr.</p>
 
       <h3>15. L'âge</h3>
@@ -1594,8 +1606,10 @@ html.no-account #auth{ display:flex; }
 
       <h3>19. Le développement de NEXO</h3>
       <p>NEXO est un projet indépendant, développé et maintenu par une équipe de deux personnes. Les mises à jour peuvent être modestes ou espacées dans le temps.</p>
-      <p>Une partie importante de l'application a été réalisée à l'aide d'Opus 5.5, avec un niveau d'effort élevé (environ 75&nbsp;%).</p>
-      <p>Les bugs peuvent être signalés avec le bouton «&nbsp;Signaler un problème&nbsp;», dans les paramètres.</p>
+      <p>Environ 75&nbsp;% de NEXO a été réalisé avec l'aide de Claude, l'intelligence artificielle de l'entreprise américaine Anthropic. Le modèle utilisé est le plus récent de la gamme Opus, actuellement Opus 5.6, avec un niveau d'effort élevé.</p>
+      <p>Claude aide à écrire le code du site, à corriger les bugs, à faire des tests et à rédiger des textes, dont cette politique. L'équipe choisit les idées, l'apparence et les modèles, et décide de ce qui est publié. Malgré les vérifications, des erreurs peuvent rester.</p>
+      <p>Claude sert à fabriquer NEXO, pas à vous répondre&nbsp;: quand vous utilisez NEXO, vos messages ne sont pas envoyés à Anthropic. Anthropic n'est ni l'auteur, ni le partenaire, ni le responsable de NEXO.</p>
+      <p>Les bugs peuvent être signalés avec le bouton «&nbsp;Un problème&nbsp;?&nbsp;», dans les paramètres.</p>
 
       <h3>20. Les changements de cette politique</h3>
       <p>Cette politique peut évoluer, par exemple si NEXO change de modèle ou de service externe. La date de mise à jour est indiquée en haut. Les changements importants sont annoncés dans le Centre de messagerie.</p>
@@ -1635,7 +1649,7 @@ html.no-account #auth{ display:flex; }
 </div>
 <p id="plus-sheet-note" class="show">Certains modèles correspondant à ce type de tâche sont encore en développement.</p>
 <input type="file" id="camera-input" accept="image/*" capture="environment" hidden>
-<input type="file" id="gallery-input" accept="image/*" hidden>
+<input type="file" id="gallery-input" accept="image/*" multiple hidden>
 <input type="file" id="file-input" hidden></div></div>
   <!-- RECHERCHER UNE DISCUSSION -->
   <section class="page info-page" id="search-page" aria-label="Rechercher une discussion" aria-hidden="true"><div class="page-head"><button class="round-btn page-back" type="button" aria-label="Retour"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19.75 10.88L19.75 13.12L15.45 13.12L6.17 12.57L6.33 12.22L12.89 18.56L12.02 19.52L4.25 12.55L4.25 11.45L12.02 4.48L12.89 5.44L6.33 11.78L6.17 11.43L15.45 10.88Z"/></svg></button><label class="sr-field"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="M15.8 15.8l4.9 4.9"/></svg><input id="search-input" type="search" placeholder="Référence..." aria-label="Rechercher une discussion" autocomplete="off" maxlength="120" enterkeyhint="search"></label></div><div class="page-body"><div id="search-list" aria-live="polite"></div></div></section>
@@ -1970,7 +1984,7 @@ Les petits modèles locaux sont prêts, mais ils se trompent trop souvent. Au be
 
 La piste des API payantes, abandonnée en novembre, revient donc sur la table. Cette fois, c'est oui.
 
-OXYGÈNE passe à 763 milliards de paramètres, ZÉPHYR à 117 milliards et ELISA à 6 milliards.
+OXYGÈNE passe à 763 milliards de paramètres, ZÉPHYR à 117 milliards et ELISA à 6 milliards. Une quatrième IA arrive, QUYN, avec 27 milliards de paramètres : elle comprend les images.
 
 En échange, il y a maintenant des limites par jour, pour ne pas être ruinés. Mais NEXO reste gratuit : c'est la freeté, faire profiter tout le monde d'un service gratuit.
 
@@ -2006,7 +2020,7 @@ En quelques mois, NEXO sera passé du local aux API gratuites, puis aux API paya
 
 NEXO AGI — Une histoire en cours d'écriture.</div></div></section>
   <div class="sheet" id="sheet-info" role="dialog" aria-label="Info"><div class="sheet-grip"></div><div class="sheet-head"><button class="sheet-close" type="button" aria-label="Fermer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button><h3>Info</h3></div><div class="sheet-body"><div class="grp"><button class="opt" type="button" data-page="about-page"><span class="opt-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 8.6a4 4 0 1 1 6.2 3.3c-1.4.9-2.2 1.7-2.2 3.3"/><path d="M12 19.2h.01"/></svg></span><span class="opt-tx"><b>Description du site</b><small>C'est quoi, NEXO ?</small></span></button><button class="opt" type="button" data-page="story-page"><span class="opt-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l4 2"/></svg></span><span class="opt-tx"><b>Histoire</b><small>L'histoire de NEXO</small></span></button><button class="opt" type="button" data-page="tech-page"><span class="opt-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="6.5" y="6.5" width="11" height="11" rx="2.2"/><path d="M9.5 2.8v3.7M14.5 2.8v3.7M9.5 17.5v3.7M14.5 17.5v3.7M2.8 9.5h3.7M2.8 14.5h3.7M17.5 9.5h3.7M17.5 14.5h3.7"/></svg></span><span class="opt-tx"><b>Informations techniques</b><small>Les modèles de NEXO</small></span></button></div></div></div>
-  <section class="page info-page" id="tech-page" aria-label="Informations techniques" aria-hidden="true"><div class="page-head"><button class="round-btn page-back" type="button" aria-label="Retour"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19.75 10.88L19.75 13.12L15.45 13.12L6.17 12.57L6.33 12.22L12.89 18.56L12.02 19.52L4.25 12.55L4.25 11.45L12.02 4.48L12.89 5.44L6.33 11.78L6.17 11.43L15.45 10.88Z"/></svg></button><h2>Informations techniques</h2></div><div class="page-body"><div class="tech-list"><div class="tech-card"><div class="tech-top"><b>OXYGÈNE 1</b></div><p>Modèle de code, conçu pour écrire, corriger et expliquer des programmes, du petit script à la page web complète.</p><p class="tech-warn">Le code généré doit toujours être testé.</p><h4 class="tech-h">Points forts</h4><ul class="tech-pros"><li>Écrit des programmes complets, des pages web et des petits jeux.</li><li>Trouve et corrige les bugs, puis explique ce qui n'allait pas.</li><li>Réfléchit avant de répondre, surtout en effort Élevé.</li><li>Solide en logique et en mathématiques.</li><li>Lit les fichiers de code et de texte.</li></ul><h4 class="tech-h">Limites</h4><ul class="tech-cons"><li>Peut inventer une fonction ou une bibliothèque qui n'existe pas.</li><li>Les gros projets demandent plusieurs essais.</li><li>L'effort Élevé est plus long et utilise plus de tokens.</li></ul><h4 class="tech-h">Caractéristiques</h4><dl class="tech-spec"><div><dt>Paramètres</dt><dd>763 milliards</dd></div><div><dt>Actifs à l'entrée</dt><dd>8 milliards</dd></div><div><dt>Actifs à la sortie</dt><dd>16 milliards</dd></div><div><dt>Contexte maximum</dt><dd>1 million de tokens</dd></div></dl></div><div class="tech-card"><div class="tech-top"><b>ELISA 1</b></div><p>Modèle de génération d'images, qui crée une image à partir d'une simple description.</p><p class="tech-warn">L'image peut contenir des erreurs ou ne pas correspondre exactement à la demande.</p><h4 class="tech-h">Points forts</h4><ul class="tech-pros"><li>Images réalistes, proches de la photo.</li><li>Suit bien les descriptions détaillées.</li><li>Plusieurs styles possibles&nbsp;: photo, dessin animé, croquis.</li><li>Génération rapide, en 8 étapes.</li><li>Peut écrire un texte court dans l'image.</li></ul><h4 class="tech-h">Limites</h4><ul class="tech-cons"><li>Les textes en français peuvent contenir des fautes.</li><li>Les mains et les petits détails sont parfois déformés.</li><li>La même description donne souvent des images qui se ressemblent.</li><li>Ne modifie pas une image existante.</li></ul><h4 class="tech-h">Caractéristiques</h4><dl class="tech-spec"><div><dt>Paramètres</dt><dd>6 milliards</dd></div><div><dt>Étapes par image</dt><dd>8</dd></div></dl></div><div class="tech-card"><div class="tech-top"><b>ZÉPHYR 1</b></div><p>Modèle de discussion et de raisonnement, pour répondre à tes questions, écrire, résumer et réfléchir avec toi.</p><p class="tech-warn">Peut donner une réponse fausse avec assurance. Vérifie toujours ce qui est important.</p><h4 class="tech-h">Points forts</h4><ul class="tech-pros"><li>Répond sur beaucoup de sujets&nbsp;: sciences, histoire, cours, vie quotidienne.</li><li>Écrit, résume, corrige et traduit des textes.</li><li>Réfléchit étape par étape, avec un effort réglable.</li><li>Suit une longue discussion.</li><li>Connaît NEXO et sait se présenter.</li></ul><h4 class="tech-h">Limites</h4><ul class="tech-cons"><li>Peut ne pas connaître l'actualité récente.</li><li>Peut inventer une information, une date ou une source.</li><li>Ne lit ni les images ni les fichiers pour l'instant.</li></ul><h4 class="tech-h">Caractéristiques</h4><dl class="tech-spec"><div><dt>Paramètres</dt><dd>117 milliards</dd></div><div><dt>Actifs à l'entrée et à la sortie</dt><dd>5 milliards</dd></div><div><dt>Contexte maximum</dt><dd>131 072 tokens</dd></div></dl></div></div><section class="bench" aria-label="Benchmark"><div class="bench-head"><span class="bench-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="3.5"/><path d="M8 16.5v-4M12 16.5v-8.5M16 16.5v-6"/></svg></span><b>BENCHMARK</b></div><div class="tech-card"><h3 class="bench-title">OMEGA BENCHMARK IA</h3><p>Les modèles ont changé : le benchmark va être refait avec les nouveaux.</p></div></section></div></section>
+  <section class="page info-page" id="tech-page" aria-label="Informations techniques" aria-hidden="true"><div class="page-head"><button class="round-btn page-back" type="button" aria-label="Retour"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19.75 10.88L19.75 13.12L15.45 13.12L6.17 12.57L6.33 12.22L12.89 18.56L12.02 19.52L4.25 12.55L4.25 11.45L12.02 4.48L12.89 5.44L6.33 11.78L6.17 11.43L15.45 10.88Z"/></svg></button><h2>Informations techniques</h2></div><div class="page-body"><div class="tech-list"><div class="tech-card"><div class="tech-top"><b>OXYGÈNE 1</b></div><p>Modèle de code, conçu pour écrire, corriger et expliquer des programmes, du petit script à la page web complète.</p><p class="tech-warn">Le code généré doit toujours être testé.</p><h4 class="tech-h">Points forts</h4><ul class="tech-pros"><li>Écrit des programmes complets, des pages web et des petits jeux.</li><li>Trouve et corrige les bugs, puis explique ce qui n'allait pas.</li><li>Réfléchit avant de répondre, surtout en effort Élevé.</li><li>Solide en logique et en mathématiques.</li><li>Accepte un fichier de code ou de texte, et jusqu'à 3 images par message.</li></ul><h4 class="tech-h">Limites</h4><ul class="tech-cons"><li>Peut inventer une fonction ou une bibliothèque qui n'existe pas.</li><li>Les gros projets demandent plusieurs essais.</li><li>L'effort Élevé est plus long et utilise plus de tokens.</li></ul><h4 class="tech-h">Caractéristiques</h4><dl class="tech-spec"><div><dt>Paramètres</dt><dd>763 milliards</dd></div><div><dt>Actifs à l'entrée</dt><dd>8 milliards</dd></div><div><dt>Actifs à la sortie</dt><dd>16 milliards</dd></div><div><dt>Contexte maximum</dt><dd>1 million de tokens</dd></div></dl></div><div class="tech-card"><div class="tech-top"><b>ELISA 1</b></div><p>Modèle de génération d'images, qui crée une image à partir d'une simple description, ou d'une de tes images.</p><p class="tech-warn">L'image peut contenir des erreurs ou ne pas correspondre exactement à la demande.</p><h4 class="tech-h">Points forts</h4><ul class="tech-pros"><li>Images réalistes, proches de la photo.</li><li>Suit bien les descriptions détaillées.</li><li>Plusieurs styles possibles&nbsp;: photo, dessin animé, croquis.</li><li>Génération rapide, en 8 étapes.</li><li>Peut écrire un texte court dans l'image.</li><li>Peut partir d'une de tes images pour en créer une nouvelle.</li></ul><h4 class="tech-h">Limites</h4><ul class="tech-cons"><li>Les textes en français peuvent contenir des fautes.</li><li>Les mains et les petits détails sont parfois déformés.</li><li>La même description donne souvent des images qui se ressemblent.</li><li>Refait toute l'image&nbsp;: ne sait pas changer un seul détail d'une photo.</li></ul><h4 class="tech-h">Caractéristiques</h4><dl class="tech-spec"><div><dt>Paramètres</dt><dd>6 milliards</dd></div><div><dt>Étapes par image</dt><dd>8</dd></div><div><dt>Images par message</dt><dd>1</dd></div></dl></div><div class="tech-card"><div class="tech-top"><b>ZÉPHYR 1</b></div><p>Modèle de discussion et de raisonnement, pour répondre à tes questions, écrire, résumer et réfléchir avec toi.</p><p class="tech-warn">Peut donner une réponse fausse avec assurance. Vérifie toujours ce qui est important.</p><h4 class="tech-h">Points forts</h4><ul class="tech-pros"><li>Répond sur beaucoup de sujets&nbsp;: sciences, histoire, cours, vie quotidienne.</li><li>Écrit, résume, corrige et traduit des textes.</li><li>Réfléchit étape par étape, avec un effort réglable.</li><li>Suit une longue discussion.</li><li>Accepte un fichier, et jusqu'à 3 images par message. QUYN les regarde pour lui.</li><li>Connaît NEXO et sait se présenter.</li></ul><h4 class="tech-h">Limites</h4><ul class="tech-cons"><li>Peut ne pas connaître l'actualité récente.</li><li>Peut inventer une information, une date ou une source.</li><li>Ne voit pas les images lui-même&nbsp;: un petit détail peut lui échapper.</li></ul><h4 class="tech-h">Caractéristiques</h4><dl class="tech-spec"><div><dt>Paramètres</dt><dd>117 milliards</dd></div><div><dt>Actifs à l'entrée et à la sortie</dt><dd>5 milliards</dd></div><div><dt>Contexte maximum</dt><dd>131 072 tokens</dd></div></dl></div><div class="tech-card"><div class="tech-top"><b>QUYN 1</b></div><p>Modèle de vision, pour comprendre tes images et répondre à tes questions dessus. Elle regarde aussi les images pour ZÉPHYR.</p><p class="tech-warn">Peut mal voir un détail ou en inventer un. Ne t'en sers pas pour un avis médical.</p><h4 class="tech-h">Points forts</h4><ul class="tech-pros"><li>Décrit une photo, un dessin ou une capture d'écran.</li><li>Lit le texte dans une image.</li><li>Comprend les tableaux, les schémas et les graphiques.</li><li>Compare jusqu'à 3 images.</li><li>Sait aussi discuter, réfléchir et coder.</li></ul><h4 class="tech-h">Limites</h4><ul class="tech-cons"><li>Les textes très petits ou flous sont mal lus.</li><li>Peut se tromper en comptant beaucoup d'objets.</li><li>Ne lit pas les vidéos dans NEXO.</li><li>Chaque image utilise environ 2&nbsp;000 tokens.</li></ul><h4 class="tech-h">Caractéristiques</h4><dl class="tech-spec"><div><dt>Paramètres</dt><dd>27 milliards</dd></div><div><dt>Actifs à l'entrée et à la sortie</dt><dd>27 milliards</dd></div><div><dt>Contexte maximum</dt><dd>131 072 tokens</dd></div><div><dt>Images par message</dt><dd>3</dd></div></dl></div></div><section class="bench" aria-label="Benchmark"><div class="bench-head"><span class="bench-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="3.5"/><path d="M8 16.5v-4M12 16.5v-8.5M16 16.5v-6"/></svg></span><b>BENCHMARK</b></div><div class="tech-card"><h3 class="bench-title">OMEGA BENCHMARK IA</h3><p>Les modèles ont changé : le benchmark va être refait avec les nouveaux.</p></div></section></div></section>
   <div class="sheet" id="sheet-memoire" role="dialog" aria-label="Mémoire"><div class="sheet-grip"></div><div class="sheet-head"><button class="sheet-close" type="button" aria-label="Fermer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button><h3>Mémoire</h3></div><div class="sheet-body"><div class="grp"><div class="mem-row" id="mem-chat"><span class="mem-tx"><b>Mémoire de discussion</b></span><button class="switch" id="memory-switch" type="button" role="switch" aria-checked="true" aria-label="Mémoire de discussion"></button></div>
 <div class="mem-row" id="mem-cross"><span class="mem-tx"><b>Mémoire inter-discussion</b></span><button class="switch" id="memory-cross-switch" type="button" role="switch" aria-checked="false" aria-label="Mémoire inter-discussion"></button></div></div></div></div>
   <div class="sheet" id="sheet-ephemere" role="dialog" aria-label="Chat éphémère"><div class="sheet-grip"></div><div class="sheet-head"><button class="sheet-close" type="button" aria-label="Fermer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button><h3>Chat éphémère</h3></div><div class="sheet-body"><div class="sh-hero"><span class="sh-hero-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7.4 5.1A8 8 0 0 1 11.2 4"/><path d="M14.4 4.4a8 8 0 0 1 4.3 3.6"/><path d="M19.9 11.2a8 8 0 0 1-1.2 4.9"/><path d="M16.4 18.7a8 8 0 0 1-6.6 1.2L4.5 21l1.3-4.3A8 8 0 0 1 4.1 13"/><path d="M4.4 9.4a8 8 0 0 1 .9-1.8"/></svg></span><p>Un chat qui n'est enregistré ni dans l'historique ni dans la mémoire.</p></div><button class="primary-btn full" id="eph-start" type="button">Lancer un chat éphémère</button></div></div>
@@ -2021,7 +2035,9 @@ NEXO AGI — Une histoire en cours d'écriture.</div></div></section>
 <div class="grp"><div class="acc-row"><span>Membre depuis</span><b id="acc-since">—</b></div></div>
 <button class="acc-del" id="acc-delete" type="button">Supprimer mon compte</button>
 </div></div>
-  <div class="sheet" id="sheet-report" role="dialog" aria-label="Signaler un problème"><div class="sheet-grip"></div><div class="sheet-head"><button class="sheet-close" type="button" aria-label="Fermer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button><h3>Signaler un problème</h3></div><div class="sheet-body"><textarea id="report-text" maxlength="50" placeholder="Décris le problème en quelques mots…"></textarea><div class="report-meta"><span id="report-status"></span><span id="report-count">0/50</span></div><button class="primary-btn full" id="report-send" type="button" disabled>Envoyer</button><p class="warn">Les faux signalements peuvent entraîner la suspension de ton compte.</p></div></div>
+  <div class="sheet" id="sheet-report" role="dialog" aria-label="Un problème ?"><div class="sheet-grip"></div><div class="sheet-head"><button class="sheet-close" type="button" aria-label="Fermer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button><h3>Un problème&nbsp;?</h3></div><div class="sheet-body"><div class="rep-win" id="report-cmds" role="listbox" aria-label="Motif"></div>
+    <div class="rep-champ" id="report-champ"><button class="rep-mot" id="report-motif" type="button" aria-label="Choisir le motif">/</button><textarea id="report-text" rows="1" aria-label="Ton message" aria-controls="report-cmds"></textarea></div>
+    <div class="report-meta"><span id="report-status" role="status"></span><span id="report-count"></span></div><button class="primary-btn full" id="report-send" type="button" disabled>Envoyer</button><p class="warn">Les faux signalements peuvent entraîner la suspension de ton compte.</p></div></div>
 
   <!-- LES 3 POINTS EN HAUT : options de la discussion ouverte -->
   <div id="chat-menu-ov"></div>
@@ -5369,13 +5385,14 @@ window.NXCloudScene = (function(){
 
   // ---------- LIMITES PAR JOUR -> server.py ----------
   // Tokens = messages envoyés + réponses, additionnés. Tout repart à zéro à minuit, heure de Paris.
-  //   GET /limites   { revient, modeles: { zephyr: { utilise, max }, oxygene: { utilise, max }, elisa: { utilise, max } } }   (heures en millisecondes)
+  //   GET /limites   { revient, modeles: { zephyr: { utilise, max }, oxygene: { utilise, max }, quyn: { utilise, max }, elisa: { utilise, max } } }   (heures en millisecondes)
   //   Chaque réponse d'une IA peut contenir :  tokens: { entree, sortie }   le vrai compte ; sans lui, le site l'estime
   //   Limite atteinte : 429  { error: 'quota', revient, message }
   // Tant que le serveur ne connaît pas /limites, le site compte tout seul. Seul le serveur peut bloquer quelqu'un qui appelle l'API sans passer par le site.
   const LIMITES = {
     zephyr:  { max: 150000, unite: 'tokens', type: 'Texte' },
     oxygene: { max: 100000, unite: 'tokens', type: 'Code' },
+    quyn:    { max: 50000,  unite: 'tokens', type: 'Vision' },
     elisa:   { max: 5,      unite: 'images', type: 'Images' }
   };
   const API_LIMITES = API_BASE + "/limites";
@@ -5392,6 +5409,18 @@ window.NXCloudScene = (function(){
   const ANTIBOT = { essais: 3, grilles: 2, banHeures: 99 };     // 3 échecs d'affilée : 99 h. Encore 3 après ça : à vie.
   const API_ANTIBOT = API_BASE + "/antibot";
 
+  // ---------- PHOTOS ET FICHIERS -> server.py ----------
+  // Une demande à une IA (/chat, /chat-flash, /chat-image, /chat-pro-codex ou /ia/…) peut contenir :
+  //   images:     [ { name, data } ]                        1 à 3 photos « data:image/jpeg;base64,… », 1024 px au plus ; une seule pour ELISA, qui part de cette image
+  //   attachment: { type: 'file', name, text, truncated }   un fichier texte (OXYGÈNE le reçoit directement dans « message »)
+  // ZÉPHYR ne voit pas les images : le serveur les montre à QUYN, puis donne à ZÉPHYR ce qu'elle a vu.
+  // QUYN répond sur POST /ia/quyn, avec la même demande et la même réponse que /chat.
+  const TOKENS_IMAGE = 2048;       // ce que compte une image chez QUYN
+
+  // ---------- UN PROBLÈME ? -> server.py ----------
+  //   POST /report  { motif, message, session_id, user }   motif : bug-interface, bug-ia, discrimination, violation, donnees,
+  //                                                        ou « discussion » (les 3 points en haut : message contient toute la discussion)
+
   // ---------- CE QUE CHAQUE MODÈLE SAIT FAIRE ----------
   // Passe un « false » à « true » le jour où un modèle est assez performant :
   // l'outil n'est plus grisé et tout est déjà branché derrière.
@@ -5399,9 +5428,9 @@ window.NXCloudScene = (function(){
     memoire:         { zephyr: true, oxygene: true },                  // mémoire de discussion (pour ZÉPHYR, mettre aussi memory: true dans le config.yaml du serveur)
     interDiscussion: true,                                             // mémoire inter-discussion
     infosPerso:      true,                                             // « Ta description », dans Mon Nexo
-    fichiers:        { zephyr: false, elisa: false, oxygene: true },   // bouton « Fichiers »
-    eleve:           { zephyr: true, elisa: false, oxygene: true },    // effort « Élevé » (pour ELISA, mettre aussi eleve: true, partie image, dans le config.yaml du serveur)
-    images:          { zephyr: false, elisa: false, oxygene: false }   // « Appareil » et « Photos »
+    fichiers:        { zephyr: true, oxygene: true, quyn: true, elisa: false },   // bouton « Fichiers »
+    eleve:           { zephyr: true, oxygene: true, quyn: true, elisa: true },    // effort « Élevé »
+    images:          { zephyr: 3, oxygene: 3, quyn: 3, elisa: 1 }                 // « Appareil » et « Photos » : nombre d'images par message, 0 = fermé
   };
   // ============================================
 
@@ -5414,13 +5443,13 @@ window.NXCloudScene = (function(){
 
   // ============================================================
   // MODÈLES : la liste vient du serveur (GET /modeles). Installer « OXYGÈNE 2 » depuis le site Analytique l'ajoute ici toute seule.
-  //   Une IA = un rôle (zephyr, oxygene, elisa) + un numéro ; son adresse est « oxygene-2 ».
-  //   FRED, HAYWEN et QUYN attendent dans le dossier « a-venir » : un rôle absent d'ici n'est pas montré.
-  //   Sans réponse du serveur, ou avec un serveur plus ancien, les trois IA de départ restent là avec leurs anciennes routes.
+  //   Une IA = un rôle (zephyr, oxygene, elisa, quyn) + un numéro ; son adresse est « oxygene-2 ».
+  //   FRED et HAYWEN attendent dans le dossier « a-venir » : un rôle absent d'ici n'est pas montré.
+  //   Sans réponse du serveur, ou avec un serveur plus ancien, les quatre IA de départ restent là (QUYN sur /ia/quyn, les autres sur leurs anciennes routes).
   // EFFORT : faible / moyen / élevé
   // ============================================================
-  const ROLE_DESC = { zephyr: 'Modèle de discussion et de raisonnement', oxygene: 'Modèle de code, pour créer et corriger des programmes', elisa: "Modèle d'images, à partir de ta description" };
-  const ROLE_ORDER = ['zephyr', 'elisa', 'oxygene'];
+  const ROLE_DESC = { zephyr: 'Modèle de discussion et de raisonnement', oxygene: 'Modèle de code, pour créer et corriger des programmes', elisa: "Modèle d'images, à partir de ta description", quyn: 'Modèle de vision, pour comprendre tes images' };
+  const ROLE_ORDER = ['zephyr', 'elisa', 'oxygene', 'quyn'];
   const roleOf = slug => String(slug || '').replace(/-\d+$/, '');
   const MODELES_KEY = 'nexo_modeles';
   let MODELS = {}, mainOf = {}, serverIa = false;     // serverIa : le serveur connaît les routes /ia/…
@@ -5436,7 +5465,8 @@ window.NXCloudScene = (function(){
     MODELS = serverIa ? next : {
       zephyr:  { name: 'ZÉPHYR 1',  short: 'ZÉPHYR',  role: 'zephyr',  num: 1, main: true, ready: true },
       elisa:   { name: 'ELISA 1',   short: 'ELISA',   role: 'elisa',   num: 1, main: true, ready: true },
-      oxygene: { name: 'OXYGÈNE 1', short: 'OXYGÈNE', role: 'oxygene', num: 1, main: true, ready: true }
+      oxygene: { name: 'OXYGÈNE 1', short: 'OXYGÈNE', role: 'oxygene', num: 1, main: true, ready: true },
+      quyn:    { name: 'QUYN 1',    short: 'QUYN',    role: 'quyn',    num: 1, main: true, ready: true }
     };
     mainOf = {};
     Object.keys(MODELS).forEach(k => { const r = MODELS[k].role; if (!mainOf[r] || MODELS[k].main) mainOf[r] = k; });
@@ -5459,7 +5489,8 @@ window.NXCloudScene = (function(){
   let effort = effortFor(roleOf(model), effortPref);
   const isElisa = () => roleOf(model) === 'elisa';
   const isOxy = () => roleOf(model) === 'oxygene';
-  const usesStream = () => roleOf(model) === 'zephyr' && effort !== 'faible';
+  const isQuyn = () => roleOf(model) === 'quyn';
+  const usesStream = () => ['zephyr', 'quyn'].includes(roleOf(model)) && effort !== 'faible';
 
   // ============================================================
   // PHRASES D'ACCUEIL
@@ -5486,6 +5517,12 @@ window.NXCloudScene = (function(){
     "Qu'aimerais-tu créer aujourd'hui ?",
     "Ton imagination prend vie en images."
   ];
+  const GREET_QUYN = [
+    "Montre-moi une photo, je te dis ce que j'y vois.",
+    "Une image à comprendre, {user} ?",
+    "Qu'est-ce qu'on regarde ensemble ?",
+    "Envoie jusqu'à 3 images, et pose ta question."
+  ];
   const GREET_OXY_DAY = [
     "Salut {user}, on code quoi aujourd'hui ?",
     "Tu travailles sur quel projet ?",
@@ -5504,7 +5541,7 @@ window.NXCloudScene = (function(){
   const nxGreetCache = {};
   function nxWelcome(chat){
     const h = nxParisHour(), night = (h >= 22 || h < 6);
-    const list = isOxy() ? (night ? GREET_OXY_NIGHT : GREET_OXY_DAY) : (isElisa() ? GREET_ELISA : (night ? GREET_NIGHT : GREET_DAY));
+    const list = isOxy() ? (night ? GREET_OXY_NIGHT : GREET_OXY_DAY) : (isElisa() ? GREET_ELISA : isQuyn() ? GREET_QUYN : (night ? GREET_NIGHT : GREET_DAY));
     const key = (chat ? (chat.id || 'c') : 'new') + '|' + model + (night ? 'n' : 'd');
     if (nxGreetCache[key] === undefined) nxGreetCache[key] = Math.floor(Math.random() * list.length);
     const name = (lsGet('nexo_username') || '').trim();
@@ -5637,7 +5674,7 @@ window.NXCloudScene = (function(){
   })();
 
   // ============================================================
-  // LIMITES DU JOUR, par rôle d'IA (zephyr, oxygene, elisa)
+  // LIMITES DU JOUR, par rôle d'IA (zephyr, oxygene, quyn, elisa)
   //   Le compte part AVANT la requête : recharger la page ou couper la connexion ne l'évite pas.
   // ============================================================
   const Quota = (function(){
@@ -6067,7 +6104,7 @@ window.NXCloudScene = (function(){
     }
     const note = chatModeNote(chat); if (note) messagesEl.appendChild(note);
     chat.messages.forEach((m, idx) => {
-      const b = appendBubble(m.role, m.content, false, m.image_url || null, m.attachment || null, idx);
+      const b = appendBubble(m.role, m.content, false, m.image_url || null, jointsDe(m), idx);
       if (m.role !== 'user') renderExtras(b, m);
       if (m.role === 'user' && m.reaction) attachReactionBadge(b, m.reaction);
     });
@@ -6090,13 +6127,13 @@ window.NXCloudScene = (function(){
     row.appendChild(col);
     return { row, col };
   }
-  function appendBubble(role, text, scroll = true, imageUrl = null, attachment = null, idx = null){
+  function appendBubble(role, text, scroll = true, imageUrl = null, joints = [], idx = null){
     const { row, col } = makeRow(role);
     if (idx !== null) row.dataset.idx = idx;
-    if (attachment && role === 'user') col.appendChild(createAttachmentBlock(attachment));
+    if (joints.length && role === 'user') col.appendChild(createAttachmentBlock(joints));
     const bubble = document.createElement('div');
     bubble.className = 'bubble ' + (role === 'user' ? 'user' : 'ia');
-    if (attachment && role === 'user' && !text) bubble.style.display = 'none';
+    if (joints.length && role === 'user' && !text) bubble.style.display = 'none';
     if (role === 'ia') renderBubbleContent(bubble, text); else bubble.textContent = text;
     col.appendChild(bubble);
     if (imageUrl) col.appendChild(createElisaImageBlock(imageUrl));
@@ -6486,7 +6523,7 @@ window.NXCloudScene = (function(){
       chat.updatedAt = Date.now();
       saveConversations(); renderChatList(); renderMessages();
       input.value = msg.content || ''; fitTextarea(input, 140); syncReady();
-      if (msg.attachment) showTopNotice('Pense à rajouter ta pièce jointe.', null, 3500);
+      const nj = jointsDe(msg).length; if (nj) showTopNotice(nj > 1 ? 'Pense à rajouter tes pièces jointes.' : 'Pense à rajouter ta pièce jointe.', null, 3500);
       input.focus(); try { input.setSelectionRange(input.value.length, input.value.length); } catch(_){}
     }
   });
@@ -6741,7 +6778,6 @@ window.NXCloudScene = (function(){
     applyModelUI();
     if (changed) renderMessages();
   }
-  const canAttach = kind => !!(kind === 'image' ? PEUT.images : PEUT.fichiers)[roleOf(model)];
   function setEffort(e){ if (!EFFORTS[e]) return; effortPref = e; lsSet(EFFORT_KEY, e); applyModelUI(); }
   function applyModelUI(){
     effort = effortFor(roleOf(model), effortPref);    // Élevé fermé pour cette IA : Moyen, et ton choix revient avec les autres IA
@@ -6757,10 +6793,14 @@ window.NXCloudScene = (function(){
     $id('eff-row-val').textContent = EFFORTS[effort].name;
     $id('eff-row-tag').hidden = effort !== 'moyen';
     $id('model-btn-eff').textContent = EFFORTS[effort].name;
-    input.placeholder = isElisa() ? 'Décris ton image' : isOxy() ? 'Demander à OXYGÈNE' : 'Demander à NEXO';
+    input.placeholder = isElisa() ? 'Décris ton image' : isOxy() ? 'Demander à OXYGÈNE' : isQuyn() ? 'Demander à QUYN' : 'Demander à NEXO';
     cameraBtn.disabled = galleryBtn.disabled = !canAttach('image');
     fileBtn.disabled = !canAttach('file');
-    if (attachment && !canAttach(attachment.kind)) clearAttachment();
+    const garde = gardeJoints(attachments);
+    if (garde.length < attachments.length) {   // l'IA choisie en accepte moins
+      if (garde.length) showTopNotice(MODELS[model].name + (isElisa() ? ' ne prend qu\'une seule image : la première est gardée.' : ' ne peut pas tout recevoir : une partie a été retirée.'), null, 4000);
+      attachments = garde; renderAttachment();
+    }
     mascotSync(); quotaRender();
   }
 
@@ -6918,10 +6958,10 @@ window.NXCloudScene = (function(){
   const nomDe = role => (MODELS[mainOf[role]] || {}).short || role;
   function openUsage(){ closeSheet(); usageRender(); togglePage(usagePage, true); limitesDuServeur(); }
   function closeUsage(){ if (!usagePage.classList.contains('active')) return false; togglePage(usagePage, false); return true; }
-  const typeEls = [...Object.keys(LIMITES), null].map(role => {   // null : la vidéo, pas encore d'IA
-    const d = document.createElement('div'); d.className = 'lm-type' + (role ? '' : ' off');
+  const typeEls = Object.keys(LIMITES).map(role => {
+    const d = document.createElement('div'); d.className = 'lm-type';
     d.innerHTML = '<div class="lm-tete"><b></b><span></span></div><div class="lm-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100"><i></i></div><small></small>';
-    d.querySelector('b').textContent = role ? LIMITES[role].type : 'Vidéo'; d.querySelector('.lm-bar').setAttribute('aria-label', role ? LIMITES[role].type : 'Vidéo');
+    d.querySelector('b').textContent = LIMITES[role].type; d.querySelector('.lm-bar').setAttribute('aria-label', LIMITES[role].type);
     $id('lm-types').append(d); return [role, d];
   });
   function setBar(bar, p){ const c = quotaTon(p); bar.classList.toggle('q-orange', c === 'q-orange'); bar.classList.toggle('q-rouge', c === 'q-rouge'); bar.firstElementChild.style.width = p + '%'; bar.setAttribute('aria-valuenow', p); }
@@ -6930,9 +6970,9 @@ window.NXCloudScene = (function(){
     $id('lm-jour-n').textContent = $id('val-limites').textContent = p + ' %'; setBar($id('lm-jour-bar'), p);
     $id('lm-retour').textContent = 'Toutes les IA réunies. Repart à zéro à ' + quandTxt(Quota.revient()) + '.';
     typeEls.forEach(([role, d]) => {
-      const q = role ? Quota.pct(role) : 0; setBar(d.querySelector('.lm-bar'), q);
+      const q = Quota.pct(role); setBar(d.querySelector('.lm-bar'), q);
       d.querySelector('span').textContent = q + ' %';
-      d.querySelector('small').textContent = role ? nomDe(role) + ' : ' + nb(Math.min(Quota.utilise(role), LIMITES[role].max)) + ' sur ' + nb(LIMITES[role].max) + ' ' + LIMITES[role].unite : 'Bientôt';
+      d.querySelector('small').textContent = nomDe(role) + ' : ' + nb(Math.min(Quota.utilise(role), LIMITES[role].max)) + ' sur ' + nb(LIMITES[role].max) + ' ' + LIMITES[role].unite;
     });
     $id('lm-max').replaceChildren(...roles.map(k => { const d = document.createElement('div'), a = document.createElement('span'), b = document.createElement('b'); d.className = 'acc-row'; a.textContent = nomDe(k); b.textContent = nb(LIMITES[k].max) + ' ' + LIMITES[k].unite + ' par jour'; d.append(a, b); return d; }));
     $id('eco-switch').setAttribute('aria-checked', String(ecoOn));
@@ -7080,7 +7120,7 @@ window.NXCloudScene = (function(){
   const fmtDate = t => { try { return new Date(t).toLocaleString('fr-FR', { dateStyle: 'long', timeStyle: 'short' }); } catch(e){ return new Date(t).toLocaleString(); } };
   function msgToText(m){
     let txt = String(m.content || '');
-    if (m.attachment) txt = '[' + (m.attachment.kind === 'image' ? 'Image' : 'Fichier') + ' : ' + (m.attachment.name || '') + ']' + (txt ? '\n' + txt : '');
+    txt = jointsDe(m).map(a => '[' + (a.kind === 'image' ? 'Image' : 'Fichier') + ' : ' + (a.name || '') + ']').concat(txt || []).join('\n');
     if (m.image_url) txt += (txt ? '\n' : '') + (/^data:/.test(m.image_url) ? '[Image générée]' : '[Image : ' + m.image_url + ']');
     return txt;
   }
@@ -7477,28 +7517,71 @@ window.NXCloudScene = (function(){
     if (window.NXAuthScene && animOn()) NXAuthScene.celebrate(closeAuth); else closeAuth();
   });
 
-  // -- Signaler un problème --
-  const repTxt = $id('report-text'), repCnt = $id('report-count'), repBtn = $id('report-send'), repMsg = $id('report-status');
-  let lastReport = 0;
+  // -- Un problème ? : « / », un motif à choisir dans la petite fenêtre, puis le message --
+  const MOTIFS = [
+    { id: 'bug-interface',  cmd: '/bug-interface',  nom: "Signaler un bug de l'interface",       max: 60,  aide: 'Quel bouton, quelle page ?' },
+    { id: 'bug-ia',         cmd: '/bug-ia',         nom: "Signaler un bug d'une IA",             max: 85,  aide: "Quelle IA, et que s'est-il passé ?" },
+    { id: 'discrimination', cmd: '/discrimination', nom: "Signaler une discrimination par l'IA", max: 325, aide: "Explique ce que l'IA a dit." },
+    { id: 'violation',      cmd: '/violation',      nom: 'Signaler une violation des règles',    max: 250, aide: 'Explique ce que tu as vu.' },
+    { id: 'donnees',        cmd: '/données',        nom: 'Signaler un problème de données',      max: 300, aide: 'Ta demande, et où te répondre si tu veux une réponse.' }
+  ];
+  const repTxt = $id('report-text'), repCnt = $id('report-count'), repBtn = $id('report-send'), repMsg = $id('report-status'), repWin = $id('report-cmds'), repMot = $id('report-motif');
+  let motif = null, repGarde = '', repVus = MOTIFS, repOn = 0, lastReport = 0;
   const reportTooSoon = () => Date.now() - lastReport < 15000;
-  async function sendReport(message){
+  async function sendReport(motifId, message){
     const r = await fetch(API_URL_REPORT, { method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ message, session_id: NEXO_SESSION_ID, user: (lsGet(USERNAME_STORAGE_KEY) || '').slice(0, 24) }) });
+      body: JSON.stringify({ motif: motifId, message, session_id: NEXO_SESSION_ID, user: (lsGet(USERNAME_STORAGE_KEY) || '').slice(0, 24) }) });
     if (!r.ok) throw await httpError(r);
     lastReport = Date.now();
   }
-  repTxt.addEventListener('input', () => { repCnt.textContent = repTxt.value.length + '/50'; repBtn.disabled = !repTxt.value.trim(); });
+  const repSuit = () => { repMot.style.transform = repTxt.scrollTop ? 'translateY(' + -repTxt.scrollTop + 'px)' : ''; };   // long message : le motif défile avec le texte
+  repTxt.addEventListener('scroll', repSuit);
+  const repNet = t => fold(t.replace(/^[\s/]+/, '').trim()).t;
+  function repRender(){
+    repMot.textContent = motif ? motif.cmd : '/';
+    repMot.setAttribute('aria-label', motif ? 'Motif : ' + motif.cmd + '. Changer de motif' : 'Choisir le motif');
+    repWin.hidden = !!motif;
+    if (!motif) {   // ce qui est écrit après le « / » trie la liste
+      const q = repNet(repTxt.value);
+      repVus = MOTIFS.filter(m => !q || fold(m.cmd + ' ' + m.nom).t.includes(q));
+      repOn = Math.min(repOn, Math.max(0, repVus.length - 1));
+      repWin.replaceChildren(...repVus.map((m, i) => {
+        const b = newsEl('button', 'rep-cmd' + (i === repOn ? ' on' : '')); b.type = 'button'; b.setAttribute('role', 'option'); b.setAttribute('aria-selected', String(i === repOn));
+        b.append(newsEl('b', '', m.cmd), newsEl('small', '', m.nom));
+        b.addEventListener('click', () => repChoisir(m)); return b;
+      }));
+      if (!repVus.length) repWin.append(newsEl('p', 'rep-none', 'Aucun motif avec ce mot.'));
+    }
+    repTxt.maxLength = motif ? motif.max : 30;
+    repTxt.placeholder = motif ? motif.aide : 'choisis un motif';
+    repCnt.textContent = motif ? repTxt.value.length + ' / ' + motif.max : '';
+    repBtn.disabled = !motif || !repTxt.value.trim();
+    repTxt.style.textIndent = Math.max(0, repMot.offsetWidth - 14) + 'px';   // le texte commence juste après le motif
+    fitTextarea(repTxt, 240); repSuit();
+    refreshSheetScroll($id('sheet-report'));
+  }
+  function repChoisir(m){ motif = m; repTxt.value = repGarde.slice(0, m.max); repGarde = ''; repMsg.textContent = ''; repRender(); repTxt.focus({ preventScroll: true }); }
+  function repRouvrir(){ if (!motif) return; repGarde = repTxt.value; repOn = MOTIFS.indexOf(motif); motif = null; repTxt.value = ''; repRender(); }   // le texte déjà écrit revient après le choix
+  repMot.addEventListener('click', () => { if (motif) repRouvrir(); else repTxt.focus({ preventScroll: true }); });
+  repTxt.addEventListener('input', () => { if (!motif) repOn = 0; repMsg.textContent = ''; repRender(); });
+  repTxt.addEventListener('keydown', e => {
+    if (e.isComposing) return;
+    if (motif) { if (e.key === 'Backspace' && !repTxt.selectionStart && !repTxt.selectionEnd) { e.preventDefault(); repRouvrir(); } return; }   // effacer devant le texte : on revient au « / »
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); const n = repVus.length; if (n) { repOn = (repOn + (e.key === 'ArrowDown' ? 1 : n - 1)) % n; repRender(); } }
+    else if (e.key === 'Enter') { e.preventDefault(); if (repVus[repOn]) repChoisir(repVus[repOn]); }
+  });
+  sheetHooks.report = { open: () => { repMsg.textContent = ''; repRender(); requestAnimationFrame(repRender); } };   // une 2e fois quand la largeur du motif est connue
   repBtn.addEventListener('click', async () => {
-    const msg = repTxt.value.trim().slice(0, 50);
+    const m = motif, msg = repTxt.value.trim().slice(0, m ? m.max : 0);
     if (!msg) return;
     if (reportTooSoon()) { repMsg.textContent = 'Patiente quelques secondes.'; return; }
     repBtn.disabled = true; repMsg.textContent = 'Envoi…';
     try {
-      await sendReport(msg);
-      repTxt.value = ''; repCnt.textContent = '0/50'; repMsg.textContent = 'Merci, signalement envoyé.';
+      await sendReport(m.id, m.cmd + ' ' + msg);
+      motif = null; repTxt.value = repGarde = ''; repOn = 0; repRender(); repTxt.blur(); repMsg.textContent = 'Merci, ton message est envoyé.';
     } catch (e) {
-      repMsg.textContent = ''; repBtn.disabled = !repTxt.value.trim();
-      showError("Le signalement n'a pas pu être envoyé. " + errCause(e));
+      repMsg.textContent = ''; repRender();
+      showError("Ton message n'a pas pu être envoyé. " + errCause(e));
     }
   });
 
@@ -7523,7 +7606,7 @@ window.NXCloudScene = (function(){
     const ok = await nexoConfirm({ title: 'Signaler cette discussion ?', text: "Toute la discussion sera envoyée à l'équipe NEXO, qui pourra la lire pour trouver le problème.", okLabel: 'Envoyer' });
     if (!ok || !chat.messages.length) return;
     reporting = true;
-    try { await sendReport(await chatReportText(chat)); showTopNotice('Merci, la discussion a été envoyée.', null, 3000); }
+    try { await sendReport('discussion', await chatReportText(chat)); showTopNotice('Merci, la discussion a été envoyée.', null, 3000); }
     catch (e) { showError("Le signalement n'a pas pu être envoyé. " + errCause(e)); }
     finally { reporting = false; }
   }
@@ -7536,11 +7619,19 @@ window.NXCloudScene = (function(){
   const MAX_FILE_BYTES = 1024 * 1024, MAX_FILE_CHARS = 12000;
   const BLOCKED_EXT = /\.(mp4|mov|avi|mkv|webm|m4v|3gp|wmv|flv|mpg|mpeg|mp3|wav|ogg|m4a|flac|aac)$/i;
   const FILE_ICON = '<svg class="attach-file-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7.5A2.5 2.5 0 0 0 5 5.5v13A2.5 2.5 0 0 0 7.5 21h9a2.5 2.5 0 0 0 2.5-2.5V8z"/><path d="M14 3v4a1 1 0 0 0 1 1h4"/></svg>';
-  let attachment = null, attachBusy = false;
-  function createAttachmentBlock(att){
-    const box = document.createElement('div'); box.className = 'msg-attach';
-    if (att.kind === 'image' && att.thumb) { const img = document.createElement('img'); img.src = att.thumb; img.alt = att.name || 'Image'; box.appendChild(img); }
-    else box.appendChild(createFileTile(att.name));
+  let attachments = [], attachBusy = false;   // au plus PEUT.images photos et 1 fichier
+  const nbImages = l => l.filter(a => a.kind === 'image').length;
+  const maxJoint = kind => kind === 'image' ? +PEUT.images[roleOf(model)] || 0 : PEUT.fichiers[roleOf(model)] ? 1 : 0;
+  const canAttach = kind => maxJoint(kind) > 0;
+  const jointsDe = m => m.attachments || (m.attachment ? [m.attachment] : []);   // les anciennes discussions n'ont qu'une pièce jointe par message
+  // Ce que l'IA choisie peut recevoir : le reste est laissé de côté
+  const gardeJoints = l => { const n = { image: 0, file: 0 }; return l.filter(a => ++n[a.kind] <= maxJoint(a.kind)); };
+  function createAttachmentBlock(list){
+    const box = document.createElement('div'); box.className = 'msg-attach' + (list.length > 1 ? ' multi' : '');
+    list.forEach(att => {
+      if (att.kind === 'image' && att.thumb) { const img = document.createElement('img'); img.src = att.thumb; img.alt = att.name || 'Image'; box.appendChild(img); }
+      else box.appendChild(createFileTile(att.name));
+    });
     return box;
   }
   function createFileTile(name){
@@ -7551,18 +7642,19 @@ window.NXCloudScene = (function(){
     return tile;
   }
   function renderAttachment(){
-    attachPreview.innerHTML = '';
-    if (!attachment) { attachPreview.classList.remove('show'); syncReady(); return; }
-    const wrap = document.createElement('div'); wrap.className = 'attach-tile';
-    if (attachment.kind === 'image') { const img = document.createElement('img'); img.className = 'thumb'; img.src = attachment.thumb; img.alt = attachment.name; wrap.appendChild(img); }
-    else wrap.appendChild(createFileTile(attachment.name));
-    const x = document.createElement('button'); x.type = 'button'; x.className = 'attach-remove'; x.setAttribute('aria-label', 'Retirer la pièce jointe'); x.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>';
-    x.addEventListener('click', clearAttachment);
-    wrap.appendChild(x);
-    attachPreview.appendChild(wrap); attachPreview.classList.add('show');
+    attachPreview.replaceChildren(...attachments.map(att => {
+      const wrap = document.createElement('div'); wrap.className = 'attach-tile';
+      if (att.kind === 'image') { const img = document.createElement('img'); img.className = 'thumb'; img.src = att.thumb; img.alt = att.name; wrap.appendChild(img); }
+      else wrap.appendChild(createFileTile(att.name));
+      const x = document.createElement('button'); x.type = 'button'; x.className = 'attach-remove'; x.setAttribute('aria-label', 'Retirer ' + att.name); x.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+      x.addEventListener('click', () => { attachments = attachments.filter(a => a !== att); renderAttachment(); });
+      wrap.appendChild(x);
+      return wrap;
+    }));
+    attachPreview.classList.toggle('show', attachments.length > 0);
     syncReady();
   }
-  function clearAttachment(){ attachment = null; renderAttachment(); }
+  function clearAttachment(){ attachments = []; renderAttachment(); }
   function loadImageEl(file){
     return new Promise((resolve, reject) => {
       const url = URL.createObjectURL(file), img = new Image();
@@ -7585,27 +7677,37 @@ window.NXCloudScene = (function(){
     if (data.length > 900000) data = scaleToJpeg(img, 512, 0.6);
     return { data, thumb: scaleToJpeg(img, 240, 0.7) };
   }
+  // Encore de la place pour une image (ou un fichier) ? Sinon, on dit pourquoi.
+  function placeLibre(kind){
+    const max = maxJoint(kind), nom = MODELS[model].name;
+    if (!max) { showError(nom + (kind === 'image' ? ' ne peut pas encore lire les images.' : isElisa() ? ' accepte les images, mais pas les fichiers.' : ' ne peut pas encore lire les fichiers.')); return false; }
+    if ((kind === 'image' ? nbImages(attachments) : attachments.length - nbImages(attachments)) < max) return true;
+    showError(kind === 'file' ? 'Un seul fichier par message.' : max > 1 ? max + ' images maximum par message.' : 'Une seule image par message avec ' + nom + '.');
+    return false;
+  }
   async function handlePickedFile(file, fromGallery){
-    if (!file || attachBusy) return;
-    if (!canAttach('image') && !canAttach('file')) { showError(MODELS[model].name + " ne peut pas encore lire les pièces jointes."); return; }
-    if (attachment) { showError("Une seule pièce jointe à la fois. Retire l'actuelle avec la croix."); return; }
-    const name = file.name || 'fichier', type = file.type || '';
-    if (type.startsWith('image/') && !canAttach('image')) { showError(isOxy() ? MODELS[model].name + " lit les fichiers de code et de texte, pas les images." : MODELS[model].name + " ne peut pas encore lire les images."); return; }
-    if (!type.startsWith('image/') && !canAttach('file')) { showError(MODELS[model].name + " ne peut pas encore lire les fichiers."); return; }
-    if (type.startsWith('video/') || type.startsWith('audio/') || BLOCKED_EXT.test(name)) { showError("Les vidéos et les fichiers audio ne sont pas acceptés."); return; }
-    attachBusy = true;
+    const name = file.name || 'fichier', type = file.type || '', kind = type.startsWith('image/') ? 'image' : 'file';
+    if (type.startsWith('video/') || type.startsWith('audio/') || BLOCKED_EXT.test(name)) { showError("Les vidéos et les fichiers audio ne sont pas acceptés."); return false; }
+    if (kind === 'file' && fromGallery) { showError("Choisis une image dans la galerie."); return false; }
+    if (!placeLibre(kind)) return false;
     try {
-      if (type.startsWith('image/')) { const r = await readImageFile(file); attachment = { kind: 'image', name, data: r.data, thumb: r.thumb }; }
-      else if (fromGallery) { showError("Choisis une image dans la galerie."); return; }
+      if (kind === 'image') { const r = await readImageFile(file); attachments.push({ kind, name, data: r.data, thumb: r.thumb }); }
       else {
-        if (file.size > MAX_FILE_BYTES) { showError("Fichier trop lourd (1 Mo maximum)."); return; }
+        if (file.size > MAX_FILE_BYTES) { showError("Fichier trop lourd (1 Mo maximum)."); return false; }
         const txt = await file.text();
-        if (txt.slice(0, 4000).includes('\u0000') || (txt.match(/�/g) || []).length > 5) { showError("Ce type de fichier ne peut pas être lu (PDF, Word, archive…). Envoie du texte ou du code."); return; }
-        attachment = { kind: 'file', name, text: txt.slice(0, MAX_FILE_CHARS), truncated: txt.length > MAX_FILE_CHARS };
+        if (txt.slice(0, 4000).includes('\u0000') || (txt.match(/�/g) || []).length > 5) { showError("Ce type de fichier ne peut pas être lu (PDF, Word, archive…). Envoie du texte ou du code."); return false; }
+        attachments.push({ kind, name, text: txt.slice(0, MAX_FILE_CHARS), truncated: txt.length > MAX_FILE_CHARS });
       }
+      attachments = gardeJoints(attachments);   // l'IA a pu changer pendant la lecture
       renderAttachment();
-    } catch (e) { showError("Impossible de lire ce fichier."); }
-    finally { attachBusy = false; }
+      return true;
+    } catch (e) { showError("Impossible de lire ce fichier."); return false; }
+  }
+  // Plusieurs photos d'un coup : une par une, jusqu'à la première refusée
+  async function handlePicked(files, fromGallery){
+    if (attachBusy) return;
+    attachBusy = true;
+    try { for (const f of files) if (!(await handlePickedFile(f, fromGallery))) break; } finally { attachBusy = false; }
   }
 
   // ---------- Caméra intégrée ----------
@@ -7634,13 +7736,13 @@ window.NXCloudScene = (function(){
     c.toBlob(blob => {
       if (!blob) { showError("La photo n'a pas pu être prise, réessaie."); return; }
       closeCamera();
-      handlePickedFile(new File([blob], 'photo-' + Date.now() + '.jpg', { type: 'image/jpeg' }), true);
+      handlePicked([new File([blob], 'photo-' + Date.now() + '.jpg', { type: 'image/jpeg' })], true);
     }, 'image/jpeg', 0.9);
   }
   cameraBtn.addEventListener('click', () => {
     if (cameraBtn.disabled) return;
     closeSheet();
-    if (attachment) { showError("Une seule pièce jointe à la fois. Retire l'actuelle avec la croix."); return; }
+    if (!placeLibre('image')) return;
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { cameraInput.click(); return; }
     camOverlay.classList.add('open'); camOverlay.setAttribute('aria-hidden', 'false');
     startCamera();
@@ -7654,9 +7756,9 @@ window.NXCloudScene = (function(){
   window.addEventListener('pagehide', stopCamera);
   galleryBtn.addEventListener('click', () => { if (galleryBtn.disabled) return; closeSheet(); galleryInput.click(); });
   fileBtn.addEventListener('click', () => { if (fileBtn.disabled) return; closeSheet(); fileInput.click(); });
-  cameraInput.addEventListener('change', () => { const f = cameraInput.files[0]; cameraInput.value = ''; handlePickedFile(f, true); });
-  galleryInput.addEventListener('change', () => { const f = galleryInput.files[0]; galleryInput.value = ''; handlePickedFile(f, true); });
-  fileInput.addEventListener('change', () => { const f = fileInput.files[0]; fileInput.value = ''; handlePickedFile(f, false); });
+  cameraInput.addEventListener('change', () => { const f = [...cameraInput.files]; cameraInput.value = ''; handlePicked(f, true); });
+  galleryInput.addEventListener('change', () => { const f = [...galleryInput.files]; galleryInput.value = ''; handlePicked(f, true); });
+  fileInput.addEventListener('change', () => { const f = [...fileInput.files]; fileInput.value = ''; handlePicked(f, false); });
 
   // ============================================================
   // FICHIERS, IMAGES, PROJETS (IndexedDB)
@@ -7884,17 +7986,20 @@ window.NXCloudScene = (function(){
   // ============================================================
   const NEWS = [
     { id: 'nexo-3-originel', art: 'originel', title: 'NEXO 3 ORIGINEL IS HERE\u00a0!', date: '03 janv.', text: [
-      'Trois nouveaux modèles, bien plus puissants, pour discuter, coder et créer des images.',
+      'Quatre nouveaux modèles, bien plus puissants, pour discuter, coder, créer des images et les comprendre.',
       { h: 'Le passage aux API payantes' },
       'NEXO devait revenir en local, mais les petits modèles ne suffisaient pas. Les modèles passent donc par des API payantes. NEXO reste gratuit et sans abonnement.',
       { h: 'Les nouveaux modèles' },
       { b: 'ZÉPHYR 1', t: ' discute et réfléchit avec toi, avec 117 milliards de paramètres.' },
       { b: 'OXYGÈNE 1', t: ' écrit et corrige ton code, avec 763 milliards de paramètres.' },
-      { b: 'ELISA 1', t: ' crée des images à partir de ta description, avec 6 milliards de paramètres.' },
+      { b: 'ELISA 1', t: ' crée des images à partir de ta description, ou d\'une de tes images, avec 6 milliards de paramètres.' },
+      { b: 'QUYN 1', t: ' regarde tes images et répond à tes questions, avec 27 milliards de paramètres.' },
+      { h: 'Tes photos sont de retour' },
+      'Tu peux joindre jusqu\'à 3 images par message à ZÉPHYR, OXYGÈNE et QUYN, et une seule à ELISA. ZÉPHYR lit aussi de nouveau tes fichiers.',
       { h: 'Des limites par jour' },
-      'Chaque message coûte maintenant un peu d\'argent. ZÉPHYR a donc 150 000 tokens par jour, OXYGÈNE 100 000 tokens et ELISA 5 images. Tout repart à zéro à minuit.',
+      'Chaque message coûte maintenant un peu d\'argent. ZÉPHYR a donc 150 000 tokens par jour, OXYGÈNE 100 000 tokens, QUYN 50 000 tokens et ELISA 5 images. Tout repart à zéro à minuit.',
       { h: 'Tes données' },
-      'Pour répondre, NEXO envoie tes messages à des services externes : Groq, DeepSeek et fal.ai. Tout est expliqué dans la politique de confidentialité.',
+      'Pour répondre, NEXO envoie tes messages et tes images à des services externes : Groq, DeepSeek et fal.ai. Tout est expliqué dans la politique de confidentialité.',
       'Vérifie toujours les réponses importantes et teste le code avant de l\'utiliser.'
     ] }
   ];
@@ -8093,7 +8198,7 @@ window.NXCloudScene = (function(){
     el.style.height = Math.min(h, max) + 'px';
     el.style.overflowY = h > max ? 'auto' : 'hidden';
   }
-  function syncReady(){ sendBtn.classList.toggle('ready', !!(input.value.trim() || attachment)); sendLabel(); }
+  function syncReady(){ sendBtn.classList.toggle('ready', !!(input.value.trim() || attachments.length)); sendLabel(); }
   function sendLabel(){ sendBtn.setAttribute('aria-label', sendBtn.classList.contains('is-stop') ? 'Arrêter' : sendBtn.classList.contains('ready') || !LIMITES[roleOf(model)] ? 'Envoyer' : 'Limite utilisée : ' + Quota.pct(roleOf(model)) + ' %. Voir mes limites'); }
   input.addEventListener('input', () => { fitTextarea(input, 140); syncReady(); if (window.NXMascot) NXMascot.poke('type'); });
   input.addEventListener('keydown', e => {
@@ -8122,7 +8227,7 @@ window.NXCloudScene = (function(){
   const MAX_CHATS_BEFORE_AUTODELETE = 500;
 
   // Échec : on retire le message de la discussion et on le remet dans la barre de texte
-  function restoreFailedMessage(chat, userMsg, text, att, cause){
+  function restoreFailedMessage(chat, userMsg, text, joints, cause){
     const i = chat.messages.lastIndexOf(userMsg);
     if (i >= 0) chat.messages.splice(i);
     if (!chat.messages.length) { conversations = conversations.filter(c => c.id !== chat.id); if (currentChatId === chat.id) draftChat = chat; }
@@ -8131,7 +8236,7 @@ window.NXCloudScene = (function(){
       renderMessages();
       if (!input.value.trim()) input.value = text; else if (text && input.value.indexOf(text) < 0) input.value = text + '\n' + input.value;
       fitTextarea(input, 140);
-      if (att && !attachment && canAttach(att.kind)) { attachment = att; renderAttachment(); }
+      if (!attachments.length) { attachments = gardeJoints(joints); renderAttachment(); }
       syncReady();
     }
     if (cause) showError(cause);
@@ -8143,21 +8248,33 @@ window.NXCloudScene = (function(){
     const chat = getCurrentChat(); if (!chat || isSending) return;
     const n = chat.messages.length, ia = chat.messages[n - 1], userMsg = chat.messages[n - 2];
     if (!ia || ia.role === 'user' || !userMsg || userMsg.role !== 'user') return;
-    const att = userMsg.attachment ? attData.get(userMsg) : null;
-    if (userMsg.attachment && !att) { showTopNotice("Ta pièce jointe n'est plus en mémoire. Modifie ton message pour la rajouter.", null, 4500); return; }
-    if (att && !canAttach(att.kind)) { showTopNotice(MODELS[model].name + ' ne peut pas lire ta pièce jointe. Change de modèle.', null, 4500); return; }
-    sendMessage({ userMsg, att });
+    const n0 = jointsDe(userMsg).length, joints = n0 ? attData.get(userMsg) : [];
+    if (!joints) { showTopNotice((n0 > 1 ? 'Tes pièces jointes ne sont' : "Ta pièce jointe n'est") + ' plus en mémoire. Modifie ton message pour ' + (n0 > 1 ? 'les' : 'la') + ' rajouter.', null, 4500); return; }
+    if (gardeJoints(joints).length < joints.length) { showTopNotice(MODELS[model].name + (joints.length > 1 ? ' ne peut pas recevoir toutes tes pièces jointes.' : ' ne peut pas lire ta pièce jointe.') + ' Change de modèle.', null, 4500); return; }
+    sendMessage({ userMsg, joints });
   }
 
-  // redo : { userMsg, att } quand on recommence la dernière réponse, sinon rien
+  // Les dernières images restent sous les yeux de l'IA pendant les 2 messages suivants : « et à gauche, c'est quoi ? » marche
+  function imagesSuivies(chat, userMsg){
+    const i = chat.messages.indexOf(userMsg);
+    for (let k = i - 1, tours = 0; k >= 0 && tours < 2; k--) {
+      const m = chat.messages[k]; if (m.role !== 'user') continue;
+      const l = (attData.get(m) || []).filter(a => a.kind === 'image'); if (l.length) return l.slice(0, maxJoint('image'));
+      tours++;
+    }
+    return [];
+  }
+
+  // redo : { userMsg, joints } quand on recommence la dernière réponse, sinon rien
   async function sendMessage(redo){
     const now = Date.now();
     if (isSending) return;
     if (now - lastSendTimestamp < MIN_SEND_INTERVAL_MS) return;
     if (!quotaLibre(roleOf(model), () => sendMessage(redo))) return;
     const text = redo ? String(redo.userMsg.content || '') : input.value.trim();
-    const att = redo ? redo.att : (attachment && canAttach(attachment.kind) ? attachment : null);
-    if (!text && !att) return;
+    const joints = redo ? redo.joints : gardeJoints(attachments);
+    if (!text && !joints.length) return;
+    if (!text && isElisa()) { showTopNotice("Écris aussi ce que tu veux en faire, par exemple « en aquarelle ».", null, 4000, 'Ton image est prête'); return; }
     if (!currentChatId) createNewChat();
     const chat = getCurrentChat();
     const sendModel = model, sendEffort = effort, sendRole = roleOf(model), sendName = MODELS[model].name;
@@ -8168,7 +8285,7 @@ window.NXCloudScene = (function(){
       messagesEl.innerHTML = '';
       const note = chatModeNote(chat); if (note) messagesEl.appendChild(note);
       disclaimerEl.classList.remove('hide');
-      const titleSrc = text || (att ? att.name : '');
+      const titleSrc = text || joints[0].name;
       chat.title = titleSrc.length > 30 ? titleSrc.slice(0, 30) + '…' : titleSrc;
       if (draftChat && draftChat.id === chat.id && !chat.ephemeral) {
         conversations.unshift(chat); draftChat = null;
@@ -8187,7 +8304,7 @@ window.NXCloudScene = (function(){
       before = { ia: chat.messages.pop(), reaction: userMsg.reaction };
       delete userMsg.reaction;
     } else {
-      if (att) { userMsg.attachment = att.kind === 'image' ? { kind: 'image', name: att.name, thumb: att.thumb } : { kind: 'file', name: att.name }; attData.set(userMsg, att); }
+      if (joints.length) { userMsg.attachments = joints.map(a => a.kind === 'image' ? { kind: 'image', name: a.name, thumb: a.thumb } : { kind: 'file', name: a.name }); attData.set(userMsg, joints); }
       chat.messages.push(userMsg);
     }
     chat.updatedAt = Date.now();
@@ -8201,7 +8318,7 @@ window.NXCloudScene = (function(){
       userBubbleEl = row ? row.querySelector('.bubble') : null;
       const badge = userBubbleEl && userBubbleEl.querySelector('.reaction-badge'); if (badge) badge.remove();
     } else {
-      userBubbleEl = appendBubble('user', text, true, null, userMsg.attachment || null, userMsgIndex);
+      userBubbleEl = appendBubble('user', text, true, null, joints, userMsgIndex);
       mascotSync();
       clearAttachment();
       input.value = ''; fitTextarea(input, 140); syncReady();
@@ -8212,15 +8329,19 @@ window.NXCloudScene = (function(){
     if (window.NXMascot) NXMascot.poke('send');
 
     try {
-      if (sendRole === 'oxygene') { await runCodex(chat, text, att, sendEffort, sendModel, sendName); return; }
+      if (sendRole === 'oxygene') { await runCodex(chat, text, joints, sendEffort, sendModel, sendName); return; }
       showThinking();
       const elisa = sendRole === 'elisa';
       const stream = !elisa && sendEffort !== 'faible';
       const eco = ecoFor(sendRole), sent = chat.messages.slice(!memoryOn('zephyr') ? -1 : eco ? -5 : -41);   // mémoire coupée : les anciens messages ne partent plus
-      const requestBody = elisa ? { message: text, effort: sendEffort } : {
+      const fichier = joints.find(a => a.kind === 'file'); let photos = joints.filter(a => a.kind === 'image');
+      if (!photos.length && !elisa && !eco && memoryOn('zephyr')) photos = imagesSuivies(chat, userMsg);
+      const images = photos.length ? photos.map(a => ({ name: a.name, data: a.data })) : undefined;
+      const requestBody = elisa ? { message: text, effort: sendEffort, images } : {
         message: text,
-        attachment: att ? (att.kind === 'image' ? { type: 'image', name: att.name, data: att.data } : { type: 'file', name: att.name, text: att.text, truncated: att.truncated }) : undefined,
-        history: sent.map(m => ({ role: m.role, content: String(m.content || '').slice(0, 3000) })),
+        images,
+        attachment: fichier ? { type: 'file', name: fichier.name, text: fichier.text, truncated: fichier.truncated } : undefined,
+        history: sent.map(m => ({ role: m.role, content: (m !== userMsg && m.role === 'user' ? msgToText(m) : String(m.content || '')).slice(0, 3000) })),
         max_memory: !memoryOn('zephyr') ? 0 : eco ? 2 : 6,
         cross_memory: crossOn() && !chat.ephemeral && !chat.locked && peutRetenir(sent),
         ephemeral: chat.ephemeral ? true : undefined,
@@ -8231,8 +8352,8 @@ window.NXCloudScene = (function(){
         deep: sendEffort === 'eleve'
       };
       if (stream) requestBody.stream = true;
-      Quota.debut(sendRole, elisa ? 1 : requestBody.history.slice(0, -1).slice(-(requestBody.max_memory * 2 || 1)).reduce((n, m) => n + Quota.tokens(m.content), Quota.tokens(text) + Quota.tokens(requestBody.user_info) + Quota.tokens(att && att.text)));
-      const url = serverIa ? API_BASE + '/ia/' + sendModel : elisa ? API_URL_ELISA : (sendEffort === 'faible' ? API_URL_FLASH : API_URL);
+      Quota.debut(sendRole, elisa ? 1 : requestBody.history.slice(0, -1).slice(-(requestBody.max_memory * 2 || 1)).reduce((n, m) => n + Quota.tokens(m.content), Quota.tokens(text) + Quota.tokens(requestBody.user_info) + Quota.tokens(fichier && fichier.text) + photos.length * TOKENS_IMAGE));
+      const url = serverIa || sendRole === 'quyn' ? API_BASE + '/ia/' + sendModel : elisa ? API_URL_ELISA : (sendEffort === 'faible' ? API_URL_FLASH : API_URL);
       const tStart = Date.now();
       const response = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(requestBody), signal: currentAbort.signal });
       if (!response.ok) throw await httpError(response);
@@ -8248,7 +8369,7 @@ window.NXCloudScene = (function(){
       if (!reply) reply = 'Voici ton image.';
 
       if (!elisa && data.fallback === true) {
-        showTopNotice(data.notice || 'ZÉPHYR est très demandé : passage en effort faible.', null, 5000);
+        showTopNotice(data.notice || sendName + ' est très demandé : passage en effort faible.', null, 5000);
         if (effort !== 'faible') setEffort('faible');
       }
       if (Array.isArray(data.souvenirs) && data.souvenirs.length) showTopNotice(String(data.souvenirs[0]).slice(0, 120), null, 3500, 'Ajouté à la mémoire');
@@ -8286,7 +8407,7 @@ window.NXCloudScene = (function(){
         return;
       }
       if (stopped) { saveConversations(); return; }
-      restoreFailedMessage(chat, userMsg, text, att, errCause(err));
+      restoreFailedMessage(chat, userMsg, text, joints, errCause(err));
     } finally {
       currentAbort = null; typingCancel = null; stopRequested = false;
       setGenerating(false);
@@ -8337,10 +8458,11 @@ window.NXCloudScene = (function(){
     }
     return out;
   }
-  async function runCodex(chat, text, att, eff, slug, name){
+  async function runCodex(chat, text, joints, eff, slug, name){
     const url = serverIa ? API_BASE + '/ia/' + slug : API_CODEX, stopUrl = serverIa ? url + '/stop' : API_CODEX + '-stop';
     let msg = text;
-    if (att && att.kind === 'file') msg = (text || 'Voici mon fichier.') + '\n\n[Fichier joint : ' + att.name + ']\n' + att.text + (att.truncated ? '\n[... fichier tronqué]' : '');
+    const att = joints.find(a => a.kind === 'file'), images = joints.filter(a => a.kind === 'image').map(a => ({ name: a.name, data: a.data }));
+    if (att) msg = (text || 'Voici mon fichier.') + '\n\n[Fichier joint : ' + att.name + ']\n' + att.text + (att.truncated ? '\n[... fichier tronqué]' : '');
     rz = buildReasoning({live: true});
     const row = reasoningRow(rz, false); row.id = 'thinking-row';
     messagesEl.appendChild(row); scrollToBottom();
@@ -8349,11 +8471,11 @@ window.NXCloudScene = (function(){
     const sid = NEXO_SESSION_ID + ':' + chat.id + ':cx';
     const t0 = Date.now(), history = await codexHistory(chat);
     let fin = null, tries = 0, restarts = 0, resume = false, progressed = false;
-    Quota.debut('oxygene', history.reduce((n, m) => n + Quota.tokens(m.content), Quota.tokens(msg)));
+    Quota.debut('oxygene', history.reduce((n, m) => n + Quota.tokens(m.content), Quota.tokens(msg)) + images.length * TOKENS_IMAGE);
     try {
       while (!fin) {
         try {
-          const r = await fetch(url, {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({message: msg, session_id: sid, resume, effort: eff, deep: eff === 'eleve', history: resume ? undefined : history, max_memory: history.length ? 6 : 0}), signal: currentAbort.signal});
+          const r = await fetch(url, {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({message: msg, session_id: sid, resume, effort: eff, deep: eff === 'eleve', history: resume ? undefined : history, images: resume || !images.length ? undefined : images, max_memory: history.length ? 6 : 0}), signal: currentAbort.signal});
           if (!r.ok) { const er = await httpError(r); er.fatal = !!er.say || r.status < 500 || r.status === 501; throw er; }
           const ct = r.headers.get('content-type') || '';
           if (!ct.includes('ndjson')) {
