@@ -27,7 +27,7 @@ if "interface de FRED (vidéo)" in s:
 
 # ---- les trois rôles dans le menu
 raccord("  //   FRED, HAYWEN et QUYN attendent dans le dossier « a-venir » : un rôle absent d'ici n'est pas montré.\n", "")
-raccord('''elisa: "Création d'images de tout type" };''', '''elisa: "Création d'images de tout type",
+raccord('''elisa: "Modèle d'images, à partir de ta description" };''', '''elisa: "Modèle d'images, à partir de ta description",
     fred: 'Création de courtes vidéos', haywen: 'Une photo ou un texte devient un modèle 3D', quyn: "Inspection d'images : elle regarde, ZÉPHYR répond" };''')
 raccord("const ROLE_ORDER = ['zephyr', 'elisa', 'oxygene'];", "const ROLE_ORDER = ['zephyr', 'elisa', 'oxygene', 'fred', 'haywen', 'quyn'];")
 raccord("serverIa = false;     // serverIa", "serverIa = false, quynOk = false;     // serverIa")
