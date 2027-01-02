@@ -79,9 +79,10 @@
     return av;
   }
   // ----- FRED (vidéo) et HAYWEN (3D) : quelques minutes de travail, puis un fichier gardé sur l'appareil -----
-  async function runCreation(chat, text, joints, eff, slug, name, role){
+  async function runCreation(chat, text, joints, eff, slug, name, role, neuves){
     const avEl = liveRow({label: name + ' se prépare', done: 'Créé en '}), url = API_BASE + '/ia/' + slug, t0 = Date.now();
     let fin, media = null;
+    Quota.debut(role, 0, neuves);   // les images envoyées comptent dans la limite du jour ; une limite de vidéos se règle dans LIMITES
     try {
       fin = await followJob(url, url + '/stop', NEXO_SESSION_ID + ':' + chat.id + ':cr',
         {message: text, effort: eff, images: joints.length ? joints.map(a => ({name: a.name, data: a.data})) : undefined},   // jusqu'à 3 pour FRED, une pour HAYWEN
@@ -95,6 +96,7 @@
       ballBack();
     }
     if (!fin.ok) { const er = new Error('création'); er.say = String(fin.response || name + " n'a pas réussi. Réessaie."); throw er; }
+    Quota.fin(fin, '');
     const ms = Date.now() - t0, think = finishReasoning();
     if (avEl) avEl.classList.remove('ghost');
     const content = String(fin.response || '').trim() || 'Terminé.', b = currentChatId === chat.id ? appendBubble('ia', content) : null;
