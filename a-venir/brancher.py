@@ -37,8 +37,8 @@ raccord("model: roleOf(model), user:", "model: { fred: 'elisa', haywen: 'elisa' 
 raccord("quyn: 3, elisa: 1 } ", "quyn: 3, elisa: 1, fred: 3, haywen: 1 } ")
 
 # ---- envoi
-raccord("joints, sendEffort, sendModel, sendName); return; }\n      showThinking();",
-        "joints, sendEffort, sendModel, sendName); return; }\n      if (isLong(sendRole)) { await runCreation(chat, text, joints, sendEffort, sendModel, sendName, sendRole); return; }\n      showThinking();")
+raccord("redo ? 0 : nbImages(joints)); return; }\n      showThinking();",
+        "redo ? 0 : nbImages(joints)); return; }\n      if (isLong(sendRole)) { await runCreation(chat, text, joints, sendEffort, sendModel, sendName, sendRole, redo ? 0 : nbImages(joints)); return; }\n      showThinking();")
 
 # ---- réflexion en direct : titre choisi et barre d'avancement
 raccord("label.textContent = isOxy() ? 'OXYGÈNE réfléchit' : 'Je réfléchis'; label.classList.add('live'); }", '''label.textContent = o.label || (isOxy() ? 'OXYGÈNE réfléchit' : 'Je réfléchis'); label.classList.add('live'); }
