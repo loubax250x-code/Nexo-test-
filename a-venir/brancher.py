@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Rebranche FRED, HAYWEN et QUYN dans le site NEXO, le jour voulu.
+"""Rebranche FRED et HAYWEN dans le site NEXO, le jour voulu (QUYN est déjà en service).
 
     python3 a-venir/brancher.py            # modifie index.html
     python3 a-venir/brancher.py --essai    # vérifie seulement que tout se placerait bien
@@ -25,33 +25,20 @@ def raccord(avant: str, apres: str) -> None:
 if "interface de FRED (vidéo)" in s:
     sys.exit("C'est déjà branché.")
 
-# ---- les trois rôles dans le menu
-raccord("  //   FRED, HAYWEN et QUYN attendent dans le dossier « a-venir » : un rôle absent d'ici n'est pas montré.\n", "")
-raccord('''elisa: "Modèle d'images, à partir de ta description" };''', '''elisa: "Modèle d'images, à partir de ta description",
-    fred: 'Création de courtes vidéos', haywen: 'Une photo ou un texte devient un modèle 3D', quyn: "Inspection d'images : elle regarde, ZÉPHYR répond" };''')
-raccord("const ROLE_ORDER = ['zephyr', 'elisa', 'oxygene'];", "const ROLE_ORDER = ['zephyr', 'elisa', 'oxygene', 'fred', 'haywen', 'quyn'];")
-raccord("serverIa = false;     // serverIa", "serverIa = false, quynOk = false;     // serverIa")
-raccord("    serverIa = Object.keys(next).length > 0;\n", "    serverIa = Object.keys(next).length > 0;\n    quynOk = !!(j && j.images);\n")
-raccord("const usesStream = () => roleOf(model) === 'zephyr' && effort !== 'faible';", "const usesStream = () => ['zephyr', 'quyn'].includes(roleOf(model)) && effort !== 'faible';")
-raccord("isOxy() ? 'Demander à OXYGÈNE' : 'Demander à NEXO';", "isOxy() ? 'Demander à OXYGÈNE' : { fred: 'Décris ta vidéo', haywen: 'Une photo, ou un texte', quyn: 'Ajoute une photo' }[roleOf(model)] || 'Demander à NEXO';")
-raccord("model: roleOf(model), user:", "model: { fred: 'elisa', haywen: 'elisa', quyn: 'zephyr' }[roleOf(model)] || roleOf(model), user:")
+# ---- les deux rôles dans le menu
+raccord("  //   FRED et HAYWEN attendent dans le dossier « a-venir » : un rôle absent d'ici n'est pas montré.\n", "")
+raccord("quyn: 'Modèle de vision, pour comprendre tes images' };",
+        "quyn: 'Modèle de vision, pour comprendre tes images',\n    fred: 'Modèle de vidéo, pour créer de courtes vidéos', haywen: 'Modèle 3D, à partir de ta photo ou de ton texte' };")
+raccord("const ROLE_ORDER = ['zephyr', 'elisa', 'oxygene', 'quyn'];", "const ROLE_ORDER = ['zephyr', 'elisa', 'oxygene', 'quyn', 'fred', 'haywen'];")
+raccord("isQuyn() ? 'Demander à QUYN' : 'Demander à NEXO';", "isQuyn() ? 'Demander à QUYN' : { fred: 'Décris ta vidéo', haywen: 'Une photo, ou un texte' }[roleOf(model)] || 'Demander à NEXO';")
+raccord("model: roleOf(model), user:", "model: { fred: 'elisa', haywen: 'elisa' }[roleOf(model)] || roleOf(model), user:")
 
-# ---- photos : lues par QUYN pour ZÉPHYR et OXYGÈNE, ou transformées en 3D par HAYWEN
-raccord("    images:          { zephyr: false, elisa: false, oxygene: false }   // « Appareil » et « Photos »\n",
-        "    // « Appareil » et « Photos » : QUYN regarde l'image, puis ZÉPHYR ou OXYGÈNE répond.\n"
-        "    // Ces boutons restent grisés tant qu'aucune QUYN n'est installée sur le serveur (HAYWEN, lui, n'en a pas besoin).\n"
-        "    images:          { zephyr: true, oxygene: true, quyn: true, haywen: true, elisa: false, fred: false }\n")
-raccord("const canAttach = kind => !!(kind === 'image' ? PEUT.images : PEUT.fichiers)[roleOf(model)];",
-        "const canAttach = kind => { const r = roleOf(model); return kind === 'image' ? !!PEUT.images[r] && (quynOk || r === 'haywen') : !!PEUT.fichiers[r]; };")
-raccord("history: resume ? undefined : history,", "history: resume ? undefined : history, attachment: !resume && att && att.kind === 'image' ? {type: 'image', name: att.name, data: att.data} : undefined,")
+# ---- photos : jusqu'à 3 pour la vidéo de FRED, une seule transformée en 3D par HAYWEN
+raccord("quyn: 3, elisa: 1 } ", "quyn: 3, elisa: 1, fred: 3, haywen: 1 } ")
 
 # ---- envoi
-raccord("    if (!currentChatId) createNewChat();\n    const chat = getCurrentChat();\n    const sendModel = model, sendEffort = effort, sendRole = roleOf(model), sendName = MODELS[model].name;\n",
-        "    const sendModel = model, sendEffort = effort, sendRole = roleOf(model), sendName = MODELS[model].name;\n"
-        "    if (sendRole === 'quyn' && !att) { showTopNotice('Ajoute une photo avec le bouton +, puis pose ta question.', null, 3500, sendName + ' regarde les images'); return; }\n"
-        "    if (!currentChatId) createNewChat();\n    const chat = getCurrentChat();\n")
-raccord("att, sendEffort, sendModel, sendName); return; }\n      showThinking();",
-        "att, sendEffort, sendModel, sendName); return; }\n      if (isLong(sendRole)) { await runCreation(chat, text, att, sendEffort, sendModel, sendName, sendRole); return; }\n      showThinking();")
+raccord("joints, sendEffort, sendModel, sendName); return; }\n      showThinking();",
+        "joints, sendEffort, sendModel, sendName); return; }\n      if (isLong(sendRole)) { await runCreation(chat, text, joints, sendEffort, sendModel, sendName, sendRole); return; }\n      showThinking();")
 
 # ---- réflexion en direct : titre choisi et barre d'avancement
 raccord("label.textContent = isOxy() ? 'OXYGÈNE réfléchit' : 'Je réfléchis'; label.classList.add('live'); }", '''label.textContent = o.label || (isOxy() ? 'OXYGÈNE réfléchit' : 'Je réfléchis'); label.classList.add('live'); }
@@ -87,4 +74,4 @@ if "--essai" in sys.argv:
     print("Tout se placerait bien. Rien n'a été modifié.")
 else:
     PAGE.write_text(s, encoding="utf-8")
-    print("FRED, HAYWEN et QUYN sont branchés dans index.html.")
+    print("FRED et HAYWEN sont branchés dans index.html.")

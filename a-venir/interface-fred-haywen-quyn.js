@@ -1,6 +1,6 @@
   // ============================================================
-  // À VENIR : interface de FRED (vidéo), HAYWEN (photo ou texte -> modèle 3D) et QUYN (inspection d'image)
-  //   Ce fichier n'est PAS chargé par NEXO : il attend. Le serveur, lui, sait déjà faire marcher les trois.
+  // À VENIR : interface de FRED (vidéo) et HAYWEN (photo ou texte -> modèle 3D). QUYN, elle, est déjà en service dans index.html.
+  //   Ce fichier n'est PAS chargé par NEXO : il attend.
   //   Pour tout rebrancher dans index.html : python3 a-venir/brancher.py   (rien n'est modifié si un repère manque)
   //   Le code se place dans le grand script d'index.html : il utilise $id, IDB, fetch, rz… qui y existent déjà.
   // ============================================================
@@ -79,18 +79,18 @@
     return av;
   }
   // ----- FRED (vidéo) et HAYWEN (3D) : quelques minutes de travail, puis un fichier gardé sur l'appareil -----
-  async function runCreation(chat, text, att, eff, slug, name, role){
+  async function runCreation(chat, text, joints, eff, slug, name, role){
     const avEl = liveRow({label: name + ' se prépare', done: 'Créé en '}), url = API_BASE + '/ia/' + slug, t0 = Date.now();
     let fin, media = null;
     try {
       fin = await followJob(url, url + '/stop', NEXO_SESSION_ID + ':' + chat.id + ':cr',
-        {message: text, effort: eff, attachment: att && att.kind === 'image' ? {type: 'image', name: att.name, data: att.data} : undefined},
+        {message: text, effort: eff, images: joints.length ? joints.map(a => ({name: a.name, data: a.data})) : undefined},   // jusqu'à 3 pour FRED, une pour HAYWEN
         ev => {
           if (ev.t === 'step') reasoningStep(ev.v);
           else if (ev.t === 'pct' && rz) rz.setPct(ev.v);
         });
       const path = role === 'fred' ? fin.video : fin.objet3d;
-      if (path) media = await keepMedia(role === 'fred' ? 'video' : '3d', path, chat, text || (att && att.name) || '');
+      if (path) media = await keepMedia(role === 'fred' ? 'video' : '3d', path, chat, text || (joints[0] && joints[0].name) || '');
     } finally {
       ballBack();
     }
