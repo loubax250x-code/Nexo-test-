@@ -7556,7 +7556,7 @@ window.NXCloudScene = (function(){
     repTxt.placeholder = motif ? motif.aide : 'choisis un motif';
     repCnt.textContent = motif ? repTxt.value.length + ' / ' + motif.max : '';
     repBtn.disabled = !motif || !repTxt.value.trim();
-    repTxt.style.textIndent = Math.max(0, repMot.offsetWidth - 14) + 'px';   // le texte commence juste après le motif
+    repTxt.style.textIndent = Math.max(0, repMot.offsetWidth - 9) + 'px';   // le texte commence juste après le motif
     fitTextarea(repTxt, 240); repSuit();
     refreshSheetScroll($id('sheet-report'));
   }
